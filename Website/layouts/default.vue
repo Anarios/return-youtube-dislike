@@ -127,6 +127,7 @@ const langs = [
   { name: "Svenska", locale: "sv" },
   { name: "Magyar", locale: "hu" },
   { name: "فارسی", locale: "fa" },
+  { name: "العربية", locale: "ar" },
 ];
 const showBrowserAlert = ref(false);
 const unsupportedBrowser = ref(null);

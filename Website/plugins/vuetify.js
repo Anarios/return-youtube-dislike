@@ -10,7 +10,7 @@ export default defineNuxtPlugin((app) => {
         locale: "en",
         fallback: "en",
         messages,
-        rtl: { fa: true },
+        rtl: { fa: true, ar: true },
       },
       theme: {
         defaultTheme: "dark",
