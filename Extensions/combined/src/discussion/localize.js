@@ -18,7 +18,7 @@ import portuguese from "../../_locales/pt_BR/messages.json";
 import russian from "../../_locales/ru/messages.json";
 import slovak from "../../_locales/sk/messages.json";
 import slovenian from "../../_locales/sl/messages.json";
-import swedish from "../../_locales/sv_SE/messages.json";
+import swedish from "../../_locales/sv/messages.json";
 import turkish from "../../_locales/tr/messages.json";
 import ukrainian from "../../_locales/uk/messages.json";
 import vietnamese from "../../_locales/vi/messages.json";
@@ -46,7 +46,7 @@ const catalogs = {
   ru: russian,
   sk: slovak,
   sl: slovenian,
-  "sv-SE": swedish,
+  sv: swedish,
   tr: turkish,
   uk: ukrainian,
   vi: vietnamese,
@@ -64,7 +64,6 @@ export function discussionLanguage(language = document.documentElement.lang || n
       return "zh-CN";
     }
     if (locale.language === "pt") return "pt-BR";
-    if (locale.language === "sv") return "sv-SE";
     return catalogs[locale.language] ? locale.language : "en";
   } catch {
     return "en";
