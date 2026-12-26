@@ -123,7 +123,7 @@
     "message": "Patreon‑användare"
   },
   "reformatLikes": {
-    "message": "Omformatera som siffror"
+    "message": "Formatera om antalet gilla-markeringar"
   },
   "reformatLikesHover": {
     "message": "Gör formatet på gilla och ogilla konsekvent."
@@ -450,7 +450,7 @@
     "message": "Platshållare: länders topplista"
   },
   "changelog_upgrade_step1": {
-    "message": "Öppna popup-fönstret Returnera YouTube ogillar och logga in med Patreon."
+    "message": "Öppna popupfönstret för Return YouTube Dislike och logga in med Patreon."
   },
   "changelog_support_heading": {
     "message": "Behöver du en hand?"
@@ -459,7 +459,7 @@
     "message": "Vi finns här om du har problem – ta med dina frågor till supportdokumenten eller communityn."
   },
   "changelog_support_contact": {
-    "message": "Fråga samhället"
+    "message": "Fråga communityn"
   },
   "hideClutterButtons": {
     "message": "Dölj onödiga knappar"
