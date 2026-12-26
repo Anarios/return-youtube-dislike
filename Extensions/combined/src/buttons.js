@@ -297,9 +297,14 @@ function getButtons() {
   }
   //---   If Watching On Mobile:   ---//
   if (isMobile()) {
-    return document.querySelector(extConfig.selectors.buttons.regular.mobile);
+    const { mobile, mobileCompact } = extConfig.selectors.buttons.regular;
+    return document.querySelector(mobile) ?? document.querySelector(mobileCompact);
   }
   return selectCurrentWatchButtons(getDesktopWatchButtonCandidates());
+}
+
+function isCompactMobileLayout(buttons) {
+  return isMobile() && matchesConfiguredSelector(buttons, extConfig.selectors.buttons.regular.mobileCompact);
 }
 
 function getLikeButton(buttons = getButtons()) {
@@ -565,7 +570,7 @@ function getButtonControls(buttons = getButtons()) {
       likeButton.contains(nativeLikeButton) &&
       dislikeButton.contains(nativeDislikeButton) &&
       hasSemanticReactionStructure(buttons, likeButton, dislikeButton, nativeLikeButton, nativeDislikeButton) &&
-      (dislikeTextContainer || textContainerTemplate),
+      (dislikeTextContainer || textContainerTemplate || isCompactMobileLayout(buttons)),
   );
 
   return {
@@ -687,19 +692,25 @@ function refreshDislikeTextTypography(likeButton = getLikeButton(), dislikeButto
   }
 }
 
+function createCompactTextContainer() {
+  const container = document.createElement("div");
+  container.className = "ytSpecButtonShapeNextButtonTextContent";
+  return container;
+}
+
 function createDislikeTextContainer(controls = getButtonControls()) {
-  const { dislikeButton, dislikeTextContainer, nativeDislikeButton, textContainerTemplate } = controls;
+  const { buttons, dislikeButton, dislikeTextContainer, nativeDislikeButton, textContainerTemplate } = controls;
   if (dislikeTextContainer) return dislikeTextContainer;
   if (
     !controls.ready ||
     !nativeDislikeButton?.isConnected ||
     !dislikeButton?.contains(nativeDislikeButton) ||
-    !textContainerTemplate?.isConnected
+    !(textContainerTemplate?.isConnected || isCompactMobileLayout(buttons))
   ) {
     return undefined;
   }
 
-  const textNodeClone = textContainerTemplate.cloneNode(true);
+  const textNodeClone = textContainerTemplate?.cloneNode(true) ?? createCompactTextContainer();
   let textContainer = matchesConfiguredSelector(textNodeClone, extConfig.selectors.textContainerInner)
     ? textNodeClone
     : querySelector(extConfig.selectors.textContainerInner, textNodeClone);
@@ -749,6 +760,7 @@ export {
   getShortsControlSurfaceSignature,
   checkForSignInButton,
   hasRenderedBox,
+  isCompactMobileLayout,
   isSyntheticShortsDislike,
   markButtonsForVideo,
   refreshDislikeTextTypography,

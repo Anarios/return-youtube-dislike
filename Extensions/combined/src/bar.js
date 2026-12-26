@@ -36,17 +36,20 @@ function findRateBarOwner(buttons, rateBar) {
   return owner?.parentElement === buttons ? owner : rateBar;
 }
 
-function hasHiddenOrCollapsedStyle(element) {
-  if (!element || element.hidden) return true;
+const wrappersHiddenByPageStyles = new WeakSet();
+
+function isHiddenByStyle(element) {
   const style = window.getComputedStyle(element);
-  if (
+  return (
     style.display === "none" ||
     style.visibility === "hidden" ||
     style.visibility === "collapse" ||
     Number.parseFloat(style.opacity || "1") === 0
-  ) {
-    return true;
-  }
+  );
+}
+
+function hasHiddenOrCollapsedStyle(element) {
+  if (!element || element.hidden || isHiddenByStyle(element)) return true;
 
   const explicitWidth = element.style.width.trim();
   return explicitWidth !== "" && Number.parseFloat(explicitWidth) === 0;
@@ -71,16 +74,16 @@ function hasUsableRateBar(buttons = getButtons(), videoId = getVideoId(window.lo
   const { containers, fill, owner, rateBar, tooltip, wrapper } = getRateBarParts(buttons);
   return Boolean(
     videoId &&
-      containers.length === 1 &&
-      rateBar &&
-      fill &&
-      tooltip &&
-      wrapper &&
-      owner === wrapper &&
-      wrapper.parentElement === buttons &&
-      wrapper.getAttribute("data-ryd-video-id") === videoId &&
-      !hasHiddenOrCollapsedStyle(wrapper) &&
-      !hasHiddenOrCollapsedStyle(rateBar),
+    containers.length === 1 &&
+    rateBar &&
+    fill &&
+    tooltip &&
+    wrapper &&
+    owner === wrapper &&
+    wrapper.parentElement === buttons &&
+    wrapper.getAttribute("data-ryd-video-id") === videoId &&
+    (wrappersHiddenByPageStyles.has(wrapper) ||
+      (!hasHiddenOrCollapsedStyle(wrapper) && !hasHiddenOrCollapsedStyle(rateBar))),
   );
 }
 
@@ -146,7 +149,7 @@ function createRateBar(likes, dislikes) {
       tooltipInnerHTML = `${likes.toLocaleString()}&nbsp;/&nbsp;${dislikes.toLocaleString()}`;
     }
     // Two lines above the bar would cover the counts on the buttons.
-    const hasArchivedCount = storedData.archivedCount?.videoId === videoId;
+    const hasArchivedCount = storedData.archivedCount?.videoId === videoId && !storedData.archivedCount.outgoing;
     const tooltipPosition = hasArchivedCount ? "bottom" : "top";
     if (hasArchivedCount) tooltipInnerHTML = addArchivedCount(tooltipInnerHTML, storedData.archivedCount);
 
@@ -182,7 +185,15 @@ function createRateBar(likes, dislikes) {
           `,
         );
 
-        getRateBarParts(buttons).wrapper?.setAttribute("data-ryd-video-id", videoId);
+        const insertedParts = getRateBarParts(buttons);
+        if (insertedParts.wrapper) {
+          insertedParts.wrapper.setAttribute("data-ryd-video-id", videoId);
+          // A new bar that is already hidden is hidden by a user style or
+          // another extension, so rebuilding it cannot make it visible.
+          if (isHiddenByStyle(insertedParts.wrapper) || isHiddenByStyle(insertedParts.rateBar)) {
+            wrappersHiddenByPageStyles.add(insertedParts.wrapper);
+          }
+        }
 
         if (isNewDesign()) {
           // Add border between info and comments

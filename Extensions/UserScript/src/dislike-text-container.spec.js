@@ -282,6 +282,8 @@ test("mobile like and dislike counts use textContent", () => {
     userscript.__set__("isMobile", true),
     userscript.__set__("getButtons", () => document.getElementById("buttons")),
     userscript.__set__("getDislikeButton", () => document.getElementById("dislike")),
+    userscript.__set__("countStateLoaded", true),
+    userscript.__set__("countStateVideoId", "abcdefghijk"),
   ];
   try {
     userscript.__get__("setLikes")("10");
@@ -300,6 +302,8 @@ test("mobile dislikes fall back to the shared count container and tolerate a mis
   const restore = [
     userscript.__set__("isMobile", true),
     userscript.__set__("mobileDislikes", "7"),
+    userscript.__set__("countStateLoaded", true),
+    userscript.__set__("countStateVideoId", "abcdefghijk"),
     userscript.__set__("getDislikeButton", () => document.getElementById("dislike")),
     userscript.__set__("getDislikeTextContainer", () => count),
   ];
@@ -308,6 +312,26 @@ test("mobile dislikes fall back to the shared count container and tolerate a mis
     expect(count.textContent).toBe("7");
     restore.push(userscript.__set__("getDislikeButton", () => undefined));
     expect(() => userscript.__get__("renderMobileDislikes")()).not.toThrow();
+  } finally {
+    restore.reverse().forEach((revert) => revert());
+  }
+});
+
+test.each([
+  ["has not loaded", false, "abcdefghijk"],
+  ["belongs to another video", true, "zyxwvutsrqp"],
+])("mobile dislikes stay empty while the count %s", (_name, loaded, videoId) => {
+  document.body.innerHTML = '<div id="dislike"><span class="button-renderer-text">7</span></div>';
+  const restore = [
+    userscript.__set__("isMobile", true),
+    userscript.__set__("mobileDislikes", "7"),
+    userscript.__set__("getDislikeButton", () => document.getElementById("dislike")),
+    userscript.__set__("countStateLoaded", loaded),
+    userscript.__set__("countStateVideoId", videoId),
+  ];
+  try {
+    userscript.__get__("renderMobileDislikes")();
+    expect(document.getElementById("dislike").textContent).toBe("");
   } finally {
     restore.reverse().forEach((revert) => revert());
   }

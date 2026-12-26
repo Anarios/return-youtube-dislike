@@ -8,6 +8,7 @@ jest.mock("./src/core-data-consent", () => ({
   requestFeaturePermission: jest.fn(),
 }));
 jest.mock("./src/private-browsing", () => ({ isPrivateBrowsingContext: jest.fn() }));
+const { spyOnPageReplace } = require("./src/test-utils/page-replace");
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("Firefox feature permission page", () => {
@@ -29,6 +30,7 @@ describe("Firefox feature permission page", () => {
         getMessage: (key) => ({ "@@bidi_dir": direction, "@@ui_locale": locale })[key] || messages[key]?.message || key,
       },
       runtime: { sendMessage: jest.fn(async () => ({ success: true })) },
+      storage: { sync: { set: jest.fn() } },
     };
     global.browser = global.chrome;
     permission = require("./src/core-data-consent");
@@ -48,6 +50,37 @@ describe("Firefox feature permission page", () => {
   afterEach(() => {
     delete global.chrome;
     delete global.browser;
+  });
+
+  test.each([
+    ["account", "sign-in-again", true, "sign-in-again"],
+    ["account", "../consent.html?x=1", true, "..%2Fconsent.html%3Fx%3D1"],
+    ["account", "patreon-login-btn", false, null],
+    ["voteOptIn", "patreon-login-btn", true, null],
+  ])("the %s page returning to %s with granted=%s opens %s", async (feature, returnTo, granted, hash) => {
+    openExplainer({ feature: `${feature}&return=${encodeURIComponent(returnTo)}` });
+    browser.runtime.getURL = (file) => `moz-extension://fixture/${file}`;
+    browser.tabs = { update: jest.fn(async () => ({})) };
+    const replacePage = spyOnPageReplace();
+    permission.requestFeaturePermission.mockResolvedValue(granted);
+    document.getElementById("consent-continue").click();
+    await flush();
+    expect(replacePage.mock.calls).toEqual(hash ? [[`moz-extension://fixture/popup.html#${hash}`]] : []);
+    expect(browser.tabs.update).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ["voteOptIn&submission=allow", true, true],
+    ["voteOptIn&submission=allow", false, false],
+    ["voteOptIn", true, false],
+    ["account&submission=allow", true, false],
+  ])("the page %s with granted=%s turns vote sharing on: %s", async (feature, granted, allowed) => {
+    openExplainer({ feature });
+    permission.requestFeaturePermission.mockResolvedValue(granted);
+    document.getElementById("consent-continue").click();
+    expect(chrome.storage.sync.set).not.toHaveBeenCalled();
+    await flush();
+    expect(chrome.storage.sync.set.mock.calls).toEqual(allowed ? [[{ disableVoteSubmission: false }]] : []);
   });
 
   test("localizes the document, supports RTL and shows the explanations", () => {

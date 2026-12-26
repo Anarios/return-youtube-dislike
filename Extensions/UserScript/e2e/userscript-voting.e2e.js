@@ -1068,3 +1068,116 @@ test.describe("touch-enabled mobile fixture", () => {
     await expectNoRuntimeFailures(harness);
   });
 });
+
+test.describe("compact mobile buttons", () => {
+  test.use({ ...PIXEL_5 });
+
+  for (const [initialState, role] of [
+    ["disliked", "dislike"],
+    ["liked", "like"],
+  ]) {
+    test(`shows each video's count and removes a video that was already ${initialState}`, async ({ context, page }) => {
+      const harness = await launchHarness(
+        { context, page },
+        {
+          backendOptions: {
+            countsByVideo: { [VIDEO_A]: { dislikes: 25, likes: 100 }, [VIDEO_B]: { dislikes: 40, likes: 60 } },
+            fixture: { compactMobileButtons: true, initialState },
+          },
+          gmValues: { [CREDENTIAL_KEY]: EXISTING_CREDENTIALS },
+          hostname: "m.youtube.com",
+        },
+      );
+      const votes = () =>
+        harness.backend.requestsFor("POST", "/interact/vote").map(({ body }) => [body.videoId, body.value]);
+
+      await waitForDislikeCount(page, 25);
+      await clickVoteAndWait(page, harness.backend, role, 1);
+      expect(votes()).toEqual([[VIDEO_A, 0]]);
+
+      await page.evaluate((videoId) => window.__youtubeFixture.navigate(videoId), VIDEO_B);
+      await waitForDislikeCount(page, 40);
+      await clickVoteAndWait(page, harness.backend, "dislike", 2);
+
+      await page.evaluate((videoId) => window.__youtubeFixture.navigate(videoId), VIDEO_A);
+      await waitForDislikeCount(page, 25);
+      await clickVoteAndWait(page, harness.backend, "like", 3);
+      expect(votes()).toEqual([
+        [VIDEO_A, 0],
+        [VIDEO_B, -1],
+        [VIDEO_A, 1],
+      ]);
+      await expectNoRuntimeFailures(harness);
+    });
+  }
+});
+
+test.describe("mobile dislike count while it loads", () => {
+  test.use({ ...PIXEL_5 });
+
+  for (const compactMobileButtons of [true, false]) {
+    test(`shows no number until the current video's count arrives (compact buttons: ${compactMobileButtons})`, async ({
+      context,
+      page,
+    }) => {
+      const harness = await launchHarness(
+        { context, page },
+        {
+          backendOptions: {
+            countDelayByVideo: { [VIDEO_A]: 1_500, [VIDEO_B]: 1_500 },
+            countsByVideo: { [VIDEO_A]: { dislikes: 25, likes: 100 }, [VIDEO_B]: { dislikes: 40, likes: 60 } },
+            fixture: { compactMobileButtons },
+          },
+          beforeInject: (fixture) =>
+            fixture.evaluate(() => {
+              globalThis.__shownDislikeTexts = [];
+              setInterval(() => {
+                const text = document.querySelector('[data-ryd-role="dislike"] button')?.textContent.trim() ?? "";
+                const shown = `${new URLSearchParams(location.search).get("v")}:${text}`;
+                if (globalThis.__shownDislikeTexts.at(-1) !== shown) globalThis.__shownDislikeTexts.push(shown);
+              }, 20);
+            }),
+          gmValues: { [CREDENTIAL_KEY]: EXISTING_CREDENTIALS },
+          hostname: "m.youtube.com",
+        },
+      );
+      const shownTexts = () => page.evaluate(() => globalThis.__shownDislikeTexts);
+
+      await waitForDislikeCount(page, 25);
+      await page.evaluate((videoId) => window.__youtubeFixture.navigate(videoId), VIDEO_B);
+      await waitForDislikeCount(page, 40);
+      expect(await shownTexts()).toEqual([`${VIDEO_A}:`, `${VIDEO_A}:25`, `${VIDEO_B}:`, `${VIDEO_B}:40`]);
+
+      harness.backend.enqueue("GET", "/votes", { body: { traceId: "failed" } });
+      await page.evaluate((videoId) => window.__youtubeFixture.navigate(videoId), VIDEO_A);
+      await page.waitForTimeout(2_200);
+      expect((await shownTexts()).slice(4)).toEqual([`${VIDEO_A}:`]);
+      await expectNoRuntimeFailures(harness);
+    });
+  }
+});
+
+for (const hostname of ["www.youtube.com", "m.youtube.com"]) {
+  test(`shows no number and still votes when the count answer holds only an error (${hostname})`, async ({
+    context,
+    page,
+  }) => {
+    const harness = await launchHarness(
+      { context, page },
+      { gmValues: { [CREDENTIAL_KEY]: EXISTING_CREDENTIALS }, hostname },
+    );
+    await waitForDislikeCount(page, 25);
+    harness.backend.enqueue("GET", "/votes", { body: { title: "Too many requests", status: 429 } });
+    await page.evaluate((videoId) => window.__youtubeFixture.navigate(videoId), VIDEO_B);
+    await expect.poll(() => harness.backend.requestsFor("GET", "/votes").length).toBe(2);
+    await page.waitForTimeout(1_200);
+    await expect(visibleVoteButton(page, "dislike")).toHaveText("");
+
+    await clickVoteAndWait(page, harness.backend, "dislike", 1);
+    expect(harness.backend.requestsFor("POST", "/interact/vote")[0].body).toMatchObject({
+      videoId: VIDEO_B,
+      value: -1,
+    });
+    await expectNoRuntimeFailures(harness);
+  });
+}

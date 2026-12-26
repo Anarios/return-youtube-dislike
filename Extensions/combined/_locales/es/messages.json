@@ -918,7 +918,7 @@
     "message": "Inicia sesión para usar las funciones de la cuenta, como tu perfil, las notificaciones y las estadísticas Premium."
   },
   "consent_next_step": {
-    "message": "Selecciona Permitir en Firefox para revisar los permisos. Puedes rechazarlos."
+    "message": "Selecciona «Permitir en Firefox» para activar estos permisos o «Ahora no» para rechazarlos. Es posible que Firefox te pida confirmación."
   },
   "consent_allow": {
     "message": "Permitir en Firefox"
@@ -960,7 +960,7 @@
     "message": "Actividad en sitios web"
   },
   "consent_activity_body": {
-    "message": "Tus Me gusta, No me gusta y reacciones a comentarios de RYD en YouTube, para que cuenten. Se envían con un ID aleatorio que no está vinculado a tu cuenta de Google o YouTube."
+    "message": "Tus Me gusta, No me gusta y reacciones a comentarios de RYD en YouTube, para que cuenten. Se envían con el momento del video en el que hiciste clic, tu versión de RYD y un ID aleatorio que no está vinculado a tu cuenta de Google o YouTube."
   },
   "consent_identity_label": {
     "message": "Información de identificación personal"
@@ -988,6 +988,9 @@
   },
   "popup_signin_next_click": {
     "message": "Hace falta otro clic: selecciona abajo tu botón de inicio de sesión para revisar los permisos de cuenta de Firefox y continuar."
+  },
+  "popup_signin_permissions_enabled": {
+    "message": "Los permisos están activados. Vuelve a seleccionar el botón de inicio de sesión para continuar."
   },
   "changelog_firefox_intro_title": {
     "message": "Las nuevas reglas de privacidad de Firefox"

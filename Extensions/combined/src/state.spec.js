@@ -51,6 +51,7 @@ jest.mock("./buttons", () => {
     getLikeButton: () => likeButton,
     getNativeButton: (control) => control?.native,
     getLikeTextContainer: () => ({ innerText: "35" }),
+    isCompactMobileLayout: () => false,
     isSyntheticShortsDislike: (button) => button?.synthetic === true,
     setSyntheticShortsDislikeEnabled: jest.fn(),
     setSyntheticShortsDislikePressed: jest.fn(),

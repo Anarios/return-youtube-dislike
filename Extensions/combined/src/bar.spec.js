@@ -304,6 +304,30 @@ describe("rate-bar visual ownership", () => {
     expect(hasUsableRateBar(currentButtons, "BBBBBBBBBBB")).toBe(false);
   });
 
+  test.each([
+    [".ryd-tooltip", "display: none"],
+    [".ryd-tooltip", "visibility: hidden"],
+    ["#ryd-bar-container", "opacity: 0"],
+  ])("accepts a rate bar that a page style hides: %s { %s }", (selector, declaration) => {
+    const style = document.createElement("style");
+    style.textContent = `${selector} { ${declaration} !important; }`;
+    document.body.append(style);
+
+    createRateBar(80, 20);
+
+    expect(getButtons().querySelectorAll("#ryd-bar-container")).toHaveLength(1);
+    expect(hasUsableRateBar()).toBe(true);
+  });
+
+  test("still rebuilds a visible rate bar that is hidden later", () => {
+    createRateBar(80, 20);
+    expect(hasUsableRateBar()).toBe(true);
+
+    getButtons().querySelector(".ryd-tooltip").style.display = "none";
+
+    expect(hasUsableRateBar()).toBe(false);
+  });
+
   test("skips rate-bar rendering on mobile when no mobile bar exists", () => {
     isMobile.mockReturnValue(true);
 

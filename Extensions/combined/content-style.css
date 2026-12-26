@@ -2245,3 +2245,9 @@ html[dark]:not([dark="false"]):not([light]) .ryd-analytics__map-reset:hover {
   color: var(--ryd-analytics-muted);
   line-height: 1.4;
 }
+
+/* YouTube hides the buttons that do not fit in this row, so the count has to stay narrow. */
+.ytCompactifyVideoActionBarViewModelActionButtons dislike-button-view-model .ytSpecButtonShapeNextIconLeading {
+  font-size: 14px;
+  padding-inline: 12px;
+}

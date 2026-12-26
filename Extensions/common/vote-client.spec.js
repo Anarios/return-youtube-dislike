@@ -5,6 +5,7 @@ const API_BASE_URL = "https://api.example";
 const VIDEO_A = "dQw4w9WgXcQ";
 const VIDEO_B = "abcdefghijk";
 const CHALLENGE = Buffer.alloc(16, 7).toString("base64");
+const OTHER_CHALLENGE = Buffer.alloc(16, 9).toString("base64");
 const ZERO_SOLUTION = "AAAAAA==";
 const GENERATED_USER_ID = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij";
 
@@ -182,6 +183,71 @@ describe("proof-of-work helpers", () => {
     });
   });
 
+  it("keeps going when the solution comes unusually late", async () => {
+    let digestCall = 0;
+    const cryptoImpl = createCryptoImpl(() => new Uint8Array(64).fill(++digestCall === 100 ? 0 : 0xff));
+
+    await expect(solvePuzzle({ challenge: CHALLENGE, difficulty: 1 }, cryptoImpl)).resolves.toEqual({
+      solution: "YwAAAA==",
+    });
+    expect(cryptoImpl.subtle.digest).toHaveBeenCalledTimes(100);
+  });
+
+  it("gives up eventually when no solution exists", async () => {
+    const cryptoImpl = createCryptoImpl(() => new Uint8Array(64).fill(0xff));
+
+    await expect(solvePuzzle({ challenge: CHALLENGE, difficulty: 1 }, cryptoImpl)).resolves.toBeNull();
+    expect(cryptoImpl.subtle.digest).toHaveBeenCalledTimes(128);
+  });
+
+  it.each([-1, 23, 32, 513])("refuses difficulty %s without hashing", async (difficulty) => {
+    const cryptoImpl = createCryptoImpl();
+
+    await expect(solvePuzzle({ challenge: CHALLENGE, difficulty }, cryptoImpl)).rejects.toThrow(
+      "unsupported difficulty",
+    );
+    expect(cryptoImpl.subtle.digest).not.toHaveBeenCalled();
+  });
+
+  it.each([0, 22])("accepts difficulty %s", async (difficulty) => {
+    await expect(solvePuzzle({ challenge: CHALLENGE, difficulty }, createCryptoImpl())).resolves.toEqual({
+      solution: ZERO_SOLUTION,
+    });
+  });
+
+  it("gives up on a puzzle after 30 seconds", async () => {
+    let now = 0;
+    const clock = jest.spyOn(performance, "now").mockImplementation(() => now);
+    try {
+      const cryptoImpl = createCryptoImpl(() => {
+        now += 1000;
+        return new Uint8Array(64).fill(0xff);
+      });
+
+      await expect(solvePuzzle({ challenge: CHALLENGE, difficulty: 22 }, cryptoImpl)).resolves.toBeNull();
+      expect(cryptoImpl.subtle.digest).toHaveBeenCalledTimes(30);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it.each(["MessageChannel", "setTimeout"])("lets other work run while it is solving, using %s", async (method) => {
+    const originalChannel = globalThis.MessageChannel;
+    if (method === "setTimeout") delete globalThis.MessageChannel;
+    let now = 0;
+    const clock = jest.spyOn(performance, "now").mockImplementation(() => (now += 5));
+    try {
+      let otherWorkRan = false;
+      const cryptoImpl = createCryptoImpl(() => new Uint8Array(64).fill(otherWorkRan ? 0 : 0xff));
+      setTimeout(() => (otherWorkRan = true), 0);
+
+      await expect(solvePuzzle({ challenge: CHALLENGE, difficulty: 8 }, cryptoImpl)).resolves.not.toBeNull();
+    } finally {
+      clock.mockRestore();
+      globalThis.MessageChannel = originalChannel;
+    }
+  });
+
   it("returns null when the hash-attempt bound is exhausted", async () => {
     const cryptoImpl = createCryptoImpl(() => new Uint8Array(64).fill(0xff));
 
@@ -305,8 +371,40 @@ describe("createVoteClient registration", () => {
     expect(
       fetchImpl.mock.calls.every(([url, options]) => url.includes("/puzzle/registration") && options.method === "GET"),
     ).toBe(true);
-    expect(cryptoImpl.subtle.digest).toHaveBeenCalledTimes(12);
+    expect(cryptoImpl.subtle.digest).toHaveBeenCalledTimes(256);
     expect(credentialStore.save).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["continues a repeated puzzle where the first try stopped", CHALLENGE, 30],
+    ["starts a different puzzle from the beginning", OTHER_CHALLENGE, 0],
+  ])("%s", async (_name, secondChallenge, expectedCounter) => {
+    let now = 0;
+    const clock = jest.spyOn(performance, "now").mockImplementation(() => now);
+    try {
+      const counters = [];
+      const cryptoImpl = createCryptoImpl((_algorithm, value) => {
+        now += 1000;
+        counters.push(new DataView(value.buffer).getUint32(0, true));
+        return new Uint8Array(64).fill(counters.length > 30 ? 0 : 0xff);
+      });
+      const fetchImpl = jest
+        .fn()
+        .mockResolvedValueOnce(jsonResponse({ challenge: CHALLENGE, difficulty: 16 }))
+        .mockResolvedValueOnce(jsonResponse({ challenge: secondChallenge, difficulty: 16 }))
+        .mockResolvedValueOnce(jsonResponse(true));
+      const client = createClient({ fetchImpl, credentialStore: createCredentialStore(), cryptoImpl });
+
+      await expect(client.ensureRegistered()).resolves.toEqual({ userId: GENERATED_USER_ID });
+
+      expect(counters.slice(0, 30)).toEqual(Array.from({ length: 30 }, (_value, index) => index));
+      expect(counters.slice(30)).toEqual([expectedCounter]);
+      expect(parseBody(fetchImpl.mock.calls[2])).toEqual({
+        solution: Buffer.from([expectedCounter, 0, 0, 0]).toString("base64"),
+      });
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it("fails without persisting credentials when registration confirmation is false", async () => {
@@ -611,7 +709,7 @@ describe("createVoteClient submission", () => {
     let digestCall = 0;
     const cryptoImpl = createCryptoImpl(() => {
       digestCall++;
-      return new Uint8Array(64).fill(digestCall <= 12 ? 0xff : 0);
+      return new Uint8Array(64).fill(digestCall <= 256 ? 0xff : 0);
     });
     const fetchImpl = jest
       .fn()
@@ -640,7 +738,7 @@ describe("createVoteClient submission", () => {
       userId: "existing-user",
       videoId: VIDEO_A,
     });
-    expect(cryptoImpl.subtle.digest).toHaveBeenCalledTimes(13);
+    expect(cryptoImpl.subtle.digest).toHaveBeenCalledTimes(257);
   });
 
   it("bounds fresh vote challenges after all three puzzles are exhausted", async () => {
@@ -658,7 +756,7 @@ describe("createVoteClient submission", () => {
       { userId: "existing-user", videoId: VIDEO_A, value: 1 },
       { userId: "existing-user", videoId: VIDEO_A, value: 1 },
     ]);
-    expect(cryptoImpl.subtle.digest).toHaveBeenCalledTimes(18);
+    expect(cryptoImpl.subtle.digest).toHaveBeenCalledTimes(384);
   });
 
   it("rejects a failed confirmation instead of reporting success", async () => {

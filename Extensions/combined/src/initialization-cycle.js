@@ -59,6 +59,40 @@ function reactionControlsCanInitialize({ hasRenderedButtons, isShortsRoute, isVi
   return Boolean(isShortsRoute || (hasRenderedButtons && isVideoLoaded));
 }
 
+function createBackoff({ freeAttempts, initialDelayMs, maxDelayMs }) {
+  let attempts = 0;
+
+  return {
+    nextDelay() {
+      attempts += 1;
+      const doublings = Math.max(0, attempts - freeAttempts);
+      return Math.min(maxDelayMs, initialDelayMs * 2 ** doublings);
+    },
+    reset() {
+      attempts = 0;
+    },
+  };
+}
+
+// Something on the page may undo every repair, so repeated ones slow down until
+// the page has stayed quiet for a while.
+function createRepairThrottle({ quietMs, ...backoffOptions }) {
+  const backoff = createBackoff(backoffOptions);
+  let nextRepairAt = 0;
+
+  return {
+    isWaiting: (now) => now < nextRepairAt,
+    recordRepair(now) {
+      if (now - nextRepairAt > quietMs) backoff.reset();
+      nextRepairAt = now + backoff.nextDelay();
+    },
+    reset() {
+      backoff.reset();
+      nextRepairAt = 0;
+    },
+  };
+}
+
 function createPendingNavigationTracker() {
   let origin = null;
 
@@ -86,8 +120,10 @@ function createPendingNavigationTracker() {
 }
 
 export {
+  createBackoff,
   createInitializationCycleRunner,
   createPendingNavigationTracker,
+  createRepairThrottle,
   pendingIncompleteShortsControlsCanInitialize,
   pendingNavigationControlsAreReady,
   reactionControlsCanInitialize,
