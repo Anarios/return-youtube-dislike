@@ -954,7 +954,7 @@
     "message": "Websiteactiviteit"
   },
   "consent_activity_body": {
-    "message": "Je likes, dislikes en waarderingen van RYD-reacties op YouTube, zodat ze meetellen. Verstuurd met een willekeurige ID die niet gekoppeld is aan je Google- of YouTube-account."
+    "message": "Je likes, dislikes en waarderingen van RYD-reacties op YouTube, zodat ze meetellen. Verstuurd met het tijdstip in de video waarop je klikte, je RYD-versie en een willekeurige ID die niet gekoppeld is aan je Google- of YouTube-account."
   },
   "consent_identity_label": {
     "message": "Persoonlijk identificeerbare informatie"

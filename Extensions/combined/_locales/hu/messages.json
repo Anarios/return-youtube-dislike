@@ -954,7 +954,7 @@
     "message": "Webhelytevékenység"
   },
   "consent_activity_body": {
-    "message": "A tetszéseid, nemtetszéseid és az RYD-hozzászólásokra adott reakcióid a YouTube-on, hogy beszámítsanak. Véletlenszerű azonosítóval küldjük őket, amely nem kapcsolódik a Google- vagy YouTube-fiókodhoz."
+    "message": "A tetszéseid, nemtetszéseid és az RYD-hozzászólásokra adott reakcióid a YouTube-on, hogy beszámítsanak. Elküldjük velük, hogy a videó melyik pontján kattintottál, az RYD-verziódat és egy véletlenszerű azonosítót, amely nem kapcsolódik a Google- vagy YouTube-fiókodhoz."
   },
   "consent_identity_label": {
     "message": "Személyazonosításra alkalmas adatok"

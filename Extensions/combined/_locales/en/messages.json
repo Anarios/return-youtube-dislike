@@ -780,7 +780,7 @@
     "message": "Website activity"
   },
   "consent_activity_body": {
-    "message": "Your likes, dislikes and RYD comment reactions on YouTube, so they count. Sent with a random ID that isn't linked to your Google or YouTube account."
+    "message": "Your likes, dislikes and RYD comment reactions on YouTube, so they count. Each is sent with the time in the video when you clicked, your RYD version, and a random ID that isn't linked to your Google or YouTube account."
   },
   "consent_identity_label": {
     "message": "Personally identifying information"

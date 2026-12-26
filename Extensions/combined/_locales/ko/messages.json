@@ -954,7 +954,7 @@
     "message": "웹사이트 활동"
   },
   "consent_activity_body": {
-    "message": "YouTube에서 남긴 내 좋아요, 싫어요, RYD 댓글 반응으로, 집계에 반영하기 위한 것입니다. Google 또는 YouTube 계정과 연결되지 않은 무작위 ID와 함께 전송됩니다."
+    "message": "YouTube에서 남긴 내 좋아요, 싫어요, RYD 댓글 반응으로, 집계에 반영하기 위한 것입니다. 클릭한 시점의 동영상 재생 위치, RYD 버전, 그리고 Google 또는 YouTube 계정과 연결되지 않은 무작위 ID와 함께 전송됩니다."
   },
   "consent_identity_label": {
     "message": "개인 식별 정보"

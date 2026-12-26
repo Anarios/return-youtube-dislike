@@ -954,7 +954,7 @@
     "message": "網站活動"
   },
   "consent_activity_body": {
-    "message": "您在 YouTube 上的喜歡、不喜歡和 RYD 留言反應，以便計入。連同一個未與您的 Google 或 YouTube 帳號連結的隨機 ID 一起傳送。"
+    "message": "您在 YouTube 上的喜歡、不喜歡和 RYD 留言反應，以便計入。連同您點擊時的影片播放時間、您的 RYD 版本，以及一個未與您的 Google 或 YouTube 帳號連結的隨機 ID 一起傳送。"
   },
   "consent_identity_label": {
     "message": "個人識別資訊"

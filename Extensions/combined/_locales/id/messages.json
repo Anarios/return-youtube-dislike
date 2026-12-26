@@ -954,7 +954,7 @@
     "message": "Aktivitas situs web"
   },
   "consent_activity_body": {
-    "message": "Suka, tidak suka, dan reaksi Anda terhadap komentar RYD di YouTube, agar dihitung. Dikirim dengan ID acak yang tidak terhubung dengan akun Google atau YouTube Anda."
+    "message": "Suka, tidak suka, dan reaksi Anda terhadap komentar RYD di YouTube, agar dihitung. Dikirim dengan waktu dalam video saat Anda mengeklik, versi RYD Anda, dan ID acak yang tidak terhubung dengan akun Google atau YouTube Anda."
   },
   "consent_identity_label": {
     "message": "Informasi pengenal pribadi"

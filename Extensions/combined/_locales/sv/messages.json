@@ -954,7 +954,7 @@
     "message": "Webbplatsaktivitet"
   },
   "consent_activity_body": {
-    "message": "Dina gilla, ogilla och reaktioner på RYD-kommentarer på YouTube, så att de räknas. Skickas med ett slumpmässigt ID som inte är kopplat till ditt Google- eller YouTube-konto."
+    "message": "Dina gilla, ogilla och reaktioner på RYD-kommentarer på YouTube, så att de räknas. Skickas med tidpunkten i videon när du klickade, din RYD-version och ett slumpmässigt ID som inte är kopplat till ditt Google- eller YouTube-konto."
   },
   "consent_identity_label": {
     "message": "Personligt identifierbar information"

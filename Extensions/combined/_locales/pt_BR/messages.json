@@ -954,7 +954,7 @@
     "message": "Atividade em sites"
   },
   "consent_activity_body": {
-    "message": "Seus Gostei, Não gostei e reações a comentários do RYD no YouTube, para que contem. Enviados com um ID aleatório que não está vinculado à sua conta do Google ou do YouTube."
+    "message": "Seus Gostei, Não gostei e reações a comentários do RYD no YouTube, para que contem. Enviados com o momento do vídeo em que você clicou, sua versão do RYD e um ID aleatório que não está vinculado à sua conta do Google ou do YouTube."
   },
   "consent_identity_label": {
     "message": "Informações de identificação pessoal"

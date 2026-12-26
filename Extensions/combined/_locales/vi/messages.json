@@ -954,7 +954,7 @@
     "message": "Hoạt động trên trang web"
   },
   "consent_activity_body": {
-    "message": "Lượt thích, không thích và phản ứng với bình luận RYD của bạn trên YouTube, để chúng được tính. Được gửi kèm một ID ngẫu nhiên không liên kết với tài khoản Google hoặc YouTube của bạn."
+    "message": "Lượt thích, không thích và phản ứng với bình luận RYD của bạn trên YouTube, để chúng được tính. Được gửi kèm thời điểm trong video khi bạn nhấp, phiên bản RYD của bạn và một ID ngẫu nhiên không liên kết với tài khoản Google hoặc YouTube của bạn."
   },
   "consent_identity_label": {
     "message": "Thông tin nhận dạng cá nhân"

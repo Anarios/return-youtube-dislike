@@ -954,7 +954,7 @@
     "message": "Aktivita na webových stránkách"
   },
   "consent_activity_body": {
-    "message": "Vaše líbí se, nelíbí se a reakce na komentáře RYD na YouTube, aby se počítaly. Odesílají se s náhodným ID, které není propojeno s vaším účtem Google ani YouTube."
+    "message": "Vaše líbí se, nelíbí se a reakce na komentáře RYD na YouTube, aby se počítaly. Odesílají se s časem ve videu v okamžiku kliknutí, vaší verzí RYD a náhodným ID, které není propojeno s vaším účtem Google ani YouTube."
   },
   "consent_identity_label": {
     "message": "Osobní identifikační údaje"

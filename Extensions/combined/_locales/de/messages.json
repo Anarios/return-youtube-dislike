@@ -954,7 +954,7 @@
     "message": "Website-Aktivitäten"
   },
   "consent_activity_body": {
-    "message": "Deine Likes, Dislikes und RYD-Kommentarreaktionen auf YouTube, damit sie zählen. Gesendet mit einer zufälligen ID, die nicht mit deinem Google- oder YouTube-Konto verknüpft ist."
+    "message": "Deine Likes, Dislikes und RYD-Kommentarreaktionen auf YouTube, damit sie zählen. Gesendet mit dem Zeitpunkt im Video, an dem du geklickt hast, deiner RYD-Version und einer zufälligen ID, die nicht mit deinem Google- oder YouTube-Konto verknüpft ist."
   },
   "consent_identity_label": {
     "message": "Personenbezogene Daten"

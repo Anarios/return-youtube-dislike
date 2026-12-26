@@ -954,7 +954,7 @@
     "message": "Activité sur les sites web"
   },
   "consent_activity_body": {
-    "message": "Vos « J’aime », « Je n’aime pas » et réactions aux commentaires RYD sur YouTube, pour qu’ils comptent. Envoyés avec un identifiant aléatoire qui n’est pas lié à votre compte Google ou YouTube."
+    "message": "Vos « J’aime », « Je n’aime pas » et réactions aux commentaires RYD sur YouTube, pour qu’ils comptent. Envoyés avec le moment de la vidéo où vous avez cliqué, votre version de RYD et un identifiant aléatoire qui n’est pas lié à votre compte Google ou YouTube."
   },
   "consent_identity_label": {
     "message": "Informations d’identification personnelle"

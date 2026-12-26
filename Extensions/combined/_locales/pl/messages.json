@@ -954,7 +954,7 @@
     "message": "Aktywność w witrynach"
   },
   "consent_activity_body": {
-    "message": "Twoje polubienia, oceny negatywne i reakcje na komentarze RYD na YouTube, aby były liczone. Wysyłane z losowym identyfikatorem, który nie jest powiązany z Twoim kontem Google ani YouTube."
+    "message": "Twoje polubienia, oceny negatywne i reakcje na komentarze RYD na YouTube, aby były liczone. Wysyłane z czasem filmu w chwili kliknięcia, Twoją wersją RYD i losowym identyfikatorem, który nie jest powiązany z Twoim kontem Google ani YouTube."
   },
   "consent_identity_label": {
     "message": "Dane umożliwiające identyfikację osoby"

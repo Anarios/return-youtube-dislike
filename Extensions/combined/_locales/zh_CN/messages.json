@@ -954,7 +954,7 @@
     "message": "网站活动"
   },
   "consent_activity_body": {
-    "message": "您在 YouTube 上的喜欢、不喜欢和 RYD 评论回应，以便计入。连同一个未与您的 Google 或 YouTube 账户关联的随机 ID 一起发送。"
+    "message": "您在 YouTube 上的喜欢、不喜欢和 RYD 评论回应，以便计入。连同您点击时的视频播放时间、您的 RYD 版本，以及一个未与您的 Google 或 YouTube 账户关联的随机 ID 一起发送。"
   },
   "consent_identity_label": {
     "message": "个人身份信息"

@@ -954,7 +954,7 @@
     "message": "Dejavnost na spletnih mestih"
   },
   "consent_activity_body": {
-    "message": "Vaši všečki, nevšečki in odzivi na komentarje RYD na YouTubu, da se štejejo. Poslani z naključnim ID-jem, ki ni povezan z vašim računom Google ali YouTube."
+    "message": "Vaši všečki, nevšečki in odzivi na komentarje RYD na YouTubu, da se štejejo. Poslani s časom v videoposnetku ob kliku, vašo različico RYD in naključnim ID-jem, ki ni povezan z vašim računom Google ali YouTube."
   },
   "consent_identity_label": {
     "message": "Osebni identifikacijski podatki"
