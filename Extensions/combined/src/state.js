@@ -532,6 +532,9 @@ async function setState(storedData) {
     window.__rydSetStateCalls = (window.__rydSetStateCalls || 0) + 1;
   }
   const videoId = getVideoId(window.location.href);
+  // From here on previousState belongs to this video, so the last video has to load again when the user returns to it.
+  storedData.videoId = null;
+  if (storedData.failedVideoId !== videoId) storedData.failedVideoId = null;
   const dislikeButton = getDislikeButton();
   if (isSyntheticShortsDislike(dislikeButton) && !isPrivateBrowsingContext()) {
     const storedDisliked = await readSyntheticShortsDislikeState(videoId);

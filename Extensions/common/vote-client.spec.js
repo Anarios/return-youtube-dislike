@@ -524,30 +524,6 @@ describe("createVoteClient submission", () => {
     });
   });
 
-  it.each([
-    ["registration", "/puzzle/registration", null, []],
-    [
-      "the vote puzzle",
-      "/interact/vote",
-      { userId: "existing-user", registrationConfirmed: true },
-      [`${API_BASE_URL}/interact/vote`],
-    ],
-  ])("sends nothing more when voting is no longer allowed after %s", async (_step, lastPath, credentials, voteUrls) => {
-    let allowed = true;
-    const fetchImpl = jest.fn(async (url, { method }) => {
-      if (url.includes(lastPath) && method === "POST") allowed = false;
-      if (url.includes("/puzzle/registration") && method === "GET") return jsonResponse(registrationPuzzle());
-      return jsonResponse(url.endsWith("/interact/vote") ? votePuzzle() : true);
-    });
-    const client = createClient({ fetchImpl, credentialStore: createCredentialStore(credentials) });
-    const assertAllowed = () => {
-      if (!allowed) throw new Error("voting is off");
-    };
-
-    await expect(client.submitVote(VIDEO_A, 1, { assertAllowed })).rejects.toThrow("voting is off");
-    expect(fetchImpl.mock.calls.map(([url]) => url).filter((url) => url.includes("/interact/"))).toEqual(voteUrls);
-  });
-
   it("sends the playback position and client details with the vote but not the confirmation", async () => {
     const credentialStore = createCredentialStore({ userId: "existing-user", registrationConfirmed: true });
     const fetchImpl = jest

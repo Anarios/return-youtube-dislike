@@ -202,6 +202,16 @@ test.each([
     ["CCCCCCCCCCC", 0],
     ["CCCCCCCCCCC", 1],
   ]);
-  expect(state.storedData).toMatchObject({ likes: 730, dislikes: 31, videoId: "AAAAAAAAAAA" });
+  expect(state.storedData).toMatchObject({ likes: 730, dislikes: 31, videoId: null });
   expect(dislikeText()).toContain(messages.textTempUnavailable.message);
+});
+
+test("a failed count is forgotten as soon as another video starts loading", async () => {
+  window.history.replaceState(null, "", "/watch?v=DDDDDDDDDDD");
+  document.querySelector("ytd-watch-flexy").setAttribute("video-id", "DDDDDDDDDDD");
+  Object.assign(state.storedData, { videoId: null, failedVideoId: "CCCCCCCCCCC" });
+  globalThis.fetch = jest.fn(() => new Promise(() => {}));
+  void state.setInitialState();
+  await flush();
+  expect(state.storedData.failedVideoId).toBeNull();
 });

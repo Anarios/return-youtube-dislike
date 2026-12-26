@@ -21,9 +21,11 @@ import {
   isVideoLiked,
   refreshReactionPresentation,
   restoreCurrentState,
+  hasLoadedStateForVideo,
   hasMissingDislikeText,
   hasStaleDisabledText,
   setDislikes,
+  setInitialState,
   setLikes,
   storedData,
   NEUTRAL_STATE,
@@ -962,5 +964,52 @@ test.each([
   } finally {
     buttonsRewire.__ResetDependency__("isMobile");
     stateRewire.__ResetDependency__("isMobile");
+  }
+});
+
+test.each([
+  ["like", "cannot be loaded", 1],
+  ["like", "is still loading", 1],
+  ["dislike", "cannot be loaded", -1],
+  ["dislike", "is still loading", -1],
+])("a %s on a Short is right after visiting one whose count %s", async (role, outcome, value) => {
+  const votes = [];
+  const openShort = async (videoId, answer) => {
+    mount({ shorts: true });
+    history.replaceState({}, "", `/shorts/${videoId}`);
+    document.querySelector("ytd-reel-video-renderer").setAttribute("video-id", videoId);
+    document.querySelector("dislike-button-view-model").remove();
+    const bar = document.querySelector("reel-action-bar-view-model");
+    const dislike = ensureSyntheticShortsDislikeButton(bar, { isHydrated: true, isStable: true });
+    setSyntheticShortsDislikeEnabled(true, dislike);
+    addLikeDislikeEventListener(getButtonControls().likeButton, dislike);
+    Object.assign(storedData, cached);
+    stateRewire.__set__("requestVoteData", answer);
+    if (hasLoadedStateForVideo(videoId)) restoreCurrentState();
+    else await Promise.race([setInitialState(), flushMutations()]);
+    cached = { ...storedData };
+  };
+  const click = () => {
+    const { nativeLikeButton, nativeDislikeButton } = getButtonControls();
+    if (role === "like") nativeLikeButton.setAttribute("aria-pressed", "true");
+    (role === "like" ? nativeLikeButton : nativeDislikeButton).click();
+    cached = { ...storedData };
+  };
+  const loaded = async () => ({ likes: 730, dislikes: 12 });
+  const failed = () => (outcome === "is still loading" ? new Promise(() => {}) : Promise.reject(new Error("offline")));
+  let cached = { videoId: null, failedVideoId: null, likes: 0, dislikes: 0, previousState: NEUTRAL_STATE };
+  eventsRewire.__set__("sendVote", (vote) => votes.push([location.pathname, vote]));
+  try {
+    await openShort("AAAAAAAAAAA", loaded);
+    await openShort("BBBBBBBBBBB", failed);
+    if (outcome === "is still loading")
+      storedData.previousState = cached.previousState = role === "like" ? LIKED_STATE : DISLIKED_STATE;
+    else click();
+    await openShort("AAAAAAAAAAA", loaded);
+    click();
+    expect(votes.at(-1)).toEqual(["/shorts/AAAAAAAAAAA", value]);
+  } finally {
+    stateRewire.__ResetDependency__("requestVoteData");
+    eventsRewire.__ResetDependency__("sendVote");
   }
 });

@@ -79,7 +79,7 @@ function createCurrentVoteClient() {
     apiBaseUrl: apiUrl,
     fetchImpl: async (input, options) => {
       if (usesFirefoxDataCollectionConsent()) await guard();
-      return fetchWithFeatureConsent("voting", input, options);
+      return fetchWithFeatureConsent("voting", input, options, fetchWhileVotesAreShared);
     },
     credentialStore: Object.fromEntries(
       ["load", "save", "clear"].map((method) => [
@@ -95,6 +95,14 @@ function createCurrentVoteClient() {
     cryptoImpl: globalThis.crypto,
     clientDetails: getClientDetails(api),
   });
+}
+
+// Registration may finish after vote sharing is switched off, but the vote waiting for it must not be sent.
+async function fetchWhileVotesAreShared(input, options) {
+  if (extConfig.disableVoteSubmission && new URL(input).pathname.startsWith("/interact/")) {
+    throw new Error("Vote submission is disabled.");
+  }
+  return fetch(input, options);
 }
 
 let currentVoteClient = createCurrentVoteClient();
@@ -723,11 +731,8 @@ function handleMessage(request, sender, sendResponse) {
     requireVotingConsent()
       .then(() => {
         if (usesFirefoxDataCollectionConsent() && generation !== votingPermissionGeneration) throw coreConsentError();
-        assertVoteSubmissionEnabled();
-        return voteClient.submitVote(request.videoId, request.vote, {
-          playbackPosition: request.playbackPosition,
-          assertAllowed: assertVoteSubmissionEnabled,
-        });
+        if (extConfig.disableVoteSubmission) throw new Error("Vote submission is disabled.");
+        return voteClient.submitVote(request.videoId, request.vote, { playbackPosition: request.playbackPosition });
       })
       .then(() => sendResponse?.({ success: true }))
       .catch((error) => sendResponse?.({ success: false, error: error.message }));
@@ -864,10 +869,6 @@ function storageChangeHandler(changes, area) {
   if (changes.hideClutterButtons !== undefined) {
     handleHideClutterButtonsChangeEvent(changes.hideClutterButtons.newValue);
   }
-}
-
-function assertVoteSubmissionEnabled() {
-  if (extConfig.disableVoteSubmission) throw new Error("Vote submission is disabled.");
 }
 
 function handleDisableVoteSubmissionChangeEvent(value) {
