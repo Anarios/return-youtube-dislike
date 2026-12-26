@@ -1068,3 +1068,44 @@ test.describe("touch-enabled mobile fixture", () => {
     await expectNoRuntimeFailures(harness);
   });
 });
+
+test.describe("compact mobile buttons", () => {
+  test.use({ ...PIXEL_5 });
+
+  for (const [initialState, role] of [
+    ["disliked", "dislike"],
+    ["liked", "like"],
+  ]) {
+    test(`shows each video's count and removes a video that was already ${initialState}`, async ({ context, page }) => {
+      const harness = await launchHarness(
+        { context, page },
+        {
+          backendOptions: {
+            countsByVideo: { [VIDEO_A]: { dislikes: 25, likes: 100 }, [VIDEO_B]: { dislikes: 40, likes: 60 } },
+            fixture: { compactMobileButtons: true, initialState },
+          },
+          gmValues: { [CREDENTIAL_KEY]: EXISTING_CREDENTIALS },
+          hostname: "m.youtube.com",
+        },
+      );
+      const votes = () =>
+        harness.backend.requestsFor("POST", "/interact/vote").map(({ body }) => [body.videoId, body.value]);
+
+      await waitForDislikeCount(page, 25);
+      await clickVoteAndWait(page, harness.backend, role, 1);
+      expect(votes()).toEqual([[VIDEO_A, 0]]);
+
+      await page.evaluate((videoId) => window.__youtubeFixture.navigate(videoId), VIDEO_B);
+      await waitForDislikeCount(page, 40);
+      await clickVoteAndWait(page, harness.backend, "dislike", 2);
+
+      await page.evaluate((videoId) => window.__youtubeFixture.navigate(videoId), VIDEO_A);
+      await waitForDislikeCount(page, 25);
+      expect(votes()).toEqual([
+        [VIDEO_A, 0],
+        [VIDEO_B, -1],
+      ]);
+      await expectNoRuntimeFailures(harness);
+    });
+  }
+});

@@ -75,7 +75,7 @@ async function attachFailureEvidence(runtime, testInfo) {
   }
 }
 
-async function withMobileExtension(testInfo, run) {
+async function withMobileExtension(testInfo, run, { fixture } = {}) {
   if (!fs.existsSync(path.join(EXTENSION_ARTIFACT, "manifest.json"))) {
     throw new Error(
       `The generated Chrome extension artifact is missing at ${EXTENSION_ARTIFACT}. ` +
@@ -87,7 +87,7 @@ async function withMobileExtension(testInfo, run) {
   const adapter = new HermeticExtensionArtifactAdapter({
     apiServer,
     artifactDirectory: EXTENSION_ARTIFACT,
-    backendOptions: { countsByVideo: COUNTS },
+    backendOptions: { countsByVideo: COUNTS, fixture },
     contextOptions: MOBILE_CONTEXT_OPTIONS,
   });
   const runtime = { adapter, apiServer, caughtError: null, page: null, workerConsoleFailures: [] };
@@ -250,6 +250,42 @@ test.describe("generated extension artifact on the mobile YouTube hostname", () 
       expect(statsRequests(runtime, VIDEO_B)).toHaveLength(1);
       expect(runtime.adapter.backend.requestsFor("POST", "/interact/vote")).toHaveLength(0);
     });
+  });
+
+  test("compact mobile buttons show each video's count and submit its votes", async ({}, testInfo) => {
+    await withMobileExtension(
+      testInfo,
+      async (runtime) => {
+        const adapter = createNavigationRuntimeContractAdapter({
+          backend: runtime.adapter.backend,
+          matrixRuntime: EXTENSION_MATRIX_RUNTIME,
+          page: runtime.page,
+          readInteractionRecords: () => runtime.apiServer.records,
+          runtimeName: "extension",
+        });
+        const bar = runtime.page.locator(".ytCompactifyVideoActionBarViewModelActionButtons");
+        const likeButton = bar.locator("like-button-view-model button");
+        const dislikeButton = bar.locator("dislike-button-view-model button");
+
+        await openWatchFixture(runtime.page, VIDEO_A, { hostname: "m.youtube.com" });
+        await expect(dislikeButton).toHaveText(String(COUNTS[VIDEO_A].dislikes));
+        await expect(likeButton).toHaveText("");
+        await expect(dislikeButton).toHaveCSS("padding-inline-start", "12px");
+        await expectSuccessfulVoteActivation(adapter, VIDEO_A, 0, dislikeButton);
+        await expect(dislikeButton).toHaveText(String(COUNTS[VIDEO_A].dislikes - 1));
+
+        for (const [videoId, value, button] of [
+          [VIDEO_B, 1, likeButton],
+          [VIDEO_A, -1, dislikeButton],
+          [VIDEO_B, -1, dislikeButton],
+        ]) {
+          await runtime.page.evaluate((destination) => window.__youtubeFixture.navigate(destination), videoId);
+          await expect(dislikeButton).toHaveText(String(COUNTS[videoId].dislikes));
+          await expectSuccessfulVoteActivation(adapter, videoId, value, button);
+        }
+      },
+      { fixture: { compactMobileButtons: true, initialState: "disliked" } },
+    );
   });
 
   test("native-dependent mobile Shorts compatibility binds B and submits one dislike handshake", async ({}, testInfo) => {

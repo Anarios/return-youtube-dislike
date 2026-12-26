@@ -191,9 +191,14 @@
         const desktopHost = document.getElementById("top-level-buttons-computed");
         const mobileHost = document.getElementById("fixture-mobile-buttons-host");
         const host = isMobile ? mobileHost : desktopHost;
+        const usesCompactMobileButtons = __COMPACT_MOBILE_BUTTONS__;
 
         document.querySelector('[data-fixture-shell="desktop"]').hidden = isMobile;
         document.querySelector('[data-fixture-shell="mobile"]').hidden = !isMobile;
+        if (usesCompactMobileButtons) {
+          document.querySelector('[data-fixture-shell="mobile"]').classList.remove("slim-video-action-bar-actions");
+          mobileHost.className = "ytCompactifyVideoActionBarViewModelActionButtons";
+        }
 
         function setSignedIn(signedIn) {
           account.innerHTML = signedIn
@@ -261,6 +266,32 @@
           `;
         }
 
+        function compactMobileButtonMarkup() {
+          return [
+            [
+              "like",
+              "like this video along with __VIDEO_LIKES__ other people",
+              "M8 21H5V9h3v12Zm2 0V9l4-7 2 1v5h5v5l-3 8h-8Z",
+            ],
+            ["dislike", "Dislike this video", "M16 3h3v12h-3V3Zm-2 0v12l-4 7-2-1v-5H3v-5l3-8h8Z"],
+          ]
+            .map(
+              ([role, label, icon]) => `
+                <${role}-button-view-model class="ytCompactifyVideoActionBarViewModelActionButton" __FIXTURE_ROLE_ATTRIBUTE__="${role}">
+                  <toggle-button-view-model>
+                    <button-view-model>
+                      <button type="button" class="ytSpecButtonShapeNextHost ytSpecButtonShapeNextIconButton" aria-label="${label}" aria-pressed="false">
+                        <div aria-hidden="true" class="ytSpecButtonShapeNextIcon">
+                          <svg data-fixture-icon="${role}" viewBox="0 0 24 24"><path fill="currentColor" d="${icon}"></path></svg>
+                        </div>
+                      </button>
+                    </button-view-model>
+                  </toggle-button-view-model>
+                </${role}-button-view-model>`,
+            )
+            .join("");
+        }
+
         function applyNativeState(state) {
           const like = host.querySelector('[__FIXTURE_ROLE_ATTRIBUTE__="like"]');
           const dislike = host.querySelector('[__FIXTURE_ROLE_ATTRIBUTE__="dislike"]');
@@ -287,7 +318,8 @@
         }
 
         function insertButtons(state = "neutral") {
-          host.innerHTML = isMobile ? mobileButtonMarkup() : desktopButtonMarkup();
+          if (!isMobile) host.innerHTML = desktopButtonMarkup();
+          else host.innerHTML = usesCompactMobileButtons ? compactMobileButtonMarkup() : mobileButtonMarkup();
           applyNativeState(state);
         }
 

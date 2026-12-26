@@ -665,7 +665,8 @@ function getButtons() {
   if (isMobile) {
     return (
       document.querySelector(".slim-video-action-bar-actions .segmented-buttons") ??
-      document.querySelector(".slim-video-action-bar-actions")
+      document.querySelector(".slim-video-action-bar-actions") ??
+      document.querySelector(".ytCompactifyVideoActionBarViewModelActionButtons")
     );
   }
   return selectCurrentWatchButtons(getDesktopWatchButtonCandidates());
@@ -1091,6 +1092,11 @@ function getLikeCountFromButton() {
       background: var(--yt-sys-color-baseline--text-primary, var(--yt-spec-text-primary, #f1f1f1));
       border-radius: 2px;
       transition: all 0.15s ease-in-out;
+    }
+
+    .ytCompactifyVideoActionBarViewModelActionButtons dislike-button-view-model .ytSpecButtonShapeNextIconLeading {
+      font-size: 14px;
+      padding-inline: 12px;
     }
 
     .ryd-synthetic-shorts-dislike svg {
