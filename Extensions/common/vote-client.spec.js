@@ -5,6 +5,7 @@ const API_BASE_URL = "https://api.example";
 const VIDEO_A = "dQw4w9WgXcQ";
 const VIDEO_B = "abcdefghijk";
 const CHALLENGE = Buffer.alloc(16, 7).toString("base64");
+const OTHER_CHALLENGE = Buffer.alloc(16, 9).toString("base64");
 const ZERO_SOLUTION = "AAAAAA==";
 const GENERATED_USER_ID = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij";
 
@@ -372,6 +373,38 @@ describe("createVoteClient registration", () => {
     ).toBe(true);
     expect(cryptoImpl.subtle.digest).toHaveBeenCalledTimes(256);
     expect(credentialStore.save).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["continues a repeated puzzle where the first try stopped", CHALLENGE, 30],
+    ["starts a different puzzle from the beginning", OTHER_CHALLENGE, 0],
+  ])("%s", async (_name, secondChallenge, expectedCounter) => {
+    let now = 0;
+    const clock = jest.spyOn(performance, "now").mockImplementation(() => now);
+    try {
+      const counters = [];
+      const cryptoImpl = createCryptoImpl((_algorithm, value) => {
+        now += 1000;
+        counters.push(new DataView(value.buffer).getUint32(0, true));
+        return new Uint8Array(64).fill(counters.length > 30 ? 0 : 0xff);
+      });
+      const fetchImpl = jest
+        .fn()
+        .mockResolvedValueOnce(jsonResponse({ challenge: CHALLENGE, difficulty: 16 }))
+        .mockResolvedValueOnce(jsonResponse({ challenge: secondChallenge, difficulty: 16 }))
+        .mockResolvedValueOnce(jsonResponse(true));
+      const client = createClient({ fetchImpl, credentialStore: createCredentialStore(), cryptoImpl });
+
+      await expect(client.ensureRegistered()).resolves.toEqual({ userId: GENERATED_USER_ID });
+
+      expect(counters.slice(0, 30)).toEqual(Array.from({ length: 30 }, (_value, index) => index));
+      expect(counters.slice(30)).toEqual([expectedCounter]);
+      expect(parseBody(fetchImpl.mock.calls[2])).toEqual({
+        solution: Buffer.from([expectedCounter, 0, 0, 0]).toString("base64"),
+      });
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it("fails without persisting credentials when registration confirmation is false", async () => {

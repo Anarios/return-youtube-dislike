@@ -96,7 +96,7 @@ function createPageYield() {
   };
 }
 
-async function solvePuzzle(puzzle, cryptoImpl = globalThis.crypto, maxAttempts) {
+async function searchPuzzleSolution(puzzle, cryptoImpl, { firstCounter = 0, maxAttempts } = {}) {
   if (!puzzle || typeof puzzle.challenge !== "string" || !Number.isInteger(puzzle.difficulty)) {
     throw new VoteClientError("The API returned an invalid puzzle");
   }
@@ -126,22 +126,27 @@ async function solvePuzzle(puzzle, cryptoImpl = globalThis.crypto, maxAttempts) 
   try {
     const solveStart = performance.now();
     let sliceStart = solveStart;
-    for (let counter = 0; counter < attempts; counter++) {
+    const endCounter = firstCounter + attempts;
+    for (let counter = firstCounter; counter < endCounter; counter++) {
       integerView[0] = counter;
       const hash = await cryptoImpl.subtle.digest("SHA-512", buffer);
       if (countLeadingZeroes(new Uint8Array(hash), puzzle.difficulty) >= puzzle.difficulty) {
-        return { solution: encodeBase64(byteView.slice(0, 4)) };
+        return { solvedPuzzle: { solution: encodeBase64(byteView.slice(0, 4)) } };
       }
       if (performance.now() - sliceStart >= SOLVER_SLICE_MS) {
         await pageYield.wait();
         sliceStart = performance.now();
-        if (sliceStart - solveStart >= SOLVER_TIME_LIMIT_MS) return null;
+        if (sliceStart - solveStart >= SOLVER_TIME_LIMIT_MS) return { solvedPuzzle: null, nextCounter: counter + 1 };
       }
     }
-    return null;
+    return { solvedPuzzle: null, nextCounter: endCounter };
   } finally {
     pageYield.close();
   }
+}
+
+async function solvePuzzle(puzzle, cryptoImpl = globalThis.crypto, maxAttempts) {
+  return (await searchPuzzleSolution(puzzle, cryptoImpl, { maxAttempts })).solvedPuzzle;
 }
 
 function isConfirmedCredential(value) {
@@ -215,6 +220,8 @@ function createVoteClient({
 
   async function registerNewCredential() {
     const userId = generateUserId(cryptoImpl);
+    let previousChallenge = null;
+    let nextCounter = 0;
 
     for (let attempt = 0; attempt < puzzleAttempts; attempt++) {
       const path = `/puzzle/registration?userId=${encodeURIComponent(userId)}`;
@@ -228,8 +235,15 @@ function createVoteClient({
       }
 
       const puzzle = await readJson(puzzleResponse, "Registration puzzle");
-      const solvedPuzzle = await solvePuzzle(puzzle, cryptoImpl);
-      if (!solvedPuzzle) continue;
+      // The API repeats a pending puzzle for the same user, so carry on where the last try stopped.
+      const firstCounter = puzzle?.challenge === previousChallenge ? nextCounter : 0;
+      const search = await searchPuzzleSolution(puzzle, cryptoImpl, { firstCounter });
+      const { solvedPuzzle } = search;
+      if (!solvedPuzzle) {
+        previousChallenge = puzzle.challenge;
+        nextCounter = search.nextCounter;
+        continue;
+      }
 
       const confirmResponse = await postJson(path, solvedPuzzle, "Registration confirmation");
       if (!isSuccessful(confirmResponse)) {
