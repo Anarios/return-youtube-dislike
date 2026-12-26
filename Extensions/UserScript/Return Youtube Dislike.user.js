@@ -2,7 +2,7 @@
 // @name         Return YouTube Dislike
 // @namespace    https://www.returnyoutubedislike.com/
 // @homepage     https://www.returnyoutubedislike.com/
-// @version      3.2.2
+// @version      3.2.4
 // @encoding     utf-8
 // @description  Return of the YouTube Dislike, Based off https://www.returnyoutubedislike.com/
 // @icon         https://github.com/Anarios/return-youtube-dislike/raw/main/Icons/Return%20Youtube%20Dislike%20-%20Transparent.png
@@ -354,6 +354,13 @@ const DEFAULT_API_BASE_URL = "https://returnyoutubedislikeapi.com";
 const USER_ID_CHARSET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 const VALID_VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 const VALID_VOTE_VALUES = new Set([-1, 0, 1]);
+// One attempt in 2^difficulty succeeds, so missing this many expected solutions
+// in a row has a chance of about 1 in 10^27.
+const EXPECTED_SOLUTIONS_BEFORE_GIVING_UP = 64;
+const MIN_PUZZLE_DIFFICULTY = 0;
+const MAX_PUZZLE_DIFFICULTY = 22;
+const SOLVER_TIME_LIMIT_MS = 30000;
+const SOLVER_SLICE_MS = 8;
 
 class VoteClientError extends Error {
   constructor(message, options = {}) {
@@ -422,9 +429,29 @@ function encodeBase64(bytes) {
   return btoa(String.fromCharCode(...bytes));
 }
 
-async function solvePuzzle(puzzle, cryptoImpl = globalThis.crypto, maxAttempts) {
+// Awaiting a digest does not let the page handle input or draw. A message does,
+// and unlike a timer it is not slowed down in background tabs.
+function createPageYield() {
+  if (typeof MessageChannel !== "function") {
+    return { wait: () => new Promise((resolve) => setTimeout(resolve, 0)), close() {} };
+  }
+  const { port1, port2 } = new MessageChannel();
+  return {
+    wait: () =>
+      new Promise((resolve) => {
+        port1.onmessage = () => resolve();
+        port2.postMessage(null);
+      }),
+    close: () => port1.close(),
+  };
+}
+
+async function searchPuzzleSolution(puzzle, cryptoImpl, { firstCounter = 0, maxAttempts } = {}) {
   if (!puzzle || typeof puzzle.challenge !== "string" || !Number.isInteger(puzzle.difficulty)) {
     throw new VoteClientError("The API returned an invalid puzzle");
+  }
+  if (puzzle.difficulty < MIN_PUZZLE_DIFFICULTY || puzzle.difficulty > MAX_PUZZLE_DIFFICULTY) {
+    throw new VoteClientError("The API returned a puzzle with an unsupported difficulty");
   }
   if (!cryptoImpl?.subtle?.digest) {
     throw new VoteClientError("Web Crypto hashing is unavailable");
@@ -435,7 +462,7 @@ async function solvePuzzle(puzzle, cryptoImpl = globalThis.crypto, maxAttempts) 
     throw new VoteClientError("The API returned an invalid puzzle challenge");
   }
 
-  const attempts = maxAttempts ?? Math.pow(2, puzzle.difficulty) * 3;
+  const attempts = maxAttempts ?? 2 ** puzzle.difficulty * EXPECTED_SOLUTIONS_BEFORE_GIVING_UP;
   if (!Number.isSafeInteger(attempts) || attempts <= 0) {
     throw new VoteClientError("The puzzle attempt limit is invalid");
   }
@@ -445,15 +472,31 @@ async function solvePuzzle(puzzle, cryptoImpl = globalThis.crypto, maxAttempts) 
   const integerView = new Uint32Array(buffer);
   byteView.set(challenge, 4);
 
-  for (let counter = 0; counter < attempts; counter++) {
-    integerView[0] = counter;
-    const hash = await cryptoImpl.subtle.digest("SHA-512", buffer);
-    if (countLeadingZeroes(new Uint8Array(hash), puzzle.difficulty) >= puzzle.difficulty) {
-      return { solution: encodeBase64(byteView.slice(0, 4)) };
+  const pageYield = createPageYield();
+  try {
+    const solveStart = performance.now();
+    let sliceStart = solveStart;
+    const endCounter = firstCounter + attempts;
+    for (let counter = firstCounter; counter < endCounter; counter++) {
+      integerView[0] = counter;
+      const hash = await cryptoImpl.subtle.digest("SHA-512", buffer);
+      if (countLeadingZeroes(new Uint8Array(hash), puzzle.difficulty) >= puzzle.difficulty) {
+        return { solvedPuzzle: { solution: encodeBase64(byteView.slice(0, 4)) } };
+      }
+      if (performance.now() - sliceStart >= SOLVER_SLICE_MS) {
+        await pageYield.wait();
+        sliceStart = performance.now();
+        if (sliceStart - solveStart >= SOLVER_TIME_LIMIT_MS) return { solvedPuzzle: null, nextCounter: counter + 1 };
+      }
     }
+    return { solvedPuzzle: null, nextCounter: endCounter };
+  } finally {
+    pageYield.close();
   }
+}
 
-  return null;
+async function solvePuzzle(puzzle, cryptoImpl = globalThis.crypto, maxAttempts) {
+  return (await searchPuzzleSolution(puzzle, cryptoImpl, { maxAttempts })).solvedPuzzle;
 }
 
 function isConfirmedCredential(value) {
@@ -527,6 +570,8 @@ function createVoteClient({
 
   async function registerNewCredential() {
     const userId = generateUserId(cryptoImpl);
+    let previousChallenge = null;
+    let nextCounter = 0;
 
     for (let attempt = 0; attempt < puzzleAttempts; attempt++) {
       const path = `/puzzle/registration?userId=${encodeURIComponent(userId)}`;
@@ -540,8 +585,15 @@ function createVoteClient({
       }
 
       const puzzle = await readJson(puzzleResponse, "Registration puzzle");
-      const solvedPuzzle = await solvePuzzle(puzzle, cryptoImpl);
-      if (!solvedPuzzle) continue;
+      // The API repeats a pending puzzle for the same user, so carry on where the last try stopped.
+      const firstCounter = puzzle?.challenge === previousChallenge ? nextCounter : 0;
+      const search = await searchPuzzleSolution(puzzle, cryptoImpl, { firstCounter });
+      const { solvedPuzzle } = search;
+      if (!solvedPuzzle) {
+        previousChallenge = puzzle.challenge;
+        nextCounter = search.nextCounter;
+        continue;
+      }
 
       const confirmResponse = await postJson(path, solvedPuzzle, "Registration confirmation");
       if (!isSuccessful(confirmResponse)) {
@@ -1017,7 +1069,7 @@ function createGmSyntheticDislikeStore() {
 
 
 ;// ./Extensions/UserScript/userscript-version.json
-const userscript_version_namespaceObject = "3.2.2";
+const userscript_version_namespaceObject = "3.2.4";
 ;// ./Extensions/UserScript/src/userscript-entry.js
 
 
@@ -1667,7 +1719,8 @@ function getButtons() {
   if (isMobile) {
     return (
       document.querySelector(".slim-video-action-bar-actions .segmented-buttons") ??
-      document.querySelector(".slim-video-action-bar-actions")
+      document.querySelector(".slim-video-action-bar-actions") ??
+      document.querySelector(".ytCompactifyVideoActionBarViewModelActionButtons")
     );
   }
   return selectCurrentWatchButtons(getDesktopWatchButtonCandidates());
@@ -2037,6 +2090,11 @@ function setDislikes(dislikesCount) {
 function renderMobileDislikes() {
   const dislikeButton = getDislikeButton();
   if (!dislikeButton) return;
+  if (!countStateLoaded || countStateVideoId !== getVideoId()) {
+    const outgoingCount = dislikeButton.querySelector(".button-renderer-text, #text");
+    if (outgoingCount) setCountText(outgoingCount, "");
+    return;
+  }
   const container = dislikeButton.querySelector(".button-renderer-text") ?? getDislikeTextContainer();
   if (container) setCountText(container, mobileDislikes);
 }
@@ -2093,6 +2151,11 @@ function getLikeCountFromButton() {
       background: var(--yt-sys-color-baseline--text-primary, var(--yt-spec-text-primary, #f1f1f1));
       border-radius: 2px;
       transition: all 0.15s ease-in-out;
+    }
+
+    .ytCompactifyVideoActionBarViewModelActionButtons dislike-button-view-model .ytSpecButtonShapeNextIconLeading {
+      font-size: 14px;
+      padding-inline: 12px;
     }
 
     .ryd-synthetic-shorts-dislike svg {

@@ -8,6 +8,7 @@ import {
   getLikeTextContainer,
   getDislikeTextContainer,
   refreshDislikeTextTypography,
+  isCompactMobileLayout,
   isSyntheticShortsDislike,
   setSyntheticShortsDislikeEnabled,
   setSyntheticShortsDislikePressed,
@@ -67,6 +68,7 @@ const DEFAULT_SELECTORS = {
     },
     regular: {
       mobile: [".slim-video-action-bar-actions"],
+      mobileCompact: [".ytCompactifyVideoActionBarViewModelActionButtons"],
       desktopMenu: ["ytd-menu-renderer.ytd-watch-metadata > div"],
       desktopNoMenu: ["#top-level-buttons-computed"],
     },
@@ -214,6 +216,11 @@ async function persistSyntheticShortsDislikeState(videoId, disliked) {
 }
 
 function isLikesDisabled(controls = getButtonControls()) {
+  // Compact buttons show no like text. YouTube labels the like button even when
+  // a video has no likes, and leaves the label out when the creator hides them.
+  if (isCompactMobileLayout(controls.buttons)) {
+    return !controls.nativeLikeButton?.getAttribute("aria-label")?.trim();
+  }
   // return true if the like button's text doesn't contain any number
   if (isMobile()) {
     const mobileLikeText = querySelector(extConfig.selectors.buttons.mobileText, controls.likeButton);
@@ -223,10 +230,34 @@ function isLikesDisabled(controls = getButtonControls()) {
   return likeTextContainer ? /^\D*$/.test(likeTextContainer.innerText) : true;
 }
 
+// YouTube can show the like button before its count. The count then arrives
+// after the "disabled" text was written, often without replacing any button.
+function hasStaleDisabledText(controls) {
+  const showsDisabled = isCompactMobileLayout(controls.buttons)
+    ? renderedDislikeText === ""
+    : controls.dislikeButton?.textContent.includes(localize("textLikesDisabled"));
+  return Boolean(showsDisabled && !isLikesDisabled(controls));
+}
+
+// Compact buttons have no room for a message: YouTube hides the buttons that no longer fit.
+function getStatusText(messageKey, buttons) {
+  return isCompactMobileLayout(buttons) ? "" : localize(messageKey);
+}
+
+// YouTube can redraw the dislike button in place, which drops the text written into it.
+function hasMissingDislikeText(controls) {
+  return Boolean(renderedDislikeText && !controls.dislikeButton?.textContent.includes(renderedDislikeText));
+}
+
+// Older mobile buttons keep their pressed state in aria-label.
+function isMobileButtonPressed(button) {
+  return button?.getAttribute("aria-pressed") === "true" || button?.getAttribute("aria-label") === "true";
+}
+
 function isVideoLiked() {
   const likeButton = getNativeButton(getLikeButton());
   if (isMobile()) {
-    return likeButton.getAttribute("aria-label") === "true";
+    return isMobileButtonPressed(likeButton);
   }
   return (
     extConfig.selectors.activeButtonClasses.some((className) => getLikeButton().classList.contains(className)) ||
@@ -237,7 +268,7 @@ function isVideoLiked() {
 function isVideoDisliked() {
   const dislikeButton = getNativeButton(getDislikeButton());
   if (isMobile()) {
-    return dislikeButton.getAttribute("aria-label") === "true";
+    return isMobileButtonPressed(dislikeButton);
   }
   return (
     extConfig.selectors.activeButtonClasses.some((className) => getDislikeButton().classList.contains(className)) ||
@@ -257,6 +288,7 @@ function getState(storedData) {
 
 //---   Sets The Likes And Dislikes Values   ---//
 const reformattedLikeText = new WeakMap();
+let renderedDislikeText = null;
 const DISLIKE_NATIVE_LABEL_ATTRIBUTE = "data-ryd-native-aria-label";
 const DISLIKE_RENDERED_COUNT_ATTRIBUTE = "data-ryd-dislike-count";
 
@@ -385,13 +417,14 @@ function setDislikes(dislikesCount) {
     if (dislikesCount != null && String(dislikesCount) !== "") renderedCount = String(dislikesCount);
   } else {
     logger.log("likes count disabled by creator");
-    _dislikeText = localize("textLikesDisabled");
+    _dislikeText = getStatusText("textLikesDisabled", controls.buttons);
   }
 
   // Compare raw text so CSS text transforms cannot retrigger the mutation observer indefinitely.
   if (_dislikeText != null && _container.textContent !== String(_dislikeText)) {
     _container.textContent = _dislikeText;
   }
+  renderedDislikeText = _dislikeText == null ? null : String(_dislikeText);
   // An unchanged count produces no mutation for the observer to act on.
   refreshDislikeCountLabel(controls, renderedCount);
   return true;
@@ -456,9 +489,10 @@ function displayError(error, videoId = getVideoId(window.location.href)) {
   if (getVideoId(window.location.href) !== videoId) {
     return;
   }
-  const dislikeTextContainer = getDislikeTextContainer();
+  const controls = getButtonControls();
+  const dislikeTextContainer = getDislikeTextContainer(controls);
   if (!dislikeTextContainer) return false;
-  dislikeTextContainer.innerText = localize("textTempUnavailable");
+  dislikeTextContainer.innerText = getStatusText("textTempUnavailable", controls.buttons);
   return true;
 }
 
@@ -830,6 +864,8 @@ export {
   storedData,
   isLikesDisabled,
   hasLoadedStateForVideo,
+  hasMissingDislikeText,
+  hasStaleDisabledText,
   restoreCurrentState,
   clearRenderedVoteState,
   persistSyntheticShortsDislikeState,

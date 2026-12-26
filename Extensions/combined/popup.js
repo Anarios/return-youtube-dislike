@@ -1,7 +1,12 @@
 import { config as appConfig, getApiUrl, getApiEndpoint } from "./src/config.js";
 import { getGitHubLoginErrorMessage } from "./src/github-login-error";
 import { initDiscussionPopup } from "./src/discussion/popup";
-import { hasFeaturePermission, onDataPermissionsChanged, requestFeaturePermission } from "./src/core-data-consent";
+import {
+  expectsNativeDataPrompt,
+  hasFeaturePermission,
+  onDataPermissionsChanged,
+  requestFeaturePermission,
+} from "./src/core-data-consent";
 import { fetchWithAccountConsent } from "./src/account-data-consent";
 import { isPrivateBrowsingContext } from "./src/private-browsing";
 import { localizePage } from "./src/localize-page";
@@ -15,7 +20,7 @@ import {
   isPremiumMember,
   isSignInEnded,
 } from "./src/account-session";
-import { isToolbarPopup, openPopupPageInTab } from "./src/toolbar-popup";
+import { closeToolbarPopup, isToolbarPopup, openPopupPageInTab, openSignInConsentPage } from "./src/toolbar-popup";
 import { DEFAULT_CUSTOM_COLORS, getThemeColor, normalizeCustomColors } from "../common/color-themes";
 import {
   hasAuthenticationDataPermission,
@@ -263,10 +268,21 @@ function initPatreonAuth() {
     userName.textContent = "";
     userTier.textContent = "";
     updateHidePremiumSettingLabel();
-    document.getElementById("signin-next-click").hidden =
-      !firefoxDataConsent || !["#patreon-login-btn", "#github-login-btn"].includes(window.location.hash);
+    void showSignInHint();
     if (window.location.hash === "#patreon-login-btn") loginBtn.focus();
     if (window.location.hash === "#github-login-btn") githubLoginBtn.focus();
+  }
+
+  async function showSignInHint() {
+    const hint = document.getElementById("signin-next-click");
+    hint.hidden = true;
+    if (!firefoxDataConsent || !["#patreon-login-btn", "#github-login-btn"].includes(window.location.hash)) return;
+    // With a native prompt, sign-in continues by itself once the permissions are granted.
+    const alreadyAllowed = (await hasAuthenticationDataPermission()) && !expectsNativeDataPrompt();
+    hint.textContent = chrome.i18n.getMessage(
+      alreadyAllowed ? "popup_signin_permissions_enabled" : "popup_signin_next_click",
+    );
+    hint.hidden = false;
   }
 
   function showLoggedInView(user, { ended = false } = {}) {
@@ -418,12 +434,13 @@ function initPatreonAuth() {
       continueLogin(true);
       return;
     }
-    if (!isToolbarPopup()) {
-      void (async () => continueLogin(await requestFeaturePermission("account")))();
+    if (!isToolbarPopup() && expectsNativeDataPrompt()) {
+      void (async () => continueLogin(await requestFeaturePermission("account", { rememberUnlisted: false })))();
       return;
     }
 
     // Keep the native permission prompt and its continuation outside the toolbar popup.
+    // Without that prompt, the consent page names the data instead.
     openingPermissionPage = true;
     void hasAuthenticationDataPermission()
       .then(async (granted) => {
@@ -432,8 +449,8 @@ function initPatreonAuth() {
           continueLogin(true);
           return;
         }
-        await openPopupPageInTab(buttonId);
-        if (generation === authenticationGeneration) window.close();
+        await (expectsNativeDataPrompt() ? openPopupPageInTab(buttonId) : openSignInConsentPage(buttonId));
+        if (generation === authenticationGeneration) closeToolbarPopup();
       })
       .catch(() => {
         if (generation !== authenticationGeneration) return;

@@ -912,7 +912,7 @@
     "message": "Profiliniz, bildirişlər və Premium analitika daxil olmaqla hesab funksiyalarından istifadə etmək üçün daxil olun."
   },
   "consent_next_step": {
-    "message": "İcazələri nəzərdən keçirmək üçün Firefox-da İcazə ver seçin. İmtina edə bilərsiniz."
+    "message": "Bu icazələri aktivləşdirmək üçün “Firefox-da icazə ver”, imtina etmək üçün “İndi yox” seçin. Firefox sizdən təsdiq istəyə bilər."
   },
   "consent_allow": {
     "message": "Firefox-da icazə ver"
@@ -954,7 +954,7 @@
     "message": "Veb-sayt fəaliyyəti"
   },
   "consent_activity_body": {
-    "message": "YouTube-dakı bəyənmələriniz, bəyənməmələriniz və RYD şərhlərinə reaksiyalarınız, sayılmaları üçün. Google və ya YouTube hesabınızla əlaqəsi olmayan təsadüfi identifikatorla göndərilir."
+    "message": "YouTube-dakı bəyənmələriniz, bəyənməmələriniz və RYD şərhlərinə reaksiyalarınız, sayılmaları üçün. Kliklədiyiniz anda videodakı vaxt, RYD versiyanız və Google və ya YouTube hesabınızla əlaqəsi olmayan təsadüfi identifikatorla göndərilir."
   },
   "consent_identity_label": {
     "message": "Şəxsi identifikasiya məlumatları"
@@ -982,6 +982,9 @@
   },
   "popup_signin_next_click": {
     "message": "Daha bir klik lazımdır: Firefox-un hesab icazələrini nəzərdən keçirib davam etmək üçün aşağıdakı giriş düymənizi seçin."
+  },
+  "popup_signin_permissions_enabled": {
+    "message": "İcazələr aktivdir. Davam etmək üçün giriş düyməsini yenidən seçin."
   },
   "changelog_firefox_intro_title": {
     "message": "Firefox-un yeni məxfilik qaydaları"

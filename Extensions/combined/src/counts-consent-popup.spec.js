@@ -9,7 +9,13 @@ describe("combined Firefox data consent card in the popup", () => {
   let added;
   let removed;
 
-  async function open({ categories = [], firefox = true, privateBrowsing = false, toolbar = false } = {}) {
+  async function open({
+    categories = [],
+    firefox = true,
+    privateBrowsing = false,
+    toolbar = false,
+    listed = true,
+  } = {}) {
     jest.resetModules();
     document.body.className = "";
     document.body.innerHTML = fs.readFileSync(path.join(__dirname, "../popup.html"), "utf8");
@@ -24,7 +30,7 @@ describe("combined Firefox data consent card in the popup", () => {
       },
       i18n: { getMessage: (key) => key },
       permissions: {
-        getAll: jest.fn(async () => ({ data_collection: [...grants] })),
+        getAll: jest.fn(async () => (listed ? { data_collection: [...grants] } : { permissions: [] })),
         request: jest.fn(async ({ data_collection }) => {
           data_collection.forEach((value) => grants.add(value));
           added.forEach((listener) => listener({ data_collection }));
@@ -34,11 +40,21 @@ describe("combined Firefox data consent card in the popup", () => {
         onRemoved: { addListener: (listener) => removed.push(listener), removeListener: jest.fn() },
       },
     };
+    if (!listed) {
+      const stored = {};
+      browser.storage = {
+        local: {
+          get: jest.fn(async () => ({ ...stored })),
+          set: jest.fn(async (values) => Object.assign(stored, values)),
+        },
+      };
+    }
     require("./counts-consent-popup").initCountsConsentPopup();
     await flush();
   }
 
-  afterEach(() => {
+  afterEach(async () => {
+    await flush();
     jest.restoreAllMocks();
     delete global.browser;
     delete global.chrome;
@@ -81,6 +97,16 @@ describe("combined Firefox data consent card in the popup", () => {
     expect(browser.permissions.request).toHaveBeenCalledWith({ data_collection: VOTE_OPT_IN });
     expect(close).toHaveBeenCalledTimes(1);
     expect(browser.permissions.request.mock.invocationCallOrder[0]).toBeLessThan(close.mock.invocationCallOrder[0]);
+  });
+
+  test("keeps the toolbar popup open until the grant is saved when Firefox answers without a prompt", async () => {
+    await open({ toolbar: true, listed: false });
+    const close = jest.spyOn(window, "close").mockImplementation(() => {});
+    document.getElementById("ryd-counts-consent-allow").click();
+    await flush();
+    expect(browser.storage.local.set).toHaveBeenCalledWith({ rydUnlistedDataGrants: VOTE_OPT_IN });
+    expect(close).not.toHaveBeenCalled();
+    expect(document.getElementById("ryd-counts-consent").hidden).toBe(true);
   });
 
   test("keeps the popup page open while Firefox asks when it runs in a tab", async () => {
