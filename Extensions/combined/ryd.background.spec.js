@@ -2,7 +2,7 @@ jest.mock("../common/vote-client", () => ({ createVoteClient: jest.fn() }));
 jest.mock("./src/core-data-consent", () => ({
   ...jest.requireActual("./src/core-data-consent"),
   hasFeaturePermission: jest.fn(),
-  fetchWithFeatureConsent: (feature, ...args) => fetch(...args),
+  fetchWithFeatureConsent: (feature, input, options, fetchImpl = fetch) => fetchImpl(input, options),
   fetchWithCoreConsent: (...args) => fetch(...args),
   coreConsentError: () => new Error("Data consent required"),
 }));
@@ -439,6 +439,30 @@ describe("background account consent lifecycle", () => {
     expect(clients.flatMap((client) => client.submitVote.mock.calls)).toEqual([]);
     expect(response).toHaveBeenCalledWith({ success: false, error: "Vote submission is disabled." });
   });
+
+  test.each([true, false])(
+    "a waiting vote is not sent once vote sharing is switched off (Firefox: %s)",
+    async (firefox) => {
+      if (!firefox) chrome.runtime.getManifest = () => ({ manifest_version: 3, version: "4.1.0" });
+      const { fetchImpl } = require("../common/vote-client").createVoteClient.mock.calls[0][0];
+      const request = (path) => fetchImpl(`https://api.example${path}`, { method: "POST" });
+      global.fetch = jest.fn(async () => new Response("true"));
+
+      await request("/interact/vote");
+      expect(fetch).toHaveBeenCalledTimes(1);
+
+      const waitingVote = firefox ? request("/interact/vote") : null;
+      emitStorageChange({ disableVoteSubmission: { oldValue: false, newValue: true } }, "sync");
+      if (waitingVote) await expect(waitingVote).rejects.toThrow("Vote submission is disabled.");
+      for (const path of ["/interact/vote", "/interact/confirmVote"]) {
+        await expect(request(path)).rejects.toThrow("Vote submission is disabled.");
+      }
+      expect(fetch).toHaveBeenCalledTimes(1);
+
+      await request("/puzzle/registration?userId=voter");
+      expect(fetch).toHaveBeenCalledTimes(2);
+    },
+  );
 
   test("a switch saved before startup stops YouTube votes and shows the paused icon", async () => {
     chrome.storage.sync.get.mockImplementation((keys, callback) => callback({ disableVoteSubmission: true }));

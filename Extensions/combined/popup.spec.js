@@ -597,6 +597,30 @@ describe("popup account consent lifecycle", () => {
     },
   );
 
+  test.each(["patreon", "github"])(
+    "a page opened for %s sign-in shows the counts card only after signing in",
+    async (provider) => {
+      const button = `${provider}-login-btn`;
+      jest.resetModules();
+      window.location.hash = button;
+      document.documentElement.innerHTML = fs.readFileSync(path.join(__dirname, "popup.html"), "utf8");
+      require("./popup");
+      await flushPromises();
+      const card = document.getElementById("ryd-counts-consent");
+      expect(card.hidden).toBe(true);
+      expect(document.body.classList.contains("ryd-counts-consent-open")).toBe(false);
+
+      chrome.runtime.sendMessage.mockImplementation((request, callback) => {
+        if (request.message === `${provider}_oauth_login`) callback({ success: true, user: cachedUser });
+      });
+      document.getElementById(button).click();
+      await flushPromises();
+      await flushPromises();
+      expect(document.getElementById("patreon-logged-in").style.display).toBe("block");
+      expect(card.hidden).toBe(false);
+    },
+  );
+
   test.each(["patreon", "github"])("continues %s sign-in when the grant emits onAdded", async (provider) => {
     chrome.permissions.request.mockImplementation(() => {
       addConsent(["authenticationInfo", "personallyIdentifyingInfo"]);

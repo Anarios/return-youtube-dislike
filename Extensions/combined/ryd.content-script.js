@@ -118,6 +118,7 @@ function clearPrivateVoteState() {
     archivedCount: null,
     previousState: NEUTRAL_STATE,
     videoId: null,
+    failedVideoId: null,
   });
 }
 

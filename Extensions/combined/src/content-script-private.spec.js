@@ -202,6 +202,7 @@ test.each(["pagehide", "yt-navigate-start"])("clears private document count stat
     likes: 0,
     dislikes: 0,
     archivedCount: null,
+    failedVideoId: null,
     previousState: "NEUTRAL_STATE",
     videoId: null,
   });
@@ -379,6 +380,7 @@ test.each([false, true])(
       likes: 0,
       dislikes: 0,
       archivedCount: null,
+      failedVideoId: null,
       previousState: "NEUTRAL_STATE",
       videoId: null,
     });

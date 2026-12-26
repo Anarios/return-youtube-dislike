@@ -176,3 +176,42 @@ describe("the count from early 2022", () => {
     expect(tooltipText()).toContain(archivedLine);
   });
 });
+
+test.each([
+  ["cannot be reached", () => Promise.reject(new Error("offline"))],
+  ["answers with an error", async () => ({ ok: false, status: 503, json: async () => ({}) })],
+  ["answers with a trace ID", async () => ({ ok: true, json: async () => ({ traceId: "failed" }) })],
+])("votes are still sent when the count request %s", async (_name, answer) => {
+  window.history.replaceState(null, "", "/watch?v=CCCCCCCCCCC");
+  document.querySelector("ytd-watch-flexy").setAttribute("video-id", "CCCCCCCCCCC");
+  document.querySelector("dislike-button-view-model button").setAttribute("aria-pressed", "true");
+  Object.assign(state.storedData, { likes: 730, dislikes: 31, videoId: "AAAAAAAAAAA", archivedCount: null });
+  chrome.runtime.sendMessage = jest.fn();
+  globalThis.fetch = jest.fn((url) =>
+    String(url).includes("/votes") ? answer() : Promise.resolve({ ok: false, status: 404, json: async () => ({}) }),
+  );
+  void runContentScript(dependencies, window, document, setInterval, clearInterval, setTimeout, clearTimeout, false);
+  await flush();
+  expect(dislikeText()).toContain(messages.textTempUnavailable.message);
+
+  for (const role of ["dislike", "like"]) document.querySelector(`${role}-button-view-model button`).click();
+  const votes = chrome.runtime.sendMessage.mock.calls
+    .map(([request]) => request)
+    .filter((r) => r.message === "send_vote");
+  expect(votes.map(({ videoId, vote }) => [videoId, vote])).toEqual([
+    ["CCCCCCCCCCC", 0],
+    ["CCCCCCCCCCC", 1],
+  ]);
+  expect(state.storedData).toMatchObject({ likes: 730, dislikes: 31, videoId: null });
+  expect(dislikeText()).toContain(messages.textTempUnavailable.message);
+});
+
+test("a failed count is forgotten as soon as another video starts loading", async () => {
+  window.history.replaceState(null, "", "/watch?v=DDDDDDDDDDD");
+  document.querySelector("ytd-watch-flexy").setAttribute("video-id", "DDDDDDDDDDD");
+  Object.assign(state.storedData, { videoId: null, failedVideoId: "CCCCCCCCCCC" });
+  globalThis.fetch = jest.fn(() => new Promise(() => {}));
+  void state.setInitialState();
+  await flush();
+  expect(state.storedData.failedVideoId).toBeNull();
+});
