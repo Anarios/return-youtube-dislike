@@ -912,7 +912,7 @@
     "message": "Přihlaste se k funkcím účtu, včetně profilu, oznámení a analýz Premium."
   },
   "consent_next_step": {
-    "message": "Výběrem Povolit ve Firefoxu zobrazíte oprávnění. Můžete je odmítnout."
+    "message": "Zvolte „Povolit ve Firefoxu“, chcete-li tato oprávnění zapnout, nebo „Teď ne“, chcete-li je odmítnout. Firefox vás může požádat o potvrzení."
   },
   "consent_allow": {
     "message": "Povolit ve Firefoxu"
@@ -954,7 +954,7 @@
     "message": "Aktivita na webových stránkách"
   },
   "consent_activity_body": {
-    "message": "Vaše líbí se, nelíbí se a reakce na komentáře RYD na YouTube, aby se počítaly. Odesílají se s náhodným ID, které není propojeno s vaším účtem Google ani YouTube."
+    "message": "Vaše líbí se, nelíbí se a reakce na komentáře RYD na YouTube, aby se počítaly. Odesílají se s časem ve videu v okamžiku kliknutí, vaší verzí RYD a náhodným ID, které není propojeno s vaším účtem Google ani YouTube."
   },
   "consent_identity_label": {
     "message": "Osobní identifikační údaje"

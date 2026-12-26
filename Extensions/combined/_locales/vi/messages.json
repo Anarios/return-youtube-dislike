@@ -912,7 +912,7 @@
     "message": "Đăng nhập để dùng các tính năng tài khoản, gồm hồ sơ, thông báo và phân tích Premium."
   },
   "consent_next_step": {
-    "message": "Chọn Cho phép trong Firefox để xem xét các quyền. Bạn có thể từ chối."
+    "message": "Chọn “Cho phép trong Firefox” để bật các quyền này hoặc “Để sau” để từ chối. Firefox có thể yêu cầu bạn xác nhận."
   },
   "consent_allow": {
     "message": "Cho phép trong Firefox"
@@ -954,7 +954,7 @@
     "message": "Hoạt động trên trang web"
   },
   "consent_activity_body": {
-    "message": "Lượt thích, không thích và phản ứng với bình luận RYD của bạn trên YouTube, để chúng được tính. Được gửi kèm một ID ngẫu nhiên không liên kết với tài khoản Google hoặc YouTube của bạn."
+    "message": "Lượt thích, không thích và phản ứng với bình luận RYD của bạn trên YouTube, để chúng được tính. Được gửi kèm thời điểm trong video khi bạn nhấp, phiên bản RYD của bạn và một ID ngẫu nhiên không liên kết với tài khoản Google hoặc YouTube của bạn."
   },
   "consent_identity_label": {
     "message": "Thông tin nhận dạng cá nhân"
