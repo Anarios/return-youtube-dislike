@@ -203,6 +203,12 @@
   "tooltipPercentageModeHover": {
     "message": "Dùng hiển thị phần trăm tùy chỉnh khi di chuột."
   },
+  "tooltipEstimate": {
+    "message": "$1 (ước tính)"
+  },
+  "tooltipArchivedCount": {
+    "message": "Số thực từ đầu năm 2022: $1 lượt thích, $2 lượt không thích"
+  },
   "version30installed": {
     "message": "Đã cài Phiên bản 3.0.0.13"
   },

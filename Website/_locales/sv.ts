@@ -64,6 +64,8 @@ export default {
       method: "Request Method: ",
       headers: "Headers: ",
       response: "Response: ",
+      archivedCounts:
+        "De senaste antalen gilla- och ogilla-markeringar som registrerades från YouTube i början av 2022. Om det inte finns några utelämnas fälten i svaret.",
       error1: 'Ett ogiltigt YouTube-ID returnerar statuskoden 404 "Not Found"',
       error2:
         'Ett felaktigt formaterat YouTube-ID returnerar 400 "Bad Request"',

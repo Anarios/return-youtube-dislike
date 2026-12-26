@@ -66,6 +66,8 @@ export default {
       method: "Metoda żądania: ",
       headers: "Nagłówki: ",
       response: "Odpowiedź: ",
+      archivedCounts:
+        "Ostatnie liczby łapek w górę i w dół zapisane z YouTube na początku 2022 roku. Jeśli ich nie ma, te pola są pomijane w odpowiedzi.",
       error1: 'Nieprawidłowy ID filmu zwróci kod 404 "Not Found"',
       error2:
         'Nieprawidłowo sformatowany ID filmu zwróci kod 400 "Bad Request"',

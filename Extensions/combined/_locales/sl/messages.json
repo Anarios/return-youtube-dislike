@@ -224,6 +224,12 @@
   "tooltipPercentageModeHover": {
     "message": "Uporabi lasten prikaz odstotkov ob prehodu z miško."
   },
+  "tooltipEstimate": {
+    "message": "$1 (ocena)"
+  },
+  "tooltipArchivedCount": {
+    "message": "Dejansko število z začetka leta 2022: všečki $1, nevšečki $2"
+  },
   "version30installed": {
     "message": "Nameščena je različica __RYD_VERSION__"
   },

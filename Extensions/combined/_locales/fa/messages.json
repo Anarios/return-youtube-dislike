@@ -224,6 +224,12 @@
   "tooltipPercentageModeHover": {
     "message": "استفاده از نمایش سفارشی درصد هنگام نگه‌داشتن ماوس روی آن."
   },
+  "tooltipEstimate": {
+    "message": "$1 (تخمینی)"
+  },
+  "tooltipArchivedCount": {
+    "message": "تعداد واقعی از اوایل ۲۰۲۲: $1 پسند، $2 نپسند"
+  },
   "version30installed": {
     "message": "نسخه __RYD_VERSION__ نصب شد"
   },

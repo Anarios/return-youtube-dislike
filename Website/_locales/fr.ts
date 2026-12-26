@@ -66,6 +66,8 @@ export default {
       method: "Mode de requête : ",
       headers: "En-têtes (headers) : ",
       response: "Réponse : ",
+      archivedCounts:
+        "Les derniers nombres de likes et de dislikes relevés sur YouTube début 2022. S'il n'y en a pas, ces champs sont absents de la réponse.",
       error1:
         "Si aucune vidéo YouTube n'a cet ID, le code d'erreur 404 \"Not Found\" sera retourné",
       error2:

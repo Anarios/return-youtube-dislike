@@ -203,6 +203,12 @@
   "tooltipPercentageModeHover": {
     "message": "Gunakan tampilan persentase kustom saat diarahkan."
   },
+  "tooltipEstimate": {
+    "message": "$1 (perkiraan)"
+  },
+  "tooltipArchivedCount": {
+    "message": "Jumlah asli dari awal 2022: $1 suka, $2 tidak suka"
+  },
   "version30installed": {
     "message": "Versi __RYD_VERSION__ terinstall"
   },

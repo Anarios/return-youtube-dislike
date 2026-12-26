@@ -203,6 +203,12 @@
   "tooltipPercentageModeHover": {
     "message": "호버 시 사용자 지정 백분율 표시 사용."
   },
+  "tooltipEstimate": {
+    "message": "$1 (추정)"
+  },
+  "tooltipArchivedCount": {
+    "message": "2022년 초 실제 수: 좋아요 $1, 싫어요 $2"
+  },
   "version30installed": {
     "message": "__RYD_VERSION__ 버전이 설치됨"
   },

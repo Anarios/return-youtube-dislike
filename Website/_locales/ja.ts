@@ -64,6 +64,8 @@ export default {
       method: "リクエスト方法：",
       headers: "ヘッダー：",
       response: "レスポンス：",
+      archivedCounts:
+        "2022年初めにYouTubeから記録した最後の高評価数と低評価数です。記録がない場合、この2つのフィールドは省略されます。",
       error1:
         'YouTube IDが無効な場合、ステータスコード 404 "Not Found" が返されます。',
       error2:

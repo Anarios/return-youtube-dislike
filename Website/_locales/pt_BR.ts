@@ -62,6 +62,8 @@ export default {
       method: "Método da requisição: ",
       headers: "Cabeçalhos: ",
       response: "Resposta: ",
+      archivedCounts:
+        "As últimas contagens de “Gostei” e “Não gostei” registradas do YouTube no início de 2022. Quando não há nenhuma, os campos não aparecem na resposta.",
       error1: 'Um ID inválido do YouTube retorna o código de status 404 "Not Found" (não encontrado).',
       error2: 'Um ID do YouTube com formato incorreto retorna o código de status 400 "Bad Request" (requisição inválida).',
     },

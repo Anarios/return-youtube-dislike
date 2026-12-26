@@ -224,6 +224,12 @@
   "tooltipPercentageModeHover": {
     "message": "Utiliser un affichage de pourcentage personnalisé au survol."
   },
+  "tooltipEstimate": {
+    "message": "$1 (estimation)"
+  },
+  "tooltipArchivedCount": {
+    "message": "Nombre réel début 2022 : $1 J’aime, $2 Je n’aime pas"
+  },
   "version30installed": {
     "message": "Version __RYD_VERSION__ installée"
   },

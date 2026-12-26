@@ -203,6 +203,12 @@
   "tooltipPercentageModeHover": {
     "message": "Egyéni százalékos megjelenítés használata rámutatáskor."
   },
+  "tooltipEstimate": {
+    "message": "$1 (becslés)"
+  },
+  "tooltipArchivedCount": {
+    "message": "Valós szám 2022 elejéről: $1 kedvelés, $2 nem tetszés"
+  },
   "version30installed": {
     "message": "3.0.0.1 verzió telepítve"
   },

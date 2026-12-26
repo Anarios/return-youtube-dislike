@@ -203,6 +203,12 @@
   "tooltipPercentageModeHover": {
     "message": "Aangepaste procentweergave bij hover gebruiken."
   },
+  "tooltipEstimate": {
+    "message": "$1 (schatting)"
+  },
+  "tooltipArchivedCount": {
+    "message": "Echte aantallen van begin 2022: $1 likes, $2 dislikes"
+  },
   "version30installed": {
     "message": "Versie 3.0.0.13 geïnstalleerd"
   },

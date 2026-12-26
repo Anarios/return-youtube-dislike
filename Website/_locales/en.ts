@@ -62,6 +62,8 @@ export default {
       method: "Request Method: ",
       headers: "Headers: ",
       response: "Response: ",
+      archivedCounts:
+        "The last like and dislike counts recorded from YouTube in early 2022. Both fields are left out when there are none.",
       error1: 'An invalid YouTube ID will return status code 404 "Not Found"',
       error2:
         'An incorrectly formatted YouTube ID will return 400 "Bad Request"',
