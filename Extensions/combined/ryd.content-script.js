@@ -15,6 +15,7 @@ import {
 import {
   ensureRemoteSelectors,
   hasLoadedStateForVideo,
+  hasStaleDisabledText,
   initExtConfig,
   isLikesDisabled,
   isMobile,
@@ -273,6 +274,7 @@ function syncShortsRouteEpoch() {
     observedRouteKey = routeKey;
     shortsRouteEpoch += 1;
     pendingShortsMutationSurface = null;
+    initializationRetryBackoff.reset();
     watchRepairBackoff.reset();
     nextWatchRepairAt = 0;
   }
@@ -573,14 +575,10 @@ document.addEventListener("yt-navigate-finish", async function (event) {
   await setEventListeners();
 });
 
-function rateBarNeedsRepair(controls, videoId) {
-  return (
-    !isShorts() &&
-    !isMobile() &&
-    hasLoadedStateForVideo(videoId) &&
-    !isLikesDisabled(controls) &&
-    !hasUsableRateBar(controls.buttons, videoId)
-  );
+function presentationNeedsRepair(controls, videoId) {
+  if (isShorts() || !hasLoadedStateForVideo(videoId)) return false;
+  if (hasStaleDisabledText(controls)) return true;
+  return !isMobile() && !isLikesDisabled(controls) && !hasUsableRateBar(controls.buttons, videoId);
 }
 
 function initializedWatchControlsAreIntact(videoId) {
@@ -591,19 +589,18 @@ function initializedWatchControlsAreIntact(videoId) {
     initializedButtons.contains(initializedDislikeButton) &&
     initializedLikeButton.contains(initializedNativeLikeButton) &&
     initializedDislikeButton.contains(initializedNativeDislikeButton) &&
-    hasRenderedBox(initializedButtons) &&
-    !rateBarNeedsRepair({ buttons: initializedButtons, likeButton: initializedLikeButton }, videoId),
+    hasRenderedBox(initializedButtons),
   );
 }
 
-function watchControlsNeedInitialization() {
+function neededWatchRepair() {
   const videoId = getVideoId(window.location.href);
-  if (!videoId) return false;
+  if (!videoId || initializationCycle.isRunning() || jsInitChecktimer !== null) return null;
 
   let controls;
   const pendingOrigin = pendingNavigation.get();
   if (pendingOrigin) {
-    if (!pendingOrigin.videoId || videoId === pendingOrigin.videoId) return false;
+    if (!pendingOrigin.videoId || videoId === pendingOrigin.videoId) return null;
     controls = getButtonControls();
     if (!controls.ready) {
       // getButtons() returns no surface when the visible Shorts candidates are
@@ -615,7 +612,9 @@ function watchControlsNeedInitialization() {
         destinationVideoId: videoId,
         isShortsRoute: isShorts(),
         previousVideoId: pendingOrigin.videoId,
-      });
+      })
+        ? "controls"
+        : null;
     }
     const pendingControlsReady = pendingNavigationControlsAreReady({
       currentControls: controls,
@@ -623,21 +622,23 @@ function watchControlsNeedInitialization() {
       previousControls: pendingOrigin.controls,
       shortsControlsVideoId: isShorts() ? getShortsCandidateVideoId(controls.buttons) : null,
     });
-    if (!pendingControlsReady) {
-      return false;
-    }
+    if (!pendingControlsReady) return null;
   }
 
-  if (initializationCycle.isRunning() || jsInitChecktimer !== null) return false;
   // Finding the controls searches the whole page, so while the known ones are
   // intact do that only on every tenth check.
   if (!isShorts() && quickWatchChecks < QUICK_WATCH_CHECKS && initializedWatchControlsAreIntact(videoId)) {
     quickWatchChecks += 1;
-    return false;
+    const known = {
+      buttons: initializedButtons,
+      dislikeButton: initializedDislikeButton,
+      likeButton: initializedLikeButton,
+    };
+    return presentationNeedsRepair(known, videoId) ? "presentation" : null;
   }
   quickWatchChecks = 0;
   controls ??= getButtonControls();
-  if (!controls.ready) return true;
+  if (!controls.ready) return "controls";
   const { buttons, dislikeButton, likeButton, nativeDislikeButton, nativeLikeButton } = controls;
   const syntheticShortsDislikes = isShorts()
     ? (buttons?.querySelectorAll("[data-ryd-synthetic-shorts-dislike]").length ?? 0)
@@ -645,7 +646,7 @@ function watchControlsNeedInitialization() {
   const hasNativeShortsDislike = Boolean(
     isShorts() && buttons?.querySelector("dislike-button-view-model, #dislike-button"),
   );
-  return (
+  const controlsChanged =
     initializedVideoId !== videoId ||
     initializedButtons !== buttons ||
     initializedLikeButton !== likeButton ||
@@ -663,9 +664,9 @@ function watchControlsNeedInitialization() {
     !dislikeButton?.contains(nativeDislikeButton) ||
     (isShorts() &&
       ((hasNativeShortsDislike && syntheticShortsDislikes > 0) ||
-        (!hasNativeShortsDislike && syntheticShortsDislikes !== 1))) ||
-    rateBarNeedsRepair(controls, videoId)
-  );
+        (!hasNativeShortsDislike && syntheticShortsDislikes !== 1)));
+  if (controlsChanged) return "controls";
+  return presentationNeedsRepair(controls, videoId) ? "presentation" : null;
 }
 
 function watchInitialization() {
@@ -676,16 +677,16 @@ function watchInitialization() {
     void checkForInitialization();
     return;
   }
-  if (isShorts()) {
-    if (watchControlsNeedInitialization()) void triggerInitializationCycle();
-    return;
+  if (!isShorts() && document.hidden && isSetInitialStateDone) return;
+  const repair = neededWatchRepair();
+  if (repair === null) return;
+  if (repair === "presentation") {
+    const now = performance.now();
+    if (now < nextWatchRepairAt) return;
+    // Something on the page may undo every repair, so repeated ones slow down.
+    if (now - nextWatchRepairAt > WATCH_REPAIR_QUIET_MS) watchRepairBackoff.reset();
+    nextWatchRepairAt = now + watchRepairBackoff.nextDelay();
   }
-  if (document.hidden && isSetInitialStateDone) return;
-  const now = performance.now();
-  if (now < nextWatchRepairAt || !watchControlsNeedInitialization()) return;
-  // Something on the page may undo every repair, so repeated ones slow down.
-  if (now - nextWatchRepairAt > WATCH_REPAIR_QUIET_MS) watchRepairBackoff.reset();
-  nextWatchRepairAt = now + watchRepairBackoff.nextDelay();
   void triggerInitializationCycle();
 }
 

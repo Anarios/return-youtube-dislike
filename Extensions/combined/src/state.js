@@ -223,6 +223,14 @@ function isLikesDisabled(controls = getButtonControls()) {
   return likeTextContainer ? /^\D*$/.test(likeTextContainer.innerText) : true;
 }
 
+// YouTube can show the like button before its count. The count then arrives
+// after the "disabled" text was written, often without replacing any button.
+function hasStaleDisabledText(controls) {
+  return Boolean(
+    controls.dislikeButton?.textContent.includes(localize("textLikesDisabled")) && !isLikesDisabled(controls),
+  );
+}
+
 function isVideoLiked() {
   const likeButton = getNativeButton(getLikeButton());
   if (isMobile()) {
@@ -830,6 +838,7 @@ export {
   storedData,
   isLikesDisabled,
   hasLoadedStateForVideo,
+  hasStaleDisabledText,
   restoreCurrentState,
   clearRenderedVoteState,
   persistSyntheticShortsDislikeState,

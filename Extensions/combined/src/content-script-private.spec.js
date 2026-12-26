@@ -79,6 +79,7 @@ function harness(
     clearRenderedVoteState: jest.fn(),
     ensureRemoteSelectors: jest.fn(async () => true),
     remoteSelectorsSettled: jest.fn(async () => undefined),
+    hasStaleDisabledText: jest.fn(() => false),
     hasLoadedStateForVideo: (videoId) => storedData.videoId === videoId,
     initExtConfig: jest.fn(async () => undefined),
     isLikesDisabled: () => false,
@@ -496,12 +497,44 @@ describe("watch page polling", () => {
     expect(context.state.restoreCurrentState).not.toHaveBeenCalled();
   });
 
+  test("restores the count on the mobile site when the like count arrives late", async () => {
+    const context = watchHarness();
+    context.state.isMobile = () => true;
+    context.usableRateBar.mockReturnValue(false);
+    await context.run();
+    await advance(5_000);
+    expect(context.state.restoreCurrentState).not.toHaveBeenCalled();
+
+    context.state.hasStaleDisabledText.mockReturnValue(true);
+    context.state.restoreCurrentState.mockImplementation(() => {
+      context.state.hasStaleDisabledText.mockReturnValue(false);
+      return true;
+    });
+    await advance(5_000);
+    expect(context.state.restoreCurrentState).toHaveBeenCalledTimes(1);
+  });
+
   test("searches the page rarely while the known controls are intact", async () => {
     const context = watchHarness();
     await context.run();
     context.scans.mockClear();
     await advance(60_000);
     expect(context.scans.mock.calls.length).toBeLessThanOrEqual(12);
+  });
+
+  test("keeps its retry pace when a Short changes before the navigation finishes", async () => {
+    const context = harness(false, { shorts: true });
+    let videoId = "abcdefghijk";
+    context.dependencies["./src/utils"].getVideoId = () => videoId;
+    await context.run();
+    await advance(1_000);
+
+    context.page.dispatchEvent(new Event("yt-navigate-start"));
+    context.buttonFunctions.getButtonControls().ready = false;
+    videoId = "lmnopqrstuv";
+    context.state.remoteSelectorsSettled.mockClear();
+    await advance(5_000);
+    expect(context.state.remoteSelectorsSettled).toHaveBeenCalledTimes(1);
   });
 
   test("does nothing in a background tab until it is shown again", async () => {
@@ -519,10 +552,14 @@ describe("watch page polling", () => {
     expect(context.state.restoreCurrentState).toHaveBeenCalledTimes(1);
   });
 
-  test("initializes replaced controls at the next check", async () => {
+  test.each([
+    ["at the next check", true, 1_000],
+    ["while repeated rate bar repairs are slowed down", false, 120_000],
+  ])("initializes replaced controls %s", async (_name, rateBarStays, elapsed) => {
     const context = watchHarness();
+    context.usableRateBar.mockReturnValue(rateBarStays);
     await context.run();
-    await advance(1_000);
+    await advance(elapsed);
     const controls = context.buttonFunctions.getButtonControls();
     const replacement = controls.buttons.cloneNode(true);
     controls.buttons.replaceWith(replacement);

@@ -21,6 +21,7 @@ import {
   isVideoLiked,
   refreshReactionPresentation,
   restoreCurrentState,
+  hasStaleDisabledText,
   setDislikes,
   setLikes,
   storedData,
@@ -423,6 +424,30 @@ test("mobile boolean reaction labels still determine the current native vote", (
     controls.nativeDislikeButton.setAttribute("aria-label", "true");
     expect(isVideoLiked()).toBe(false);
     expect(isVideoDisliked()).toBe(true);
+  } finally {
+    buttonsRewire.__ResetDependency__("isMobile");
+    stateRewire.__ResetDependency__("isMobile");
+  }
+});
+
+test("a like count that arrives late on mobile marks the disabled text as stale", () => {
+  const controls = mount();
+  controls.buttons.classList.add("slim-video-action-bar-actions");
+  const likeText = controls.likeButton.querySelector(".ytSpecButtonShapeNextButtonTextContent");
+  likeText.classList.add("button-renderer-text");
+  likeText.textContent = "Like";
+  buttonsRewire.__set__("isMobile", () => true);
+  stateRewire.__set__("isMobile", () => true);
+  try {
+    setDislikes("13");
+    expect(controls.dislikeTextContainer.textContent).toBe("textLikesDisabled");
+    expect(hasStaleDisabledText(controls)).toBe(false);
+
+    likeText.textContent = "731";
+    expect(hasStaleDisabledText(controls)).toBe(true);
+    setDislikes("13");
+    expect(controls.dislikeTextContainer.textContent).toBe("13");
+    expect(hasStaleDisabledText(controls)).toBe(false);
   } finally {
     buttonsRewire.__ResetDependency__("isMobile");
     stateRewire.__ResetDependency__("isMobile");
