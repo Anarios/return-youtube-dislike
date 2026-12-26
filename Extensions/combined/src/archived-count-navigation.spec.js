@@ -230,6 +230,7 @@ test.each([
     for (const role of ["like", "dislike"]) button(role).setAttribute("aria-pressed", "false");
     chrome.runtime.sendMessage = jest.fn();
     globalThis.fetch = jest.fn(() => Promise.reject(new Error("offline")));
+    events.addLikeDislikeEventListener();
     await state.setInitialState();
 
     button(shown).setAttribute("aria-pressed", "true");
