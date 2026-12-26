@@ -14,8 +14,9 @@ function openPopupPageInTab(targetId) {
   return browser.tabs.create({ url: `${browser.runtime.getURL("popup.html")}#${targetId}`, active: true });
 }
 
-function openConsentPageInTab(feature) {
-  return browser.tabs.create({ url: `${browser.runtime.getURL("consent.html")}?feature=${feature}`, active: true });
+function openVoteConsentPageInTab({ allowVoteSubmission }) {
+  const url = `${browser.runtime.getURL("consent.html")}?feature=voteOptIn${allowVoteSubmission ? "&submission=allow" : ""}`;
+  return browser.tabs.create({ url, active: true });
 }
 
 // Allow on the consent page leads back to the sign-in button that was used.
@@ -27,4 +28,4 @@ function openSignInConsentPage(buttonId) {
   window.location.replace(url);
 }
 
-export { closeToolbarPopup, isToolbarPopup, openConsentPageInTab, openPopupPageInTab, openSignInConsentPage };
+export { closeToolbarPopup, isToolbarPopup, openPopupPageInTab, openSignInConsentPage, openVoteConsentPageInTab };

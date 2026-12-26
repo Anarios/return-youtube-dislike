@@ -30,6 +30,7 @@ describe("Firefox feature permission page", () => {
         getMessage: (key) => ({ "@@bidi_dir": direction, "@@ui_locale": locale })[key] || messages[key]?.message || key,
       },
       runtime: { sendMessage: jest.fn(async () => ({ success: true })) },
+      storage: { sync: { set: jest.fn() } },
     };
     global.browser = global.chrome;
     permission = require("./src/core-data-consent");
@@ -66,6 +67,20 @@ describe("Firefox feature permission page", () => {
     await flush();
     expect(replacePage.mock.calls).toEqual(hash ? [[`moz-extension://fixture/popup.html#${hash}`]] : []);
     expect(browser.tabs.update).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ["voteOptIn&submission=allow", true, true],
+    ["voteOptIn&submission=allow", false, false],
+    ["voteOptIn", true, false],
+    ["account&submission=allow", true, false],
+  ])("the page %s with granted=%s turns vote sharing on: %s", async (feature, granted, allowed) => {
+    openExplainer({ feature });
+    permission.requestFeaturePermission.mockResolvedValue(granted);
+    document.getElementById("consent-continue").click();
+    expect(chrome.storage.sync.set).not.toHaveBeenCalled();
+    await flush();
+    expect(chrome.storage.sync.set.mock.calls).toEqual(allowed ? [[{ disableVoteSubmission: false }]] : []);
   });
 
   test("localizes the document, supports RTL and shows the explanations", () => {

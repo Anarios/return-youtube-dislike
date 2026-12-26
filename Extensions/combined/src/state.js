@@ -231,6 +231,11 @@ function hasStaleDisabledText(controls) {
   );
 }
 
+// YouTube can redraw the dislike button in place, which drops the text written into it.
+function hasMissingDislikeText(controls) {
+  return Boolean(renderedDislikeText && !controls.dislikeButton?.textContent.includes(renderedDislikeText));
+}
+
 function isVideoLiked() {
   const likeButton = getNativeButton(getLikeButton());
   if (isMobile()) {
@@ -265,6 +270,7 @@ function getState(storedData) {
 
 //---   Sets The Likes And Dislikes Values   ---//
 const reformattedLikeText = new WeakMap();
+let renderedDislikeText = null;
 const DISLIKE_NATIVE_LABEL_ATTRIBUTE = "data-ryd-native-aria-label";
 const DISLIKE_RENDERED_COUNT_ATTRIBUTE = "data-ryd-dislike-count";
 
@@ -400,6 +406,7 @@ function setDislikes(dislikesCount) {
   if (_dislikeText != null && _container.textContent !== String(_dislikeText)) {
     _container.textContent = _dislikeText;
   }
+  renderedDislikeText = _dislikeText == null ? null : String(_dislikeText);
   // An unchanged count produces no mutation for the observer to act on.
   refreshDislikeCountLabel(controls, renderedCount);
   return true;
@@ -838,6 +845,7 @@ export {
   storedData,
   isLikesDisabled,
   hasLoadedStateForVideo,
+  hasMissingDislikeText,
   hasStaleDisabledText,
   restoreCurrentState,
   clearRenderedVoteState,

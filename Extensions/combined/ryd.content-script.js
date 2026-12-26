@@ -15,6 +15,7 @@ import {
 import {
   ensureRemoteSelectors,
   hasLoadedStateForVideo,
+  hasMissingDislikeText,
   hasStaleDisabledText,
   initExtConfig,
   isLikesDisabled,
@@ -587,7 +588,8 @@ document.addEventListener("yt-navigate-finish", async function (event) {
 function presentationNeedsRepair(controls, videoId) {
   if (isShorts() || !hasLoadedStateForVideo(videoId)) return false;
   if (hasStaleDisabledText(controls)) return true;
-  return !isMobile() && !isLikesDisabled(controls) && !hasUsableRateBar(controls.buttons, videoId);
+  if (isMobile()) return hasMissingDislikeText(controls);
+  return !isLikesDisabled(controls) && !hasUsableRateBar(controls.buttons, videoId);
 }
 
 function initializedWatchControlsAreIntact(videoId) {

@@ -6,12 +6,12 @@
 - "Allow in Firefox" now works in Firefox setups where it seemed to do nothing.
 - The short check before each vote no longer gives up too early, which could lose the vote.
 - Members whose sign-in ended get one "Sign in again" button. After joining or upgrading, "Check membership again" in the popup updates your membership.
-- Premium analytics opens with all votes instead of the first 30 days, and remembers the range you choose.
+- Premium analytics opens with "All time" instead of the first 30 days, and remembers the range you pick.
 - "Share" in YouTube's three-dot menu works again with "Hide clutter buttons" on.
 - RYD comments show replies as threads you can collapse.
 - Screen readers now announce the dislike count.
 - The extension is now available in Arabic and Slovak. Swedish now also works in the popup.
 
-Votes and RYD comment reactions now also send the time in the video when you clicked and your RYD version.
+Votes and RYD comment reactions now also send the time in the video when you clicked (if available), your RYD version and browser type. The privacy policy has the details.
 
 Requires Firefox 140 or newer.

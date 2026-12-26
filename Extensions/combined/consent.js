@@ -6,6 +6,7 @@ import {
 } from "./src/core-data-consent";
 import { renderDataPermissionList } from "./src/data-permission-list";
 import { isPrivateBrowsingContext } from "./src/private-browsing";
+import { allowVoteSubmission } from "./src/vote-submission-setting";
 
 function localizeHtmlPage() {
   const locale = chrome.i18n.getMessage("@@ui_locale");
@@ -26,6 +27,7 @@ const CONSENT_PAGES = Object.freeze({
 const pageParameters = new URLSearchParams(window.location.search);
 const requestedFeature = pageParameters.get("feature");
 const returnTo = requestedFeature === "account" ? pageParameters.get("return") : null;
+const allowsVoteSubmission = requestedFeature === "voteOptIn" && pageParameters.get("submission") === "allow";
 const page = Object.hasOwn(CONSENT_PAGES, requestedFeature) ? CONSENT_PAGES[requestedFeature] : CONSENT_PAGES.voteOptIn;
 const feature = page.permission;
 const grantedFeature = page.grantedBy ?? feature;
@@ -81,7 +83,9 @@ if (privateBrowsing) {
 async function finishRequest(request) {
   let deniedMessage = "consent_declined_status";
   try {
-    if ((await request) && returnTo) {
+    const granted = await request;
+    if (granted && allowsVoteSubmission) allowVoteSubmission();
+    if (granted && returnTo) {
       window.location.replace(`${browser.runtime.getURL("popup.html")}#${encodeURIComponent(returnTo)}`);
     }
   } catch (_) {
