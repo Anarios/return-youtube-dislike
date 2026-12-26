@@ -82,6 +82,7 @@ function harness(
     hasLoadedStateForVideo: (videoId) => storedData.videoId === videoId,
     initExtConfig: jest.fn(async () => undefined),
     isLikesDisabled: () => false,
+    isMobile: () => false,
     isShorts: () => shorts,
     restoreCurrentState: jest.fn(() => true),
     setInitialState: jest.fn(async () => {
@@ -422,4 +423,120 @@ test("a late count response after revocation cannot restore cached counts", asyn
   expect(context.state.storedData.videoId).toBeNull();
   expect(context.state.storedData.likes).toBe(0);
   expect(context.buttonFunctions.markButtonsForVideo).not.toHaveBeenCalled();
+});
+
+describe("watch page polling", () => {
+  async function advance(totalMs) {
+    for (let elapsed = 0; elapsed < totalMs; elapsed += 100) {
+      jest.advanceTimersByTime(100);
+      await flush();
+    }
+  }
+
+  function watchHarness() {
+    const context = harness(false);
+    context.hidden = false;
+    Object.defineProperty(context.page, "hidden", { get: () => context.hidden });
+    context.scans = jest.spyOn(context.buttonFunctions, "getButtonControls");
+    context.usableRateBar = jest.fn(() => true);
+    context.dependencies["./src/bar"].hasUsableRateBar = context.usableRateBar;
+    return context;
+  }
+
+  test("slows down when the controls never become ready and still finds them later", async () => {
+    const context = watchHarness();
+    const controls = context.buttonFunctions.getButtonControls();
+    controls.ready = false;
+    await context.run();
+    await advance(10_000);
+    context.scans.mockClear();
+
+    await advance(60_000);
+    expect(context.scans.mock.calls.length).toBeLessThanOrEqual(33);
+
+    controls.ready = true;
+    await advance(2_000);
+    expect(context.state.setInitialState).toHaveBeenCalledTimes(1);
+  });
+
+  test("slows down when every rate bar repair is undone", async () => {
+    const context = watchHarness();
+    context.usableRateBar.mockReturnValue(false);
+    await context.run();
+
+    await advance(60_000);
+    expect(context.state.restoreCurrentState.mock.calls.length).toBeLessThanOrEqual(12);
+    context.state.restoreCurrentState.mockClear();
+
+    await advance(300_000);
+    expect(context.state.restoreCurrentState.mock.calls.length).toBeLessThanOrEqual(11);
+  });
+
+  test("repairs a broken rate bar at the next check", async () => {
+    const context = watchHarness();
+    await context.run();
+    await advance(5_000);
+    expect(context.state.restoreCurrentState).not.toHaveBeenCalled();
+
+    context.usableRateBar.mockReturnValue(false);
+    context.state.restoreCurrentState.mockImplementation(() => {
+      context.usableRateBar.mockReturnValue(true);
+      return true;
+    });
+    await advance(600);
+    expect(context.state.restoreCurrentState).toHaveBeenCalledTimes(1);
+  });
+
+  test("does not expect a rate bar on the mobile site", async () => {
+    const context = watchHarness();
+    context.state.isMobile = () => true;
+    context.usableRateBar.mockReturnValue(false);
+    await context.run();
+    await advance(10_000);
+    expect(context.state.restoreCurrentState).not.toHaveBeenCalled();
+  });
+
+  test("searches the page rarely while the known controls are intact", async () => {
+    const context = watchHarness();
+    await context.run();
+    context.scans.mockClear();
+    await advance(60_000);
+    expect(context.scans.mock.calls.length).toBeLessThanOrEqual(12);
+  });
+
+  test("does nothing in a background tab until it is shown again", async () => {
+    const context = watchHarness();
+    await context.run();
+    context.hidden = true;
+    context.scans.mockClear();
+    context.usableRateBar.mockClear().mockReturnValue(false);
+    await advance(10_000);
+    expect(context.scans).not.toHaveBeenCalled();
+    expect(context.usableRateBar).not.toHaveBeenCalled();
+
+    context.hidden = false;
+    await advance(600);
+    expect(context.state.restoreCurrentState).toHaveBeenCalledTimes(1);
+  });
+
+  test("initializes replaced controls at the next check", async () => {
+    const context = watchHarness();
+    await context.run();
+    await advance(1_000);
+    const controls = context.buttonFunctions.getButtonControls();
+    const replacement = controls.buttons.cloneNode(true);
+    controls.buttons.replaceWith(replacement);
+    const [likeButton, dislikeButton] = replacement.children;
+    Object.assign(controls, {
+      buttons: replacement,
+      likeButton,
+      dislikeButton,
+      nativeLikeButton: likeButton.firstChild,
+      nativeDislikeButton: dislikeButton.firstChild,
+    });
+    context.buttonFunctions.markButtonsForVideo.mockClear();
+
+    await advance(600);
+    expect(context.buttonFunctions.markButtonsForVideo).toHaveBeenCalledWith(replacement, "abcdefghijk");
+  });
 });

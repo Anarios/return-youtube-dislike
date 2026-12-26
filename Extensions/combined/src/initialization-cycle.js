@@ -59,6 +59,21 @@ function reactionControlsCanInitialize({ hasRenderedButtons, isShortsRoute, isVi
   return Boolean(isShortsRoute || (hasRenderedButtons && isVideoLoaded));
 }
 
+function createBackoff({ freeAttempts, initialDelayMs, maxDelayMs }) {
+  let attempts = 0;
+
+  return {
+    nextDelay() {
+      attempts += 1;
+      const doublings = Math.max(0, attempts - freeAttempts);
+      return Math.min(maxDelayMs, initialDelayMs * 2 ** doublings);
+    },
+    reset() {
+      attempts = 0;
+    },
+  };
+}
+
 function createPendingNavigationTracker() {
   let origin = null;
 
@@ -86,6 +101,7 @@ function createPendingNavigationTracker() {
 }
 
 export {
+  createBackoff,
   createInitializationCycleRunner,
   createPendingNavigationTracker,
   pendingIncompleteShortsControlsCanInitialize,

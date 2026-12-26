@@ -17,6 +17,7 @@ import {
   hasLoadedStateForVideo,
   initExtConfig,
   isLikesDisabled,
+  isMobile,
   isShorts,
   clearRenderedVoteState,
   remoteSelectorsSettled,
@@ -35,6 +36,7 @@ import {
 } from "./src/events";
 import { hasUsableRateBar } from "./src/bar";
 import {
+  createBackoff,
   createInitializationCycleRunner,
   createPendingNavigationTracker,
   pendingIncompleteShortsControlsCanInitialize,
@@ -86,6 +88,13 @@ let countsPermissionGranted = !firefoxDataConsent;
 let countsPermissionEpoch = 0;
 let contentReady = false;
 let initializationWatchTimer = null;
+const WATCH_INTERVAL_MS = 500;
+const QUICK_WATCH_CHECKS = 9;
+const initializationRetryBackoff = createBackoff({ freeAttempts: 50, initialDelayMs: 111, maxDelayMs: 2000 });
+const watchRepairBackoff = createBackoff({ freeAttempts: 5, initialDelayMs: WATCH_INTERVAL_MS, maxDelayMs: 30000 });
+const WATCH_REPAIR_QUIET_MS = 60000;
+let nextWatchRepairAt = 0;
+let quickWatchChecks = 0;
 const pendingNavigation = createPendingNavigationTracker();
 const SHORTS_HYDRATION_ATTRIBUTE = "data-ryd-shorts-action-bar-hydrated";
 const SHORTS_HYDRATION_REQUEST_EVENT = "ryd-shorts-action-bar-hydration-request";
@@ -103,7 +112,7 @@ if (privateBrowsingContext) {
     initializedVideoId = null;
     isSetInitialStateDone = false;
     if (jsInitChecktimer !== null) {
-      clearInterval(jsInitChecktimer);
+      clearTimeout(jsInitChecktimer);
       jsInitChecktimer = null;
     }
   });
@@ -149,7 +158,7 @@ function applyCountsPermission(granted) {
   initializedVideoId = null;
   isSetInitialStateDone = false;
   if (jsInitChecktimer !== null) {
-    clearInterval(jsInitChecktimer);
+    clearTimeout(jsInitChecktimer);
     jsInitChecktimer = null;
   }
   if (granted) void ensureRemoteSelectors();
@@ -264,6 +273,8 @@ function syncShortsRouteEpoch() {
     observedRouteKey = routeKey;
     shortsRouteEpoch += 1;
     pendingShortsMutationSurface = null;
+    watchRepairBackoff.reset();
+    nextWatchRepairAt = 0;
   }
 }
 
@@ -460,7 +471,7 @@ async function checkForInitialization() {
       pendingNavigation.clear();
       isSetInitialStateDone = true;
       if (jsInitChecktimer !== null) {
-        clearInterval(jsInitChecktimer);
+        clearTimeout(jsInitChecktimer);
         jsInitChecktimer = null;
       }
       if (!privateBrowsingContext && !isStorageListenerRegistered) {
@@ -481,11 +492,19 @@ async function checkForInitialization() {
   }
 }
 
+function scheduleInitializationRetry() {
+  const timer = setTimeout(async () => {
+    await checkForInitialization();
+    if (jsInitChecktimer === timer) scheduleInitializationRetry();
+  }, initializationRetryBackoff.nextDelay());
+  jsInitChecktimer = timer;
+}
+
 const initializationCycle = createInitializationCycleRunner(async () => {
   isSetInitialStateDone = false;
 
   if (jsInitChecktimer !== null) {
-    clearInterval(jsInitChecktimer);
+    clearTimeout(jsInitChecktimer);
     jsInitChecktimer = null;
   }
 
@@ -493,15 +512,8 @@ const initializationCycle = createInitializationCycleRunner(async () => {
   await checkForInitialization();
 
   if (!isSetInitialStateDone && countsPermissionGranted) {
-    jsInitChecktimer = setInterval(() => {
-      checkForInitialization();
-    }, 111);
-
-    setTimeout(() => {
-      if (!isSetInitialStateDone) {
-        checkForInitialization();
-      }
-    }, 2000);
+    initializationRetryBackoff.reset();
+    scheduleInitializationRetry();
   }
 });
 
@@ -540,7 +552,7 @@ document.addEventListener("yt-navigate-start", function () {
     };
   });
   if (jsInitChecktimer !== null) {
-    clearInterval(jsInitChecktimer);
+    clearTimeout(jsInitChecktimer);
     jsInitChecktimer = null;
   }
 
@@ -560,6 +572,29 @@ document.addEventListener("yt-navigate-finish", async function (event) {
   await recheckCountsPermission();
   await setEventListeners();
 });
+
+function rateBarNeedsRepair(controls, videoId) {
+  return (
+    !isShorts() &&
+    !isMobile() &&
+    hasLoadedStateForVideo(videoId) &&
+    !isLikesDisabled(controls) &&
+    !hasUsableRateBar(controls.buttons, videoId)
+  );
+}
+
+function initializedWatchControlsAreIntact(videoId) {
+  return Boolean(
+    initializedVideoId === videoId &&
+    initializedButtons?.isConnected &&
+    initializedButtons.contains(initializedLikeButton) &&
+    initializedButtons.contains(initializedDislikeButton) &&
+    initializedLikeButton.contains(initializedNativeLikeButton) &&
+    initializedDislikeButton.contains(initializedNativeDislikeButton) &&
+    hasRenderedBox(initializedButtons) &&
+    !rateBarNeedsRepair({ buttons: initializedButtons, likeButton: initializedLikeButton }, videoId),
+  );
+}
 
 function watchControlsNeedInitialization() {
   const videoId = getVideoId(window.location.href);
@@ -594,11 +629,18 @@ function watchControlsNeedInitialization() {
   }
 
   if (initializationCycle.isRunning() || jsInitChecktimer !== null) return false;
+  // Finding the controls searches the whole page, so while the known ones are
+  // intact do that only on every tenth check.
+  if (!isShorts() && quickWatchChecks < QUICK_WATCH_CHECKS && initializedWatchControlsAreIntact(videoId)) {
+    quickWatchChecks += 1;
+    return false;
+  }
+  quickWatchChecks = 0;
   controls ??= getButtonControls();
   if (!controls.ready) return true;
   const { buttons, dislikeButton, likeButton, nativeDislikeButton, nativeLikeButton } = controls;
   const syntheticShortsDislikes = isShorts()
-    ? buttons?.querySelectorAll("[data-ryd-synthetic-shorts-dislike]").length ?? 0
+    ? (buttons?.querySelectorAll("[data-ryd-synthetic-shorts-dislike]").length ?? 0)
     : 0;
   const hasNativeShortsDislike = Boolean(
     isShorts() && buttons?.querySelector("dislike-button-view-model, #dislike-button"),
@@ -622,7 +664,7 @@ function watchControlsNeedInitialization() {
     (isShorts() &&
       ((hasNativeShortsDislike && syntheticShortsDislikes > 0) ||
         (!hasNativeShortsDislike && syntheticShortsDislikes !== 1))) ||
-    (!isShorts() && hasLoadedStateForVideo(videoId) && !isLikesDisabled() && !hasUsableRateBar(buttons, videoId))
+    rateBarNeedsRepair(controls, videoId)
   );
 }
 
@@ -634,7 +676,17 @@ function watchInitialization() {
     void checkForInitialization();
     return;
   }
-  if (watchControlsNeedInitialization()) void triggerInitializationCycle();
+  if (isShorts()) {
+    if (watchControlsNeedInitialization()) void triggerInitializationCycle();
+    return;
+  }
+  if (document.hidden && isSetInitialStateDone) return;
+  const now = performance.now();
+  if (now < nextWatchRepairAt || !watchControlsNeedInitialization()) return;
+  // Something on the page may undo every repair, so repeated ones slow down.
+  if (now - nextWatchRepairAt > WATCH_REPAIR_QUIET_MS) watchRepairBackoff.reset();
+  nextWatchRepairAt = now + watchRepairBackoff.nextDelay();
+  void triggerInitializationCycle();
 }
 
 function initializationWatchNeeded() {
@@ -647,7 +699,7 @@ function updateInitializationWatch() {
     initializationWatchTimer = null;
     return;
   }
-  initializationWatchTimer ??= setInterval(watchInitialization, 500);
+  initializationWatchTimer ??= setInterval(watchInitialization, WATCH_INTERVAL_MS);
 }
 
 updateInitializationWatch();
