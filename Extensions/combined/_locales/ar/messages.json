@@ -1,0 +1,1040 @@
+{
+  "colorTheme": {
+    "message": "سمة الألوان:"
+  },
+  "textColorThemeHibiscus": {
+    "message": "Hibiscus"
+  },
+  "textColorThemeCustom": {
+    "message": "مخصّصة"
+  },
+  "colorThemeLight": {
+    "message": "سمة YouTube الفاتحة"
+  },
+  "colorThemeDark": {
+    "message": "سمة YouTube الداكنة"
+  },
+  "colorThemeLike": {
+    "message": "إعجاب"
+  },
+  "colorThemeDislike": {
+    "message": "عدم إعجاب"
+  },
+  "colorizeRatio": {
+    "message": "تلوين شريط النسبة"
+  },
+  "colorizeRatioHover": {
+    "message": "استخدام ألوان مخصّصة لشريط النسبة."
+  },
+  "colorizeThumbs": {
+    "message": "تلوين أيقونات الإبهام"
+  },
+  "colorizeThumbsHover": {
+    "message": "استخدام ألوان مخصّصة لأيقونات الإبهام."
+  },
+  "considerDonating": {
+    "message": "تبرعاتكم هي الشيء الوحيد الذي يُبقي الإضافة تعمل، يُرجى التفكير في دعم المشروع."
+  },
+  "customColors": {
+    "message": "ألوان مخصّصة لشريط عدم الإعجاب والأزرار"
+  },
+  "customNumberFormats": {
+    "message": "تنسيقات أرقام مخصّصة"
+  },
+  "disableLoggingHover": {
+    "message": "تعطيل تسجيل ردود الواجهة البرمجية في وحدة التحكم."
+  },
+  "developerSettings": {
+    "message": "خيارات المطوّر"
+  },
+  "disableLoggingLabel": {
+    "message": "تعطيل التسجيل في وحدة التحكم"
+  },
+  "extensionDesc": {
+    "message": "يعيد إمكانية رؤية عدد مرات عدم الإعجاب"
+  },
+  "extensionName": {
+    "message": "Return YouTube Dislike"
+  },
+  "extensionNameBeta": {
+    "message": "Return YouTube Dislike Beta"
+  },
+  "legendSettings": {
+    "message": "الإعدادات"
+  },
+  "linkChangelog": {
+    "message": "سجل التغييرات"
+  },
+  "linkDiscord": {
+    "message": "Discord"
+  },
+  "linkDonate": {
+    "message": "تبرّع"
+  },
+  "linkFAQ": {
+    "message": "الأسئلة الشائعة"
+  },
+  "linkGithub": {
+    "message": "GitHub"
+  },
+  "linkHelp": {
+    "message": "المساعدة"
+  },
+  "linkWebsite": {
+    "message": "الموقع"
+  },
+  "numberFormat": {
+    "message": "تنسيق الأرقام:"
+  },
+  "patreonLoggedOutMessage": {
+    "message": "ميزات مميزة متاحة لداعمي Patreon"
+  },
+  "patreonLogin": {
+    "message": "تسجيل الدخول عبر Patreon"
+  },
+  "patreonPrivacyNote": {
+    "message": "تُستخدم معلومات عضوية Patreon للتحقق من الوصول إلى الميزات المميزة. لا نتلقى بيانات بطاقتك أو حسابك المصرفي."
+  },
+  "paidFeaturesWhy": {
+    "message": "يبقى عدد مرات عدم الإعجاب مجانيًا للجميع. تساعد الإضافات المدفوعة في تغطية تكاليف الخوادم التي تشغّله: أكثر من 15 تيرابايت من البيانات ونحو 20 مليون مستخدم يوميًا، بميزانية لا تتجاوز بضع مئات من الدولارات شهريًا."
+  },
+  "githubLoggedOutMessage": {
+    "message": "ميزات مميزة متاحة للمساهمين على GitHub"
+  },
+  "githubLogin": {
+    "message": "تسجيل الدخول عبر GitHub (مساهم)"
+  },
+  "githubLoginStartFailed": {
+    "message": "تعذّر بدء تسجيل الدخول عبر GitHub. يُرجى المحاولة مرة أخرى."
+  },
+  "githubLoginCompleteFailed": {
+    "message": "تعذّر إكمال تسجيل الدخول عبر GitHub. يُرجى المحاولة مرة أخرى."
+  },
+  "githubLoginUnavailable": {
+    "message": "تسجيل دخول المساهمين عبر GitHub غير متاح حاليًا. تحتاج الخدمة إلى تحديث أو تغيير في الإعدادات."
+  },
+  "githubLoginNotContributor": {
+    "message": "حساب GitHub هذا غير مدرج ضمن المساهمين في Return YouTube Dislike. سجّل الدخول بحساب مساهم. قد يستغرق ظهور المساهمات الحديثة بضع ساعات."
+  },
+  "githubLoginBrowserUnavailable": {
+    "message": "تسجيل الدخول عبر GitHub غير مُعدّ لعنوان الاستدعاء الخاص بهذا المتصفح. يُرجى التواصل مع الدعم."
+  },
+  "githubLoginExpired": {
+    "message": "انتهت صلاحية محاولة تسجيل الدخول عبر GitHub هذه أو تعذّر التحقق منها. يُرجى بدء تسجيل دخول جديد."
+  },
+  "githubLoginUpdateRequired": {
+    "message": "يُرجى تحديث الإضافة لاستخدام تسجيل دخول المساهمين عبر GitHub."
+  },
+  "githubLoginRateLimited": {
+    "message": "محاولات تسجيل دخول كثيرة جدًا. يُرجى الانتظار دقيقة قبل المحاولة مرة أخرى."
+  },
+  "githubLoginDenied": {
+    "message": "تم رفض التفويض على GitHub. يتطلب تسجيل دخول المساهمين منح التفويض."
+  },
+  "patreonLoginCompleteFailed": {
+    "message": "تعذّر إكمال تسجيل الدخول. يُرجى المحاولة مرة أخرى."
+  },
+  "patreonLoginStartFailed": {
+    "message": "تعذّر بدء تسجيل الدخول عبر Patreon. يُرجى المحاولة مرة أخرى."
+  },
+  "patreonLogout": {
+    "message": "تسجيل الخروج"
+  },
+  "patreonPermissionRequired": {
+    "message": "يتطلب تسجيل الدخول إذن 'identity'. يُرجى السماح به للمتابعة."
+  },
+  "patreonTierBasic": {
+    "message": "الفئة الأساسية"
+  },
+  "patreonTierChecking": {
+    "message": "جارٍ التحقق من العضوية..."
+  },
+  "patreonTierNone": {
+    "message": "لا توجد عضوية نشطة"
+  },
+  "patreonTierPremium": {
+    "message": "داعم مميز"
+  },
+  "patreonTierSupporter": {
+    "message": "داعم"
+  },
+  "patreonUserFallback": {
+    "message": "مستخدم Patreon"
+  },
+  "reformatLikes": {
+    "message": "إعادة تنسيق أرقام الإعجاب"
+  },
+  "reformatLikesHover": {
+    "message": "توحيد تنسيق أعداد الإعجاب وعدم الإعجاب."
+  },
+  "hidePremiumTeaser": {
+    "message": "إخفاء الأعداد الأولية"
+  },
+  "hidePremiumTeaserHover": {
+    "message": "عدم عرض لوحة الأعداد الأولية في صفحات مشاهدة YouTube."
+  },
+  "hideRydComments": {
+    "message": "إخفاء تعليقات RYD"
+  },
+  "hideRydCommentsHover": {
+    "message": "عدم عرض تعليقات RYD في الفيديوهات التي أُوقفت فيها تعليقات YouTube."
+  },
+  "hidePremiumAnalytics": {
+    "message": "إخفاء رؤى الفيديو المميزة"
+  },
+  "hidePremiumAnalyticsHover": {
+    "message": "إخفاء لوحة رؤى الفيديو المميزة في صفحات مشاهدة YouTube."
+  },
+  "shortsSupport": {
+    "message": "دعم YouTube Shorts"
+  },
+  "showTooltipPercentage": {
+    "message": "النسبة المئوية في تلميح شريط الإعجاب/عدم الإعجاب"
+  },
+  "showTooltipPercentageHover": {
+    "message": "عرض النسبة المئوية في تلميح شريط الإعجاب/عدم الإعجاب."
+  },
+  "textColorTheme1": {
+    "message": "كلاسيكي"
+  },
+  "textColorTheme2": {
+    "message": "سهل الوصول"
+  },
+  "textColorTheme3": {
+    "message": "نيون"
+  },
+  "textDeveloper": {
+    "message": "من Dmitry Selivanov والمجتمع"
+  },
+  "textLikesDisabled": {
+    "message": "معطّل من المالك"
+  },
+  "textSettings": {
+    "message": "تعطيل إرسال الإعجاب/عدم الإعجاب"
+  },
+  "textSettingsHover": {
+    "message": "لن تُحتسب إعجاباتك وعدم إعجاباتك ولن تظهر في أعداد عدم الإعجاب."
+  },
+  "textTempUnavailable": {
+    "message": "غير متاح مؤقتًا"
+  },
+  "tooltipPercentageMode": {
+    "message": "وضع النسبة المئوية:"
+  },
+  "tooltipPercentageModeHover": {
+    "message": "استخدام عرض مخصّص للنسبة المئوية عند التمرير."
+  },
+  "version30installed": {
+    "message": "تم تثبيت الإصدار __RYD_VERSION__"
+  },
+  "whatsnew": {
+    "message": "ما الجديد"
+  },
+  "premiumAnalytics_title": {
+    "message": "رؤى الفيديو المميزة"
+  },
+  "premiumAnalytics_activityTitle": {
+    "message": "التفاعل عبر الزمن"
+  },
+  "premiumAnalytics_listsTitle": {
+    "message": "أبرز الدول"
+  },
+  "premiumAnalytics_listLikesTitle": {
+    "message": "أكثر الدول إعجابًا"
+  },
+  "premiumAnalytics_listDislikesTitle": {
+    "message": "أكثر الدول عدم إعجاب"
+  },
+  "premiumAnalytics_mapTitle": {
+    "message": "التوزيع الجغرافي"
+  },
+  "premiumAnalytics_expand": {
+    "message": "توسيع"
+  },
+  "premiumAnalytics_collapse": {
+    "message": "طي"
+  },
+  "premiumAnalytics_mapMetricLabel": {
+    "message": "مقياس الخريطة"
+  },
+  "premiumAnalytics_mapReset": {
+    "message": "العودة إلى خريطة العالم"
+  },
+  "premiumAnalytics_modeLikes": {
+    "message": "الإعجابات"
+  },
+  "premiumAnalytics_modeDislikes": {
+    "message": "عدم الإعجاب"
+  },
+  "premiumAnalytics_modeRatio": {
+    "message": "النسبة"
+  },
+  "premiumAnalytics_windowGroupLabel": {
+    "message": "نافذة البيانات"
+  },
+  "premiumAnalytics_windowLatest": {
+    "message": "آخر الأيام"
+  },
+  "premiumAnalytics_windowFirst": {
+    "message": "أول الأيام"
+  },
+  "premiumAnalytics_windowLatestTitle": {
+    "message": "عرض أحدث الأيام ضمن النافذة المحددة"
+  },
+  "premiumAnalytics_windowFirstTitle": {
+    "message": "عرض أقدم الأيام ضمن النافذة المحددة"
+  },
+  "premiumAnalytics_windowSummaryCustom": {
+    "message": "تحديد مخصّص"
+  },
+  "premiumAnalytics_windowSummaryAllTime": {
+    "message": "كل الأوقات"
+  },
+  "premiumAnalytics_windowSummaryLast": {
+    "message": "آخر $1"
+  },
+  "premiumAnalytics_windowSummaryFirst": {
+    "message": "أول $1"
+  },
+  "premiumAnalytics_daysSingular": {
+    "message": "$1 يوم"
+  },
+  "premiumAnalytics_daysPlural": {
+    "message": "$1 أيام"
+  },
+  "premiumAnalytics_rangeLabelAllTime": {
+    "message": "كل الأوقات"
+  },
+  "premiumAnalytics_rangeLabelDays": {
+    "message": "$1 ي"
+  },
+  "premiumAnalytics_selectedPeriod": {
+    "message": "الفترة المحددة: $1"
+  },
+  "premiumAnalytics_totalsHeading": {
+    "message": "مستخدمو الإضافة"
+  },
+  "premiumAnalytics_totalsLikes": {
+    "message": "$1 إعجاب"
+  },
+  "premiumAnalytics_totalsDislikes": {
+    "message": "$1 عدم إعجاب"
+  },
+  "premiumAnalytics_summaryMeta": {
+    "message": "سُجّل $1 تفاعل من $2 دولة ($3 عنوان IP فريد)"
+  },
+  "premiumAnalytics_bucketHour": {
+    "message": "الأصوات في الساعة"
+  },
+  "premiumAnalytics_bucketDay": {
+    "message": "الأصوات في اليوم"
+  },
+  "premiumAnalytics_bucketWeek": {
+    "message": "الأصوات في الأسبوع"
+  },
+  "premiumAnalytics_bucketHours": {
+    "message": "الأصوات لكل $1 ساعات"
+  },
+  "premiumAnalytics_bucketDays": {
+    "message": "الأصوات لكل $1 أيام"
+  },
+  "premiumAnalytics_bucketMinutes": {
+    "message": "الأصوات لكل $1 دقائق"
+  },
+  "premiumAnalytics_bucketMinute": {
+    "message": "الأصوات في الدقيقة"
+  },
+  "premiumAnalytics_bucketSeconds": {
+    "message": "الأصوات لكل $1 ثوانٍ"
+  },
+  "premiumAnalytics_bucketSecond": {
+    "message": "الأصوات في الثانية"
+  },
+  "premiumAnalytics_noData": {
+    "message": "لا توجد بيانات بعد"
+  },
+  "premiumAnalytics_unknownRegion": {
+    "message": "غير معروف"
+  },
+  "premiumAnalytics_loading": {
+    "message": "جارٍ تحميل الرؤى…"
+  },
+  "premiumAnalytics_errorReauth": {
+    "message": "يُرجى إعادة تفويض Patreon لفتح التحليلات."
+  },
+  "premiumAnalytics_errorInactive": {
+    "message": "التحليلات المميزة متاحة لداعمي Patreon النشطين."
+  },
+  "premiumAnalytics_errorSession": {
+    "message": "انتهت الجلسة. سجّل الدخول عبر Patreon مرة أخرى."
+  },
+  "premiumAnalytics_errorBackend": {
+    "message": "خادم التحليلات غير متاح حاليًا."
+  },
+  "premiumAnalytics_errorNetwork": {
+    "message": "تعذّر الوصول إلى خدمة التحليلات."
+  },
+  "premiumAnalytics_errorGeneric": {
+    "message": "تعذّر تحميل التحليلات المميزة."
+  },
+  "premiumAnalytics_mapSeriesLabel": {
+    "message": "النشاط"
+  },
+  "premiumAnalytics_likeRatio": {
+    "message": "نسبة الإعجاب"
+  },
+  "premiumAnalytics_visualHighRatio": {
+    "message": "نسبة إعجاب أعلى"
+  },
+  "premiumAnalytics_visualLowRatio": {
+    "message": "نسبة إعجاب أقل"
+  },
+  "premiumAnalytics_visualHighLikes": {
+    "message": "إعجابات أكثر"
+  },
+  "premiumAnalytics_visualLowLikes": {
+    "message": "إعجابات أقل"
+  },
+  "premiumAnalytics_visualHighDislikes": {
+    "message": "عدم إعجاب أكثر"
+  },
+  "premiumAnalytics_visualLowDislikes": {
+    "message": "عدم إعجاب أقل"
+  },
+  "premiumAnalytics_visualHighGeneric": {
+    "message": "$1 أعلى"
+  },
+  "premiumAnalytics_visualLowGeneric": {
+    "message": "$1 أقل"
+  },
+  "premiumAnalytics_tooltipLikes": {
+    "message": "الإعجابات: $1"
+  },
+  "premiumAnalytics_tooltipDislikes": {
+    "message": "عدم الإعجاب: $1"
+  },
+  "premiumAnalytics_tooltipRatio": {
+    "message": "نسبة الإعجاب: $1"
+  },
+  "premiumTeaser_title": {
+    "message": "تحليلات الفيديو"
+  },
+  "premiumTeaser_subtitle": {
+    "message": "أعداد عدم الإعجاب الأولية هي بلاغات مباشرة من مستخدمي الإضافة الذين يشاهدون هذا الفيديو."
+  },
+  "premiumTeaser_cta": {
+    "message": "افتح الميزات المميزة"
+  },
+  "premiumTeaser_learn": {
+    "message": "معاينة التحليلات الكاملة"
+  },
+  "premiumTeaser_statRaw": {
+    "message": "العدد الأولي لعدم الإعجاب"
+  },
+  "premiumTeaser_statLikes": {
+    "message": "العدد الأولي للإعجاب"
+  },
+  "premiumTeaser_statusLoading": {
+    "message": "جارٍ جلب أحدث مجاميع عدم الإعجاب…"
+  },
+  "premiumTeaser_statusError": {
+    "message": "تعذّر تحميل بيانات عدم الإعجاب الآن. جرّب إعادة تحميل الصفحة."
+  },
+  "premiumTierNotice_message": {
+    "message": "عضويتك في Patreon لا تشمل الفئة المميزة. رقِّ تعهّدك لفتح تحليلات الفيديو المتقدمة."
+  },
+  "changelog_cta_primary": {
+    "message": "الترقية على Patreon"
+  },
+  "changelog_cta_secondary": {
+    "message": "اقرأ دليل الإعداد"
+  },
+  "changelog_section_highlights": {
+    "message": "ما الجديد"
+  },
+  "changelog_feature_timeline_title": {
+    "message": "مخطط النشاط المباشر"
+  },
+  "changelog_feature_map_title": {
+    "message": "خريطة حرارية تفاعلية للعالم والولايات المتحدة"
+  },
+  "changelog_feature_quality_title": {
+    "message": "لوحة صدارة الدول"
+  },
+  "changelog_screenshot_label_timeline": {
+    "message": "مثال: نظرة عامة على المخطط الزمني"
+  },
+  "changelog_screenshot_label_map": {
+    "message": "مثال: خريطة النشاط العالمي"
+  },
+  "changelog_screenshot_label_teaser": {
+    "message": "مثال: لوحة صدارة الدول"
+  },
+  "changelog_upgrade_step1": {
+    "message": "افتح النافذة المنبثقة لـ Return YouTube Dislike وسجّل الدخول عبر Patreon."
+  },
+  "changelog_support_heading": {
+    "message": "هل تحتاج إلى مساعدة؟"
+  },
+  "changelog_support_description": {
+    "message": "نحن هنا إذا واجهت مشكلة، اطرح أسئلتك في مستندات الدعم أو على المجتمع."
+  },
+  "changelog_support_contact": {
+    "message": "اسأل المجتمع"
+  },
+  "hideClutterButtons": {
+    "message": "إخفاء الأزرار الزائدة"
+  },
+  "hideClutterButtonsHelpLabel": {
+    "message": "عرض أمثلة قبل وبعد"
+  },
+  "hideClutterButtonsDescription": {
+    "message": "إبقاء زرَّي الإعجاب وعدم الإعجاب ظاهرين فقط. تبقى المشاركة والحفظ والشكر والإجراءات الاختيارية الأخرى متاحة في قائمة \"المزيد\" ذات النقاط الثلاث في YouTube."
+  },
+  "hideClutterButtonsBefore": {
+    "message": "قبل: جميع أزرار الإجراءات ظاهرة"
+  },
+  "hideClutterButtonsAfter": {
+    "message": "بعد: يبقى زرّا الإعجاب وعدم الإعجاب فقط ظاهرين"
+  },
+  "discussion_title": {
+    "message": "تعليقات RYD"
+  },
+  "discussion_subtitle": {
+    "message": "نقاش مجتمعي تستضيفه Return YouTube Dislike."
+  },
+  "discussion_independent": {
+    "message": "هذه التعليقات منفصلة عن YouTube."
+  },
+  "discussion_open": {
+    "message": "فتح تعليقات RYD"
+  },
+  "discussion_close": {
+    "message": "إغلاق"
+  },
+  "discussion_new": {
+    "message": "الأحدث"
+  },
+  "discussion_top": {
+    "message": "الأفضل"
+  },
+  "discussion_sort": {
+    "message": "ترتيب التعليقات"
+  },
+  "discussion_refresh": {
+    "message": "تحديث"
+  },
+  "discussion_loading": {
+    "message": "جارٍ تحميل التعليقات…"
+  },
+  "discussion_empty": {
+    "message": "لا توجد تعليقات بعد. ابدأ المحادثة."
+  },
+  "discussion_comment": {
+    "message": "تعليق"
+  },
+  "discussion_post": {
+    "message": "نشر التعليق"
+  },
+  "discussion_viewReplies": {
+    "message": "عرض الردود"
+  },
+  "discussion_moreReplies": {
+    "message": "عرض المزيد من الردود"
+  },
+  "discussion_viewReply": {
+    "message": "عرض الرد"
+  },
+  "discussion_collapseReplies": {
+    "message": "إخفاء الردود"
+  },
+  "discussion_replyContext": {
+    "message": "عرض التعليق الأصلي"
+  },
+  "discussion_reply": {
+    "message": "رد"
+  },
+  "discussion_postReply": {
+    "message": "نشر الرد"
+  },
+  "discussion_cancel": {
+    "message": "إلغاء"
+  },
+  "discussion_save": {
+    "message": "حفظ"
+  },
+  "discussion_edit": {
+    "message": "تعديل"
+  },
+  "discussion_delete": {
+    "message": "حذف"
+  },
+  "discussion_deleteConfirm": {
+    "message": "هل تريد حذف هذا التعليق؟"
+  },
+  "discussion_deleted": {
+    "message": "تم حذف التعليق"
+  },
+  "discussion_edited": {
+    "message": "معدَّل"
+  },
+  "discussion_replies": {
+    "message": "الردود ($1)"
+  },
+  "discussion_more": {
+    "message": "تحميل المزيد"
+  },
+  "discussion_like": {
+    "message": "إعجاب"
+  },
+  "discussion_dislike": {
+    "message": "عدم إعجاب"
+  },
+  "discussion_signInRequired": {
+    "message": "سجّل الدخول من النافذة المنبثقة للإضافة للمتابعة."
+  },
+  "discussion_tierRequired": {
+    "message": "النشر متاح لأعضاء فئة المعلِّق النشطين فما فوق."
+  },
+  "discussion_join": {
+    "message": "كن معلِّقًا"
+  },
+  "discussion_gate": {
+    "message": "يمكن للجميع القراءة والتفاعل. يمكن لأعضاء فئة المعلِّق النشطين فما فوق النشر."
+  },
+  "discussion_nicknameRequired": {
+    "message": "اختر اسمك المستعار العام في RYD قبل النشر."
+  },
+  "discussion_nicknameLabel": {
+    "message": "الاسم المستعار العام في RYD"
+  },
+  "discussion_nicknameHint": {
+    "message": "من 3 إلى 32 حرفًا أو رقمًا أو مسافة أو نقطة أو شَرطة أو شَرطة سفلية. سيظهر هذا الاسم مع تعليقاتك."
+  },
+  "discussion_nicknameSave": {
+    "message": "حفظ الاسم المستعار"
+  },
+  "discussion_nicknameTaken": {
+    "message": "هذا الاسم المستعار مستخدم بالفعل. اختر اسمًا آخر."
+  },
+  "discussion_nicknameInvalid": {
+    "message": "استخدم من 3 إلى 32 حرفًا أو رقمًا أو مسافة أو نقطة أو شَرطة أو شَرطة سفلية."
+  },
+  "discussion_nicknameChange": {
+    "message": "تغيير الاسم المستعار"
+  },
+  "discussion_as": {
+    "message": "تعلّق باسم $1"
+  },
+  "discussion_placeholder": {
+    "message": "شارك في النقاش…"
+  },
+  "discussion_characters": {
+    "message": "$1 / $2"
+  },
+  "discussion_report": {
+    "message": "إبلاغ"
+  },
+  "discussion_reportTitle": {
+    "message": "الإبلاغ عن تعليق"
+  },
+  "discussion_reportReason": {
+    "message": "السبب"
+  },
+  "discussion_reportSpam": {
+    "message": "محتوى غير مرغوب فيه"
+  },
+  "discussion_reportAbuse": {
+    "message": "تحرّش أو خطاب كراهية"
+  },
+  "discussion_reportOther": {
+    "message": "أخرى"
+  },
+  "discussion_reportDetails": {
+    "message": "تفاصيل إضافية (اختياري)"
+  },
+  "discussion_reportSend": {
+    "message": "إرسال البلاغ"
+  },
+  "discussion_reportDone": {
+    "message": "تم استلام البلاغ. شكرًا لك."
+  },
+  "discussion_moderation": {
+    "message": "الإشراف"
+  },
+  "discussion_queueEmpty": {
+    "message": "لا توجد بلاغات للمراجعة."
+  },
+  "discussion_hide": {
+    "message": "إخفاء التعليق"
+  },
+  "discussion_restore": {
+    "message": "استعادة التعليق"
+  },
+  "discussion_dismiss": {
+    "message": "تجاهل البلاغات"
+  },
+  "discussion_ban": {
+    "message": "حظر الكاتب"
+  },
+  "discussion_unban": {
+    "message": "إلغاء حظر الكاتب"
+  },
+  "discussion_moderationReason": {
+    "message": "سبب الإشراف"
+  },
+  "discussion_unavailable": {
+    "message": "تعليقات RYD غير متاحة لهذا الفيديو."
+  },
+  "discussion_commentUnavailable": {
+    "message": "هذا التعليق لم يعد متاحًا."
+  },
+  "discussion_error": {
+    "message": "تعذّر الاتصال. يُرجى المحاولة مرة أخرى."
+  },
+  "discussion_rateLimited": {
+    "message": "يُرجى الانتظار قليلًا قبل المحاولة مرة أخرى."
+  },
+  "discussion_conflict": {
+    "message": "تغيّر هذا التعليق. حدّث الصفحة وحاول مرة أخرى."
+  },
+  "discussion_forbidden": {
+    "message": "هذا الإجراء غير متاح لحسابك."
+  },
+  "discussion_retry": {
+    "message": "حاول مرة أخرى"
+  },
+  "discussion_notifications": {
+    "message": "الإشعارات"
+  },
+  "discussion_notificationEmpty": {
+    "message": "لا يوجد جديد."
+  },
+  "discussion_notificationReply": {
+    "message": "ردّ $1 على تعليقك"
+  },
+  "discussion_notificationLike": {
+    "message": "أُعجب أحدهم بتعليقك"
+  },
+  "discussion_notificationLikes": {
+    "message": "حصل تعليقك على $1 إعجاب"
+  },
+  "discussion_someone": {
+    "message": "شخص ما"
+  },
+  "discussion_markRead": {
+    "message": "تعليم كمقروء"
+  },
+  "discussion_markAllRead": {
+    "message": "تعليم الكل كمقروء"
+  },
+  "discussion_view": {
+    "message": "عرض النقاش"
+  },
+  "discussion_signedOutInbox": {
+    "message": "سجّل الدخول لرؤية الردود والإعجابات على تعليقاتك."
+  },
+  "discussion_discussionTab": {
+    "message": "النقاش"
+  },
+  "discussion_nickname": {
+    "message": "الاسم المستعار"
+  },
+  "discussion_reportStatus": {
+    "message": "حالة البلاغ"
+  },
+  "discussion_openReports": {
+    "message": "البلاغات المفتوحة"
+  },
+  "discussion_resolvedReports": {
+    "message": "البلاغات المتجاهَلة"
+  },
+  "discussion_author": {
+    "message": "الكاتب"
+  },
+  "discussion_saving": {
+    "message": "جارٍ الحفظ…"
+  },
+  "discussion_loadReplies": {
+    "message": "عرض الردود ($1)"
+  },
+  "patreonTierCommenter": {
+    "message": "معلِّق"
+  },
+  "changelog_brand_logo_alt": {
+    "message": "شعار Return YouTube Dislike"
+  },
+  "changelog_page_title": {
+    "message": "مرحبًا بك في Return YouTube Dislike"
+  },
+  "changelog_hero_eyebrow": {
+    "message": "كل شيء جاهز"
+  },
+  "changelog_hero_title": {
+    "message": "عاد عدد مرات عدم الإعجاب."
+  },
+  "changelog_hero_body": {
+    "message": "افتح أي فيديو على YouTube وسترى عدد مرات عدم الإعجاب بجوار الإعجابات مباشرة، في مكانه الصحيح. يقدّم الإصدار 4.1 أيضًا تعليقات RYD، وهي مساحة للحديث عن الفيديوهات خارج قسم تعليقات YouTube نفسه."
+  },
+  "changelog_hero_eyebrow_counts_off": {
+    "message": "خطوة أخيرة"
+  },
+  "changelog_hero_body_counts_off": {
+    "message": "فعّل أعداد عدم الإعجاب أدناه لتراها بجوار الإعجابات مباشرة على YouTube. يقدّم الإصدار 4.1 أيضًا تعليقات RYD، وهي مساحة للحديث عن الفيديوهات خارج قسم تعليقات YouTube نفسه."
+  },
+  "changelog_new_badge": {
+    "message": "جديد في 4.1"
+  },
+  "changelog_premium_badge": {
+    "message": "مميز"
+  },
+  "changelog_comments_title": {
+    "message": "تعرّف على تعليقات RYD"
+  },
+  "changelog_comments_body": {
+    "message": "نقاش مجتمعي على الفيديوهات وShorts التي أُوقفت فيها تعليقات YouTube، تستضيفه Return YouTube Dislike. يمكن للجميع القراءة والتفاعل. ويمكن لأعضاء فئتي المعلِّق والمميز النشر والرد."
+  },
+  "changelog_comments_point_replies": {
+    "message": "ردود متسلسلة مع الإعجاب وعدم الإعجاب"
+  },
+  "changelog_comments_point_nickname": {
+    "message": "النشر باسم مستعار عام تختاره بنفسك"
+  },
+  "changelog_comments_point_notifications": {
+    "message": "إشعارات عندما يرد أحدهم على تعليقك أو يُعجب به"
+  },
+  "changelog_comments_point_moderation": {
+    "message": "الإبلاغ والإشراف للحفاظ على نقاش لائق"
+  },
+  "changelog_comments_shot_alt": {
+    "message": "لوحة تعليقات RYD تعرض نقاشًا متسلسلًا أسفل فيديو"
+  },
+  "changelog_notifications_shot_alt": {
+    "message": "إشعارات RYD تعرض الردود والإعجابات على تعليقاتك"
+  },
+  "changelog_sample_note": {
+    "message": "تعرض لقطات الشاشة بيانات تجريبية."
+  },
+  "changelog_analytics_title": {
+    "message": "التحليلات المميزة"
+  },
+  "changelog_analytics_body": {
+    "message": "اعرف كيف يُستقبل الفيديو مع مرور الوقت وحول العالم. اختر 7 أو 30 أو 90 يومًا أو كل الأوقات، وقارن الإعجابات وعدم الإعجاب والنسبة."
+  },
+  "changelog_analytics_timeline_title": {
+    "message": "مخطط النشاط الزمني"
+  },
+  "changelog_analytics_timeline_body": {
+    "message": "الإعجابات وعدم الإعجاب عبر الزمن، حتى مستوى الساعة."
+  },
+  "changelog_analytics_countries_title": {
+    "message": "أبرز الدول"
+  },
+  "changelog_analytics_countries_body": {
+    "message": "اعرف أي الدول أكثر إعجابًا بالفيديو وأيها أكثر عدم إعجاب به."
+  },
+  "changelog_analytics_world_title": {
+    "message": "خريطة العالم"
+  },
+  "changelog_analytics_world_body": {
+    "message": "قارن التفاعل بين الدول."
+  },
+  "changelog_analytics_us_title": {
+    "message": "الولايات الأمريكية"
+  },
+  "changelog_analytics_us_body": {
+    "message": "تعمّق في التفاعل حسب الولاية."
+  },
+  "changelog_appeal_title": {
+    "message": "طلب صغير ومحرج قليلًا"
+  },
+  "changelog_appeal_intro": {
+    "message": "مرحبًا. هذا هو الجزء الذي نتحدث فيه عن المال، وبصراحة لسنا بارعين في ذلك."
+  },
+  "changelog_appeal_costs": {
+    "message": "Return YouTube Dislike مشروع صغير مفتوح المصدر، طوّره Dmitry Selivanov والمجتمع. يخدم يوميًا نحو 20 مليون شخص ويعتني بأكثر من 15 تيرابايت من البيانات. ويعمل كل ذلك ببضع مئات من الدولارات شهريًا، وهو مبلغ قليل لإعادة شيء قررت شركة تساوي مليارات الدولارات إزالته."
+  },
+  "changelog_appeal_free": {
+    "message": "أعداد عدم الإعجاب مجانية، وستبقى مجانية. هذا هو جوهر الفكرة. لكن الخوادم ليست مجانية، وبصراحة لم تترك لنا تكاليف التشغيل خيارًا كبيرًا: لنستمر، كان علينا تقديم ميزات مميزة، وهي تعليقات RYD والتحليلات المميزة. كل عضوية تساعد في تغطية هذه التكاليف."
+  },
+  "changelog_appeal_ask": {
+    "message": "إذا أنقذك RYD يومًا من فيديو مضلّل أو شرح لم ينجح، فيُرجى التفكير في الانضمام عبر Patreon. وإن لم يكن الوقت مناسبًا الآن، فلا بأس إطلاقًا. شكرًا لاستخدامك له ولتصويتك: كل صوت يجعل الأعداد أدق قليلًا."
+  },
+  "changelog_appeal_cta": {
+    "message": "انضم عبر Patreon"
+  },
+  "changelog_appeal_signature": {
+    "message": "— Dmitry ومجتمع RYD"
+  },
+  "changelog_join_title": {
+    "message": "احصل على الميزات المميزة"
+  },
+  "changelog_join_step1": {
+    "message": "انضم عبر Patreon. فئة المعلِّق تتيح لك نشر التعليقات، وفئة المميز تضيف التحليلات أيضًا."
+  },
+  "changelog_join_step3": {
+    "message": "أعد تحميل أي فيديو على YouTube. ستظهر ميزاتك الجديدة تلقائيًا."
+  },
+  "changelog_also_title": {
+    "message": "وأيضًا في هذا الإصدار"
+  },
+  "changelog_also_counts": {
+    "message": "تظهر أعداد الإعجاب وعدم الإعجاب بشكل أكثر موثوقية، في الإضافة والسكربت."
+  },
+  "changelog_also_consent": {
+    "message": "تحسين خطوات الموافقة على البيانات في Firefox."
+  },
+  "changelog_also_translations": {
+    "message": "ترجمات جديدة ومحسّنة."
+  },
+  "reviewPromptTitle": {
+    "message": "هل يعجبك RYD؟"
+  },
+  "reviewPromptBody": {
+    "message": "غيّرت Google قواعد التقييم في Chrome Web Store. ورغم أكثر من 16,000 تقييم بخمس نجوم، خفّضت بضعة تقييمات سلبية حديثة تقييم RYD من 4.6 إلى 2.5.\n\nإذا كان RYD مفيدًا لك، فيُرجى ترك تقييم صادق."
+  },
+  "reviewPromptAction": {
+    "message": "اترك تقييمًا"
+  },
+  "consent_page_title": {
+    "message": "أذونات ميزات RYD"
+  },
+  "consent_vote_title": {
+    "message": "اجعل أصواتك تُحتسب"
+  },
+  "consent_vote_body": {
+    "message": "يتطلب Firefox الآن من كل إضافة أن تسألك قبل مشاركة أي بيانات. اسمح بذلك ليتمكن RYD من احتساب إعجاباتك وعدم إعجاباتك وتفاعلاتك مع التعليقات. يشمل هذا الإذن YouTube فقط، وليس المواقع الأخرى."
+  },
+  "consent_account_title": {
+    "message": "اختر أذونات الحساب"
+  },
+  "consent_account_body": {
+    "message": "سجّل الدخول لاستخدام ميزات الحساب، بما فيها ملفك الشخصي والإشعارات والتحليلات المميزة."
+  },
+  "consent_next_step": {
+    "message": "اختر \"السماح في Firefox\" لمراجعة الأذونات. يمكنك الرفض."
+  },
+  "consent_allow": {
+    "message": "السماح في Firefox"
+  },
+  "consent_not_now": {
+    "message": "ليس الآن"
+  },
+  "consent_prompt_status": {
+    "message": "اختر ما إذا كنت تريد السماح بهذه الأذونات في Firefox."
+  },
+  "consent_granted_status": {
+    "message": "الأذونات مفعّلة. يمكنك العودة إلى YouTube."
+  },
+  "consent_declined_status": {
+    "message": "تبقى هذه الميزات الاختيارية معطّلة. يمكنك تغيير الأذونات لاحقًا."
+  },
+  "consent_error_status": {
+    "message": "تعذّر تحديث الأذونات. يُرجى المحاولة مرة أخرى."
+  },
+  "consent_details_summary": {
+    "message": "ماذا تعني تسميات الأذونات في Firefox؟"
+  },
+  "consent_details_intro": {
+    "message": "يجمع Firefox البيانات في فئات عامة. إليك ما تعنيه كل تسمية بالنسبة إلى RYD:"
+  },
+  "consent_browsing_label": {
+    "message": "نشاط التصفح"
+  },
+  "consent_browsing_body": {
+    "message": "معرّف فيديو YouTube الذي تفتحه فقط، لتحميل عدد مرات عدم الإعجاب وتعليقات RYD الخاصة به. لا يشمل أبدًا سجل تصفحك أو المواقع الأخرى."
+  },
+  "consent_content_label": {
+    "message": "محتوى الموقع"
+  },
+  "consent_content_body": {
+    "message": "عدد الإعجابات الظاهر على فيديو YouTube، للمساعدة في تحسين تقديرات عدم الإعجاب."
+  },
+  "consent_activity_label": {
+    "message": "النشاط على الموقع"
+  },
+  "consent_activity_body": {
+    "message": "إعجاباتك وعدم إعجاباتك وتفاعلاتك مع تعليقات RYD على YouTube، لكي تُحتسب. تُرسل مع معرّف عشوائي غير مرتبط بحسابك في Google أو YouTube."
+  },
+  "consent_identity_label": {
+    "message": "معلومات التعريف الشخصية"
+  },
+  "consent_identity_body": {
+    "message": "معلومات ملفك الشخصي، مثل اسم العرض والبريد الإلكتروني، فقط عندما تختار تسجيل الدخول."
+  },
+  "consent_auth_label": {
+    "message": "معلومات المصادقة"
+  },
+  "consent_auth_body": {
+    "message": "بيانات التفويض والجلسة اللازمة لتسجيل الدخول واستخدام ميزات الحساب."
+  },
+  "consent_scope": {
+    "message": "لا يجمع RYD أي شيء خارج youtube.com ولا يصل إلى حسابك على YouTube. ولا يتلقى أي اسم أو بريد إلكتروني ما لم تسجّل الدخول."
+  },
+  "consent_settings": {
+    "message": "يمكنك تغيير هذه الأذونات في أي وقت من إعدادات الإضافات في Firefox (about:addons)."
+  },
+  "consent_private_counts": {
+    "message": "تعرض النوافذ الخاصة الأعداد فقط، باستخدام الإذن المفعّل في نافذة عادية. التصويت وتسجيل الدخول والتحليلات المميزة والنقاشات غير متاحة فيها."
+  },
+  "consent_voter_timing": {
+    "message": "يُرسل معرّف التصويت الخاص بك فقط عندما تصوّت أو تتفاعل. تُحفظ تفاعلاتك مع التعليقات على هذا الجهاز."
+  },
+  "popup_saved_account_unverified": {
+    "message": "تعذّر التحقق من حسابك المحفوظ. أعد فتح النافذة المنبثقة للمحاولة مرة أخرى."
+  },
+  "popup_signin_next_click": {
+    "message": "تحتاج إلى نقرة واحدة أخرى: اختر زر تسجيل الدخول أدناه لمراجعة أذونات الحساب في Firefox والمتابعة."
+  },
+  "changelog_firefox_intro_title": {
+    "message": "قواعد الخصوصية الجديدة في Firefox"
+  },
+  "changelog_firefox_intro_body": {
+    "message": "في Firefox، يحتاج RYD إلى إذنك قبل أن يتمكن من عرض عدد مرات عدم الإعجاب. إليك بالضبط ما يشمله هذا الإذن وما لا يشمله."
+  },
+  "changelog_firefox_vote_granted": {
+    "message": "شكرًا لك. أصبحت أصواتك تُحتسب الآن."
+  },
+  "vote_consent_hint": {
+    "message": "لم يُحتسب صوتك بعد. يتطلب Firefox الآن إذنك قبل أن يتمكن RYD من إرساله. يشمل هذا الإذن YouTube فقط، وليس المواقع الأخرى."
+  },
+  "vote_not_counted": {
+    "message": "لا تُحتسب إعجاباتك وعدم إعجاباتك ولن تظهر في أعداد عدم الإعجاب."
+  },
+  "vote_count_mine": {
+    "message": "احتسب أصواتي"
+  },
+  "vote_consent_dismiss": {
+    "message": "لا تسألني مرة أخرى"
+  },
+  "discussion_reactionConsentRequired": {
+    "message": "فعّل مشاركة الأصوات للتفاعل مع التعليقات. سيُرسل تفاعلك فور تفعيلها."
+  },
+  "discussion_consentContinue": {
+    "message": "متابعة"
+  },
+  "counts_consent_toolbar": {
+    "message": "افتح Return YouTube Dislike من قائمة الإضافات في Firefox للمتابعة."
+  },
+  "counts_consent_declined": {
+    "message": "تبقى الأعداد معطّلة. يمكنك تفعيلها من هنا لاحقًا."
+  },
+  "counts_consent_enabled": {
+    "message": "تم تفعيل أعداد عدم الإعجاب."
+  },
+  "counts_consent_private": {
+    "message": "فعّل أعداد عدم الإعجاب في نافذة عادية أولًا. تعرض النوافذ الخاصة الأعداد فقط."
+  },
+  "data_consent_reason": {
+    "message": "يتطلب Firefox الآن من كل إضافة أن تسألك قبل مشاركة أي بيانات. اسمح لـ RYD بعرض عدد مرات عدم الإعجاب واحتساب أصواتك. يشمل هذا الإذن YouTube فقط، وليس المواقع الأخرى."
+  },
+  "data_consent_title": {
+    "message": "اعرض عدد مرات عدم الإعجاب واجعل أصواتك تُحتسب"
+  },
+  "data_consent_body": {
+    "message": "يتطلب Firefox الآن من كل إضافة أن تسألك قبل مشاركة أي بيانات. وهو يستخدم التسميات العامة نفسها لكل الإضافات، لذا إليك ما تعنيه كل تسمية بالنسبة إلى RYD:"
+  },
+  "data_consent_scope": {
+    "message": "يعمل RYD على YouTube فقط. السماح بذلك لا يمنحه وصولًا إلى أي موقع آخر."
+  }
+}

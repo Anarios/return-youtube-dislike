@@ -1,3 +1,4 @@
+import arabic from "../../_locales/ar/messages.json";
 import azerbaijani from "../../_locales/az/messages.json";
 import belarusian from "../../_locales/be/messages.json";
 import czech from "../../_locales/cs/messages.json";
@@ -26,6 +27,7 @@ import simplifiedChinese from "../../_locales/zh_CN/messages.json";
 import traditionalChinese from "../../_locales/zh_TW/messages.json";
 
 const catalogs = {
+  ar: arabic,
   az: azerbaijani,
   be: belarusian,
   cs: czech,

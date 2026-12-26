@@ -21,6 +21,7 @@ import nl from "../_locales/nl";
 import pt_BR from "../_locales/pt_BR";
 import sv from "../_locales/sv";
 import fa from "../_locales/fa";
+import ar from "../_locales/ar";
 
 export default {
   en,
@@ -46,4 +47,5 @@ export default {
   pt_BR,
   sv,
   fa,
+  ar,
 };
