@@ -8,6 +8,9 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
+    ignore:
+      - dependency-name: "country-code-lookup"
+        versions: [">=0.2.0"]
   - package-ecosystem: "npm"
     directory: "/Website"
     schedule:
