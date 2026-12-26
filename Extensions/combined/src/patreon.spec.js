@@ -15,6 +15,11 @@ jest.mock("./premiumAnalytics/teaser", () => ({
   TEASER_SUPPRESSION_REASON_PREMIUM: "premium",
 }));
 
+jest.mock("./premiumAnalytics/sign-in-notice", () => ({
+  hideSignInNotice: jest.fn(),
+  showSignInNotice: jest.fn(),
+}));
+
 jest.mock("./data-collection-permissions", () => ({
   hasAuthenticationDataPermission: jest.fn(),
   usesFirefoxDataCollectionConsent: jest.fn(),
@@ -81,6 +86,90 @@ describe("Patreon authentication consent", () => {
     });
     documentListenerSpy.mockRestore();
     delete global.chrome;
+  });
+
+  describe("a member whose sign-in ended", () => {
+    const { hideSignInNotice, showSignInNotice } = jest.requireMock("./premiumAnalytics/sign-in-notice");
+    const { setTeaserSuppressed } = jest.requireMock("./premiumAnalytics/teaser");
+    const endedAccount = (membershipTier, hasActiveMembership = true) => ({
+      patreonAuthenticated: false,
+      patreonUser: { hasActiveMembership, membershipTier },
+      patreonSessionToken: "rejected-session",
+    });
+    const teaserIsBlocked = () => {
+      const reasons = new Set();
+      for (const [suppressed, reason] of setTeaserSuppressed.mock.calls)
+        suppressed ? reasons.add(reason) : reasons.delete(reason);
+      return reasons.size > 0;
+    };
+
+    beforeEach(() => {
+      consentMocks.usesFirefoxDataCollectionConsent.mockReturnValue(false);
+    });
+
+    it.each([
+      ["premium", 1],
+      ["commenter", 0],
+      ["supporter", 0],
+    ])("never sees the teaser as %s and gets the sign-in notice %i times", async (tier, notices) => {
+      chrome.storage.sync.get.mockImplementation((_keys, callback) => callback(endedAccount(tier)));
+      initPatreonFeatures();
+      await flushPromises();
+      expect(teaserIsBlocked()).toBe(true);
+      expect(showSignInNotice).toHaveBeenCalledTimes(notices);
+      expect(analyticsMocks.initPremiumAnalytics).toHaveBeenCalledTimes(notices);
+      expect(patreonState.sessionToken).toBeNull();
+      for (const [session] of analyticsMocks.updatePremiumSession.mock.calls) expect(session.token).toBeNull();
+    });
+
+    it("keeps the teaser for an account that had no membership", async () => {
+      chrome.storage.sync.get.mockImplementation((_keys, callback) => callback(endedAccount("none", false)));
+      initPatreonFeatures();
+      await flushPromises();
+      expect(teaserIsBlocked()).toBe(false);
+      expect(showSignInNotice).not.toHaveBeenCalled();
+    });
+
+    it("blocks the teaser before the premium panel is removed and restores the panel after signing in", async () => {
+      const user = { hasActiveMembership: true, membershipTier: "premium" };
+      initPatreonFeatures();
+      messageListener({
+        message: "patreon_status_changed",
+        authenticated: false,
+        user: null,
+        sessionToken: null,
+        endedMembershipTier: "premium",
+      });
+      const blocked = setTeaserSuppressed.mock.calls.findIndex(([on, reason]) => on && reason === "sign-in-ended");
+      const lifted = setTeaserSuppressed.mock.calls.findIndex(([on, reason]) => !on && reason === "premium");
+      expect(blocked).toBeGreaterThanOrEqual(0);
+      expect(lifted).toBeGreaterThan(blocked);
+      expect(showSignInNotice).toHaveBeenCalledTimes(1);
+
+      hideSignInNotice.mockClear();
+      messageListener({ message: "patreon_status_changed", authenticated: true, user, sessionToken: "new-session" });
+      expect(hideSignInNotice).toHaveBeenCalledTimes(1);
+      expect(analyticsMocks.updatePremiumSession).toHaveBeenLastCalledWith({
+        token: "new-session",
+        active: true,
+        membershipTier: "premium",
+      });
+      expect(teaserIsBlocked()).toBe(true);
+    });
+
+    it("shows the teaser again when the new sign-in has no membership", () => {
+      initPatreonFeatures();
+      const status = { message: "patreon_status_changed", user: null, sessionToken: null };
+      messageListener({ ...status, authenticated: false, endedMembershipTier: "commenter" });
+      expect(teaserIsBlocked()).toBe(true);
+      messageListener({
+        ...status,
+        authenticated: true,
+        user: { hasActiveMembership: false, membershipTier: "none" },
+        sessionToken: "new-session",
+      });
+      expect(teaserIsBlocked()).toBe(false);
+    });
   });
 
   it("skips all private account reads, teasers and session listeners even when initialized directly", async () => {

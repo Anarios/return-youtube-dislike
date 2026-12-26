@@ -87,7 +87,7 @@
     "message": "Formát čísel:"
   },
   "patreonLoggedOutMessage": {
-    "message": "Prémiové funkcie sú dostupné pre podporovateľov na Patreone"
+    "message": "Členovia úrovne Commenter môžu písať komentáre RYD. Členovia úrovne Premium majú navyše analýzy videí."
   },
   "patreonLogin": {
     "message": "Prihlásiť sa pomocou Patreonu"
@@ -359,14 +359,8 @@
   "premiumAnalytics_loading": {
     "message": "Načítavanie štatistík…"
   },
-  "premiumAnalytics_errorReauth": {
-    "message": "Na odomknutie štatistík znova autorizujte Patreon."
-  },
   "premiumAnalytics_errorInactive": {
-    "message": "Prémiové štatistiky sú dostupné aktívnym podporovateľom na Patreone."
-  },
-  "premiumAnalytics_errorSession": {
-    "message": "Relácia vypršala. Prihláste sa znova cez Patreon."
+    "message": "Pre tento účet sme nenašli členstvo Premium. Práve ste sa pridali alebo prešli na vyššiu úroveň? Overte členstvo znova v okne rozšírenia."
   },
   "premiumAnalytics_errorBackend": {
     "message": "Služba štatistík je teraz nedostupná."
@@ -439,9 +433,6 @@
   },
   "premiumTeaser_statusError": {
     "message": "Dáta dislajkov sa nepodarilo načítať. Skúste stránku znova načítať."
-  },
-  "premiumTierNotice_message": {
-    "message": "Vaše členstvo na Patreone nezahŕňa úroveň Premium. Zvýšte svoj príspevok a sprístupnite si pokročilé štatistiky videí."
   },
   "changelog_cta_primary": {
     "message": "Zvýšiť úroveň členstva na Patreone"
@@ -980,9 +971,6 @@
   "consent_voter_timing": {
     "message": "Vaše hlasovacie ID sa odosiela iba pri hlasovaní alebo reakcii. Vaše vlastné reakcie na komentáre sa ukladajú v tomto zariadení."
   },
-  "popup_saved_account_unverified": {
-    "message": "Uložený účet sa nepodarilo overiť. Skúste to znova otvorením okna rozšírenia."
-  },
   "popup_signin_next_click": {
     "message": "Je potrebné ešte jedno kliknutie: nižšie zvoľte prihlasovacie tlačidlo, skontrolujte oprávnenia účtu vo Firefoxe a pokračujte."
   },
@@ -1036,5 +1024,26 @@
   },
   "data_consent_scope": {
     "message": "RYD funguje len na YouTube. Povolením mu nedáte prístup k žiadnym iným webovým stránkam."
+  },
+  "signInEnded_message": {
+    "message": "Platnosť vášho prihlásenia sa skončila. Ak chcete pokračovať, prihláste sa znova."
+  },
+  "signInEnded_action": {
+    "message": "Prihlásiť sa znova"
+  },
+  "membershipRefresh_hint": {
+    "message": "Už ste sa pridali alebo prešli na vyššiu úroveň?"
+  },
+  "membershipRefresh_action": {
+    "message": "Znova overiť členstvo"
+  },
+  "memberships_link": {
+    "message": "Zobraziť členstvá"
+  },
+  "discussion_suspended": {
+    "message": "Vaša možnosť komentovať je pozastavená. Čítať a reagovať môžete aj naďalej."
+  },
+  "discussion_hiddenByModerator": {
+    "message": "Skryté moderátorom"
   }
 }

@@ -1,6 +1,7 @@
 import { getApiEndpoint } from "../config";
 import { fetchWithAccountConsent } from "../account-data-consent";
 import { DataConsentError } from "../core-data-consent";
+import { SESSION_REJECTED_MESSAGE } from "../account-session";
 import { analyticsState, COUNTRY_LIMIT } from "./state";
 import { ensurePanel, updateRangeButtons, updateRangeAnchorButtons, setFooterMessage, setLoadingState } from "./panel";
 import { safeJson } from "./utils";
@@ -170,6 +171,7 @@ async function fetchAnalytics(url, request, isCurrentRequest, logAttempt, retryO
       }
     }
     handleError(response.status, payload?.error);
+    if (response.status === 401 || response.status === 409) rejectSession(request.sessionToken);
   } catch (error) {
     if (!isCurrentRequest() || error?.name === "AbortError") return;
     if (error instanceof DataConsentError) {
@@ -227,16 +229,24 @@ function msToIso(ms) {
   return date.toISOString();
 }
 
+function rejectSession(sessionToken) {
+  analyticsState.sessionToken = null;
+  analyticsState.sessionActive = false;
+  try {
+    chrome.runtime.sendMessage({ message: SESSION_REJECTED_MESSAGE, sessionToken }, () => {
+      void chrome.runtime.lastError;
+    });
+  } catch (error) {
+    console.debug("Rejected session could not be reported", error);
+  }
+}
+
 function handleError(status, code) {
   let message;
-  if (status === 409 || code === "session_upgrade_required") {
-    message = localize("premiumAnalytics_errorReauth");
-  } else if (status === 403 && code === "membership_tier_insufficient") {
-    message = localize("premiumTierNotice_message");
-  } else if (status === 403 || code === "membership_inactive") {
+  if (status === 401 || status === 409) {
+    message = localize("signInEnded_message");
+  } else if (status === 403) {
     message = localize("premiumAnalytics_errorInactive");
-  } else if (status === 401 || code === "invalid_session") {
-    message = localize("premiumAnalytics_errorSession");
   } else if (code === "analytics_failure") {
     message = localize("premiumAnalytics_errorBackend");
   } else if (code === "network_error") {

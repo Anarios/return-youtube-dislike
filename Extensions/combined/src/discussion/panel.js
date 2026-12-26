@@ -4,11 +4,16 @@ import { element, button, statusNode, shortDate, thumbIcon, isDiscussionCommentI
 import { createDiscussionInbox, notificationsLabel } from "./inbox";
 import { orderReplies } from "./reply-tree";
 import { consentApi } from "../core-data-consent";
+import { bindSignInAgain } from "../sign-in-again";
 import { readPlaybackPosition } from "../../../common/playback-position";
 
-const SIGNED_OUT = { authenticated: false, canPost: false, isModerator: false, profile: null };
+export const SIGNED_OUT = { authenticated: false, canPost: false, isModerator: false, profile: null };
 const REACTION_CONSENT_FEATURE = "voteOptIn";
 const MAX_FOCUS_ANCESTORS = 32;
+
+function sessionIdentity(session) {
+  return session?.authenticated ? session.profile?.id || "authenticated" : "anonymous";
+}
 
 export function createDiscussionPanel({
   videoId,
@@ -91,6 +96,7 @@ export function createDiscussionPanel({
   const drafts = new Map();
   const postingIds = new Map();
   let draftGeneration = 0;
+  let interruptedIdentity = null;
   const rootReplyHandlers = new Map();
   const reactionRows = new Map();
   const commentPresentations = new WeakMap();
@@ -219,17 +225,14 @@ export function createDiscussionPanel({
     if ((activeTab === "inbox" && !session.authenticated) || (activeTab === "moderation" && !session.isModerator))
       showTab("discussion");
     composer.replaceChildren();
-    if (!session.canPost || session.profile?.suspended) {
-      composer.append(
-        element("p", "ryd-discussion-gate", t("gate")),
-        element("p", "ryd-discussion-why", extensionText("paidFeaturesWhy")),
-      );
-      const join = element("a", "ryd-discussion-link", t("join"));
-      join.href = "https://www.patreon.com/returnyoutubedislike/membership";
-      join.target = "_blank";
-      join.rel = "noopener noreferrer";
-      composer.append(join);
-      if (!session.authenticated) composer.append(element("p", "ryd-discussion-meta", t("signInRequired")));
+    composer.hidden = Boolean(session.pending);
+    if (session.pending) {
+      renderComments();
+      return;
+    }
+    if (!canWrite()) {
+      composer.append(...postingNotice(membershipOffer));
+      if (session.signInEnded && drafts.get(draftKey())?.trim()) composer.append(commentForm());
     } else if (!session.profile?.nickname) {
       composer.append(nicknameForm());
     } else {
@@ -243,6 +246,57 @@ export function createDiscussionPanel({
       composer.append(account, commentForm());
     }
     renderComments();
+  }
+
+  function canWrite() {
+    return session.canPost === true && !session.profile?.suspended;
+  }
+
+  function postingNotice(describeMembership) {
+    if (session.signInEnded)
+      return [
+        element("p", "ryd-discussion-gate", extensionText("signInEnded_message")),
+        ...signInAgainAction(extensionText("signInEnded_action")),
+      ];
+    if (session.profile?.suspended) return [element("p", "ryd-discussion-gate", t("suspended"))];
+    return describeMembership();
+  }
+
+  function membershipOffer() {
+    const gate = element("p", "ryd-discussion-gate", t("gate"));
+    const isMember = session.authenticated && (session.membershipTier || "none") !== "none";
+    if (isMember) return [gate, ...membershipRefresh()];
+    const join = element("a", "ryd-discussion-link", t("join"));
+    join.href = "https://www.patreon.com/returnyoutubedislike/membership";
+    join.target = "_blank";
+    join.rel = "noopener noreferrer";
+    return [
+      gate,
+      element("p", "ryd-discussion-why", extensionText("paidFeaturesWhy")),
+      join,
+      ...(session.authenticated ? membershipRefresh() : [element("p", "ryd-discussion-meta", t("signInRequired"))]),
+    ];
+  }
+
+  function membershipRefresh() {
+    return [
+      element("p", "ryd-discussion-meta", extensionText("membershipRefresh_hint")),
+      ...signInAgainAction(extensionText("membershipRefresh_action")),
+    ];
+  }
+
+  function signInAgainAction(label) {
+    const action = button(label, null, "ryd-discussion-button ryd-discussion-primary");
+    action.dataset.action = "sign-in-again";
+    const message = statusNode();
+    bindSignInAgain(action, (text) => {
+      message.textContent = text;
+    });
+    return [action, message];
+  }
+
+  function draftKey({ comment, replyToId } = {}) {
+    return comment ? `edit:${comment.id}` : `reply:${replyToId || "root"}`;
   }
 
   function nicknameForm(allowCancel = false) {
@@ -300,7 +354,8 @@ export function createDiscussionPanel({
   }
 
   function commentForm({ parentId = null, replyToId = null, comment = null, onCancel, onSaved } = {}) {
-    const key = comment ? `edit:${comment.id}` : `reply:${replyToId || "root"}`;
+    const key = draftKey({ comment, replyToId });
+    const isBlocked = () => !input.value.trim() || input.value.length > maxLength || Boolean(session.signInEnded);
     const form = element("form", "ryd-discussion-form");
     const label = element("label", "ryd-discussion-label");
     label.append(element("span", "ryd-discussion-sr-only", t(comment ? "edit" : replyToId ? "reply" : "comment")));
@@ -324,7 +379,7 @@ export function createDiscussionPanel({
     const update = () => {
       drafts.set(key, input.value);
       counter.textContent = t("characters", [input.value.length, maxLength]);
-      submit.disabled = !input.value.trim() || input.value.length > maxLength;
+      submit.disabled = isBlocked();
       postingIds.delete(key);
     };
     input.addEventListener("input", update);
@@ -335,7 +390,7 @@ export function createDiscussionPanel({
       }
     });
     counter.textContent = t("characters", [input.value.length, maxLength]);
-    submit.disabled = !input.value.trim();
+    submit.disabled = isBlocked();
     footer.append(counter);
     if (onCancel) footer.append(button(t("cancel"), onCancel));
     footer.append(submit);
@@ -373,7 +428,7 @@ export function createDiscussionPanel({
       } finally {
         if (stillCurrent()) {
           input.disabled = false;
-          submit.disabled = !input.value.trim();
+          submit.disabled = isBlocked();
         }
       }
     });
@@ -811,11 +866,12 @@ export function createDiscussionPanel({
     const row = element("article", `ryd-discussion-comment${comment.parentId ? " ryd-discussion-reply" : ""}`);
     row.dataset.commentId = comment.id;
     if (comment.id === highlightedId) row.classList.add("is-highlighted");
+    const removedText = () => t(comment.hidden && !comment.deleted ? "hiddenByModerator" : "deleted");
     const heading = element("div", "ryd-discussion-comment-heading");
     const initial = (comment.author?.nickname || "RYD").slice(0, 1).toUpperCase();
     heading.append(
       element("span", "ryd-discussion-avatar", initial),
-      element("strong", "ryd-discussion-author", comment.author?.nickname || t("deleted")),
+      element("strong", "ryd-discussion-author", comment.author?.nickname || removedText()),
     );
     const date = element("time", "ryd-discussion-meta", shortDate(comment.createdAt, discussionLanguage()));
     date.dateTime = comment.createdAt;
@@ -826,7 +882,7 @@ export function createDiscussionPanel({
     const text = element(
       "p",
       "ryd-discussion-comment-text",
-      comment.deleted || comment.hidden ? t("deleted") : comment.text,
+      comment.deleted || comment.hidden ? removedText() : comment.text,
     );
     const actions = element("div", "ryd-discussion-comment-actions");
     const notice = statusNode();
@@ -858,11 +914,11 @@ export function createDiscussionPanel({
       heading.querySelector(".ryd-discussion-avatar").textContent = (comment.author?.nickname || "RYD")
         .slice(0, 1)
         .toUpperCase();
-      heading.querySelector(".ryd-discussion-author").textContent = comment.author?.nickname || t("deleted");
+      heading.querySelector(".ryd-discussion-author").textContent = comment.author?.nickname || removedText();
       date.textContent = shortDate(comment.createdAt, discussionLanguage());
       date.dateTime = comment.createdAt;
       edited.hidden = !comment.editedAt;
-      text.textContent = comment.deleted || comment.hidden ? t("deleted") : comment.text;
+      text.textContent = comment.deleted || comment.hidden ? removedText() : comment.text;
       updateReactions();
       if (!comment.parentId) {
         thread.refreshCount();
@@ -898,8 +954,8 @@ export function createDiscussionPanel({
       updateReactions();
       const reply = button(t("reply"), () => {
         controls.replaceChildren();
-        if (!session.canPost) {
-          controls.append(element("p", "ryd-discussion-gate", t("tierRequired")));
+        if (!canWrite()) {
+          controls.append(...postingNotice(() => [element("p", "ryd-discussion-gate", t("tierRequired"))]));
           return;
         }
         if (!session.profile?.nickname) {
@@ -1269,12 +1325,18 @@ export function createDiscussionPanel({
     load,
     focusComment,
     setSession(next) {
-      const previousIdentity = session.authenticated ? session.profile?.id || "authenticated" : "anonymous";
-      const nextIdentity = next?.authenticated ? next.profile?.id || "authenticated" : "anonymous";
-      if (previousIdentity !== nextIdentity) {
-        draftGeneration++;
-        drafts.clear();
-        postingIds.clear();
+      const previousIdentity = sessionIdentity(session);
+      const nextIdentity = sessionIdentity(next);
+      const draftIdentity = interruptedIdentity ?? previousIdentity;
+      if (next?.signInEnded || next?.pending) {
+        interruptedIdentity = draftIdentity;
+      } else {
+        interruptedIdentity = null;
+        if (draftIdentity !== nextIdentity) {
+          draftGeneration++;
+          drafts.clear();
+          postingIds.clear();
+        }
       }
       accountGeneration++;
       moderationSequence++;

@@ -7,6 +7,13 @@ import { isPrivateBrowsingContext } from "./src/private-browsing";
 import { localizePage } from "./src/localize-page";
 import { initCountsConsentPopup } from "./src/counts-consent-popup";
 import { initVoteStatusPopup } from "./src/vote-status-popup";
+import {
+  ACCOUNT_SESSION_KEYS,
+  SIGN_IN_AGAIN_HASH,
+  accountProvider,
+  isPremiumMember,
+  isSignInEnded,
+} from "./src/account-session";
 import { isToolbarPopup, openPopupPageInTab } from "./src/toolbar-popup";
 import { DEFAULT_CUSTOM_COLORS, getThemeColor, normalizeCustomColors } from "../common/color-themes";
 import {
@@ -36,6 +43,20 @@ const config = {
   hideAdvancedMessage:
     '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none" opacity=".87"/><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm4.3 14.3c-.39.39-1.02.39-1.41 0L12 13.41 9.11 16.3c-.39.39-1.02.39-1.41 0-.39-.39-.39-1.02 0-1.41L10.59 12 7.7 9.11c-.39-.39-.39-1.02 0-1.41.39-.39 1.02-.39 1.41 0L12 10.59l2.89-2.89c.39-.39 1.02-.39 1.41 0 .39.39.39 1.02 0 1.41L13.41 12l2.89 2.89c.38.38.38 1.02 0 1.41z"/></svg>',
   links: appConfig.links,
+};
+const SIGN_IN_PROVIDERS = {
+  patreon: {
+    buttonId: "patreon-login-btn",
+    message: "patreon_oauth_login",
+    startFailedKey: "patreonLoginStartFailed",
+    completeFailedMessage: () => chrome.i18n.getMessage("patreonLoginCompleteFailed"),
+  },
+  github: {
+    buttonId: "github-login-btn",
+    message: "github_oauth_login",
+    startFailedKey: "githubLoginStartFailed",
+    completeFailedMessage: (error) => getGitHubLoginErrorMessage(error, (key) => chrome.i18n.getMessage(key)),
+  },
 };
 let colorThemeRevision = 0;
 let customColorsRevision = 0;
@@ -171,30 +192,32 @@ function initPatreonAuth() {
   const loginBtn = document.getElementById("patreon-login-btn");
   const githubLoginBtn = document.getElementById("github-login-btn");
   const logoutBtn = document.getElementById("patreon-logout-btn");
-  const accountProfile = logoutBtn.parentElement;
-  const suspendedStatus = document.getElementById("patreon-suspended-status");
-  const suspendedActions = document.getElementById("patreon-suspended-actions");
+  const signInEnded = document.getElementById("sign-in-ended");
+  const signInAgainBtn = document.getElementById("sign-in-again-btn");
+  const membershipRefresh = document.getElementById("membership-refresh");
+  const membershipRefreshBtn = document.getElementById("membership-refresh-btn");
+  const membershipJoin = document.getElementById("membership-join");
   const userAvatar = document.getElementById("patreon-user-avatar");
   const userName = document.getElementById("patreon-user-name");
   const userTier = document.getElementById("patreon-tier");
   let authenticationGeneration = 0;
   let accountReadGeneration = 0;
   let openingPermissionPage = false;
+  let accountUser = null;
   function refreshAccountView({ verify = true } = {}) {
     const initialGeneration = authenticationGeneration;
     const readGeneration = ++accountReadGeneration;
     const isCurrent = () => initialGeneration === authenticationGeneration && readGeneration === accountReadGeneration;
-    chrome.storage.sync.get(["patreonAuthenticated", "patreonUser", "patreonSessionToken"], async (data) => {
+    chrome.storage.sync.get(ACCOUNT_SESSION_KEYS, async (data) => {
       if (!isCurrent()) return;
       const cachedUser = data.patreonUser;
       const sessionToken = data.patreonSessionToken;
 
       if (sessionToken && cachedUser) {
-        const suspended = data.patreonAuthenticated === false;
         const granted = await hasAuthenticationDataPermission();
         if (!isCurrent()) return;
-        if (!granted || suspended) showLoggedOutView({ suspended });
-        else showLoggedInView(cachedUser);
+        if (granted) showLoggedInView(cachedUser, { ended: isSignInEnded(data) });
+        else showLoggedOutView();
         if (!granted || !verify) return;
 
         verifySession(sessionToken, initialGeneration).then(async (result) => {
@@ -226,13 +249,9 @@ function initPatreonAuth() {
   }
   refreshAccountView();
 
-  function showLoggedOutView({ suspended = false } = {}) {
+  function showLoggedOutView() {
     loggedOutView.style.display = "block";
     loggedInView.style.display = "none";
-    suspendedStatus.hidden = !suspended;
-    suspendedActions.hidden = !suspended;
-    const logoutContainer = suspended ? suspendedActions : accountProfile;
-    if (logoutBtn.parentElement !== logoutContainer) logoutContainer.append(logoutBtn);
     userAvatar.removeAttribute("src");
     userAvatar.style.display = "none";
     userName.textContent = "";
@@ -241,16 +260,18 @@ function initPatreonAuth() {
     document.getElementById("signin-next-click").hidden =
       !firefoxDataConsent || !["#patreon-login-btn", "#github-login-btn"].includes(window.location.hash);
     if (window.location.hash === "#patreon-login-btn") loginBtn.focus();
-    if (window.location.hash === "#github-login-btn") githubLoginBtn?.focus();
+    if (window.location.hash === "#github-login-btn") githubLoginBtn.focus();
   }
 
-  function showLoggedInView(user) {
+  function showLoggedInView(user, { ended = false } = {}) {
     document.getElementById("signin-next-click").hidden = true;
     loggedOutView.style.display = "none";
     loggedInView.style.display = "block";
-    suspendedStatus.hidden = true;
-    suspendedActions.hidden = true;
-    if (logoutBtn.parentElement !== accountProfile) accountProfile.append(logoutBtn);
+    accountUser = user;
+    signInEnded.hidden = !ended;
+    userTier.hidden = ended;
+    membershipRefresh.hidden = ended || accountProvider(user) === "github" || isPremiumMember(user);
+    membershipJoin.hidden = ended || user.hasActiveMembership === true;
     updateHidePremiumSettingLabel(user);
 
     userName.textContent = user.fullName || user.email || chrome.i18n.getMessage("patreonUserFallback");
@@ -278,11 +299,12 @@ function initPatreonAuth() {
     } else {
       userTier.style.color = "var(--lightGrey)";
     }
+
+    if (window.location.hash === SIGN_IN_AGAIN_HASH) (ended ? signInAgainBtn : membershipRefreshBtn).focus();
   }
 
   function updateHidePremiumSettingLabel(user) {
-    const hasPremiumAnalytics = user?.hasActiveMembership === true && user.membershipTier === "premium";
-    const messageKey = hasPremiumAnalytics ? "hidePremiumAnalytics" : "hidePremiumTeaser";
+    const messageKey = isPremiumMember(user) ? "hidePremiumAnalytics" : "hidePremiumTeaser";
     const label = document.getElementById("hide_premium_teaser").closest("label");
     label.querySelector(".switchLabel").textContent = chrome.i18n.getMessage(messageKey);
     label.dataset.hover = chrome.i18n.getMessage(`${messageKey}Hover`);
@@ -427,7 +449,7 @@ function initPatreonAuth() {
     }
   }
 
-  function requestLoginConsent(buttonId, generation, continueLogin) {
+  function requestLoginConsent({ buttonId, startFailedKey }, generation, continueLogin) {
     if (!usesFirefoxDataCollectionConsent()) {
       continueLogin(true);
       return;
@@ -451,19 +473,16 @@ function initPatreonAuth() {
       })
       .catch(() => {
         if (generation !== authenticationGeneration) return;
-        alert(
-          chrome.i18n.getMessage(
-            buttonId === "github-login-btn" ? "githubLoginStartFailed" : "patreonLoginStartFailed",
-          ),
-        );
+        alert(chrome.i18n.getMessage(startFailedKey));
       })
       .finally(() => {
         openingPermissionPage = false;
       });
   }
 
-  loginBtn.addEventListener("click", () => {
+  function startSignIn(provider) {
     if (openingPermissionPage) return;
+    const { buttonId, message, startFailedKey, completeFailedMessage } = SIGN_IN_PROVIDERS[provider];
     const generation = ++authenticationGeneration;
     const continueLogin = (consentGranted) => {
       if (generation !== authenticationGeneration) return;
@@ -480,75 +499,36 @@ function initPatreonAuth() {
           return;
         }
         // Delegate OAuth to background so it persists if the popup closes
-        chrome.runtime.sendMessage({ message: "patreon_oauth_login" }, async (resp) => {
+        chrome.runtime.sendMessage({ message }, async (resp) => {
           if (generation !== authenticationGeneration) return;
           if (chrome.runtime && chrome.runtime.lastError) {
             console.error("Login failed:", chrome.runtime.lastError.message);
-            alert(chrome.i18n.getMessage("patreonLoginStartFailed"));
+            alert(chrome.i18n.getMessage(startFailedKey));
             return;
           }
           if (resp && resp.success) {
             const stillGranted = await hasAuthenticationDataPermission();
             if (generation !== authenticationGeneration || !stillGranted) return;
-            const user = resp.user;
-            showLoggedInView(user);
+            showLoggedInView(resp.user);
           } else {
             console.error("Login failed:", resp && resp.error);
-            alert(chrome.i18n.getMessage("patreonLoginCompleteFailed"));
+            alert(completeFailedMessage(resp?.error));
           }
         });
       });
     };
 
-    requestLoginConsent("patreon-login-btn", generation, continueLogin);
-  });
-
-  if (githubLoginBtn) {
-    githubLoginBtn.addEventListener("click", () => {
-      if (openingPermissionPage) return;
-      const generation = ++authenticationGeneration;
-      const continueLogin = (consentGranted) => {
-        if (generation !== authenticationGeneration) return;
-        if (!consentGranted) {
-          alert(chrome.i18n.getMessage("patreonPermissionRequired"));
-          return;
-        }
-
-        ensureIdentityPermission((granted) => {
-          if (generation !== authenticationGeneration) return;
-          const identityNow = getIdentityApi();
-          if (!granted || !identityNow || typeof identityNow.getRedirectURL !== "function") {
-            alert(chrome.i18n.getMessage("patreonPermissionRequired"));
-            return;
-          }
-
-          chrome.runtime.sendMessage({ message: "github_oauth_login" }, async (resp) => {
-            if (generation !== authenticationGeneration) return;
-            if (chrome.runtime && chrome.runtime.lastError) {
-              console.error("GitHub login failed:", chrome.runtime.lastError.message);
-              alert(chrome.i18n.getMessage("githubLoginStartFailed"));
-              return;
-            }
-            if (resp && resp.success) {
-              const stillGranted = await hasAuthenticationDataPermission();
-              if (generation !== authenticationGeneration || !stillGranted) return;
-              const user = resp.user;
-              showLoggedInView(user);
-            } else {
-              console.error("GitHub login failed:", resp && resp.error);
-              alert(getGitHubLoginErrorMessage(resp?.error, (key) => chrome.i18n.getMessage(key)));
-            }
-          });
-        });
-      };
-
-      requestLoginConsent("github-login-btn", generation, continueLogin);
-    });
+    requestLoginConsent({ buttonId, startFailedKey }, generation, continueLogin);
   }
+
+  loginBtn.addEventListener("click", () => startSignIn("patreon"));
+  githubLoginBtn.addEventListener("click", () => startSignIn("github"));
+  signInAgainBtn.addEventListener("click", () => startSignIn(accountProvider(accountUser)));
+  membershipRefreshBtn.addEventListener("click", () => startSignIn("patreon"));
 
   onAuthenticationDataPermissionRemoved(() => {
     authenticationGeneration++;
-    chrome.storage.sync.remove(["patreonAuthenticated", "patreonUser", "patreonSessionToken"]);
+    chrome.storage.sync.remove(ACCOUNT_SESSION_KEYS);
     showLoggedOutView();
   });
 
@@ -564,7 +544,7 @@ function initPatreonAuth() {
   logoutBtn.addEventListener("click", () => {
     authenticationGeneration++;
     showLoggedOutView();
-    chrome.storage.sync.remove(["patreonAuthenticated", "patreonUser", "patreonSessionToken"]);
+    chrome.storage.sync.remove(ACCOUNT_SESSION_KEYS);
     chrome.runtime.sendMessage({ message: "patreon_logout" });
   });
 }

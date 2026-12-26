@@ -77,6 +77,7 @@ function harness({
   connectionStartOverride,
   account: accountOverrides = {},
   sessionStorage,
+  onAccountRejected,
   sync = storageArea(authenticated ? { patreonAuthenticated: true, patreonSessionToken: "account-token" } : {}),
 } = {}) {
   const local = storageArea();
@@ -204,6 +205,7 @@ function harness({
     fetchImpl,
     accountFetchImpl,
     hasConsent: async () => consent,
+    onAccountRejected,
     ...(featureConsent ? { hasFeatureConsent: featureConsent } : {}),
     connectionFactory,
     solve: solveOverride || jest.fn(async () => ({ solution: "AAAAAA==" })),
@@ -1893,7 +1895,7 @@ describe("discussion worker boundary", () => {
   test("does not restore an old account while logout storage cleanup is pending", async () => {
     const h = harness({ authenticated: true });
     await h.send("session");
-    h.client.clearSession(true);
+    h.client.clearSession({ blockAccount: true });
     expect((await h.send("session")).data).toEqual(ANONYMOUS_SESSION);
     delete h.sync.data.patreonSessionToken;
     await h.client.resumeSession();
@@ -1907,7 +1909,7 @@ describe("discussion worker boundary", () => {
     const reading = h.send("session");
     await flush();
     const queued = h.send("createComment", { videoId: VIDEO_ID, text: "Old account draft", requestId: ID });
-    h.client.clearSession(true);
+    h.client.clearSession({ blockAccount: true });
     held.resolve({ ok: true, status: 200, json: async () => ({ authenticated: true }) });
     expect((await reading).ok).toBe(false);
     expect((await queued).error.code).toBe("session_changed");
@@ -1949,8 +1951,9 @@ describe("discussion worker boundary", () => {
     await flush();
     expect(h.api.tabs.sendMessage.mock.calls.filter(([, event]) => event.type === "toast")).toHaveLength(0);
     expect(h.api.action.setBadgeText).toHaveBeenLastCalledWith({ text: "1" }, expect.any(Function));
-    const updated = { ...h.notification, revision: "2", likeCount: 2, updatedAt: "2026-09-06T10:05:00Z" };
-    h.setInbox({ items: [updated], unreadCount: 1, revision: "2", nextCursor: null });
+    const likes = { ...h.notification, revision: "2", likeCount: 2, updatedAt: "2026-09-06T10:05:00Z" };
+    const reply = { ...likes, id: ID, type: "reply", actorNickname: "Friend", likeCount: 0 };
+    h.setInbox({ items: [likes, reply], unreadCount: 2, revision: "2", nextCursor: null });
     h.sockets[0].handlers.NotificationsChanged({ revision: "2" });
     await flush();
     await flush();
@@ -1959,9 +1962,114 @@ describe("discussion worker boundary", () => {
     const toasts = h.api.tabs.sendMessage.mock.calls.filter(([, event]) => event.type === "toast");
     expect(toasts).toHaveLength(1);
     expect(toasts[0][0]).toBe(1);
-    expect(toasts[0][1].data.likeCount).toBe(2);
+    expect(toasts[0][1].data).toMatchObject({ type: "reply", actorNickname: "Friend" });
     expect(h.calls.some((call) => call.path === "/notifications?afterRevision=1")).toBe(true);
     h.client.stop();
+  });
+
+  test("a new like updates the badge and the inbox without a pop-up", async () => {
+    const h = harness({ authenticated: true });
+    await h.send("session");
+    await flush();
+    const updated = { ...h.notification, revision: "2", likeCount: 2 };
+    h.setInbox({ items: [updated], unreadCount: 2, revision: "2", nextCursor: null });
+    h.sockets[0].handlers.NotificationsChanged({ revision: "2" });
+    await flush();
+    await flush();
+    expect(tabEvents(h, "inbox").at(-1).items[0].likeCount).toBe(2);
+    expect(h.api.action.setBadgeText).toHaveBeenLastCalledWith({ text: "2" }, expect.any(Function));
+    expect(tabEvents(h, "toast")).toEqual([]);
+    h.client.stop();
+  });
+
+  describe("an ended sign-in", () => {
+    const ENDED_SESSION = { ...ANONYMOUS_SESSION, signInEnded: true };
+    const savedAccount = (overrides = {}) => ({
+      patreonAuthenticated: true,
+      patreonSessionToken: "account-token",
+      patreonUser: { membershipTier: "commenter", hasActiveMembership: true },
+      ...overrides,
+    });
+    const rejectAccount = (path, options) =>
+      options.headers.Authorization
+        ? { ok: false, status: 401, json: async () => ({ code: "authentication_required" }) }
+        : undefined;
+
+    test.each([
+      [true, ENDED_SESSION],
+      [false, ANONYMOUS_SESSION],
+    ])("reports the rejected credential and marks the session when membership=%s", async (active, expected) => {
+      const onAccountRejected = jest.fn();
+      const h = harness({
+        sync: storageArea(savedAccount({ patreonUser: { membershipTier: "none", hasActiveMembership: active } })),
+        fetchOverride: rejectAccount,
+        onAccountRejected,
+      });
+      expect((await h.send("session")).data).toEqual(expected);
+      expect(onAccountRejected.mock.calls).toEqual([["account-token"]]);
+      h.client.stop();
+    });
+
+    test("is announced as ended, never as a plain sign-out, when a post is rejected", async () => {
+      let rejected = false;
+      const h = harness({
+        sync: storageArea(savedAccount()),
+        fetchOverride: (path, options) => (rejected ? rejectAccount(path, options) : undefined),
+      });
+      await h.send("session");
+      await flush();
+      await flush();
+      rejected = true;
+      h.api.tabs.sendMessage.mockClear();
+      const result = await h.send("createComment", { videoId: VIDEO_ID, text: "Draft", requestId: ID });
+      expect(result.error).toMatchObject({ code: "authentication_required", status: 401 });
+      h.sync.data.patreonAuthenticated = false;
+      h.client.onStorageChanged({ patreonAuthenticated: { oldValue: true, newValue: false } }, "sync");
+      await flush();
+      await flush();
+      const sessions = tabEvents(h, "session");
+      expect(sessions.length).toBeGreaterThan(0);
+      for (const session of sessions) expect(session).toEqual(ENDED_SESSION);
+      expect((await h.send("session")).data).toEqual(ENDED_SESSION);
+      h.client.stop();
+    });
+
+    test("is restored from storage without contacting the account API", async () => {
+      const h = harness({ sync: storageArea(savedAccount({ patreonAuthenticated: false })) });
+      expect((await h.send("session")).data).toEqual(ENDED_SESSION);
+      expect(h.calls.filter((call) => call.path === "/me")).toEqual([]);
+      h.client.stop();
+    });
+
+    test("is replaced through a pending session while the new sign-in loads", async () => {
+      const h = harness({ sync: storageArea(savedAccount({ patreonAuthenticated: false })) });
+      await h.send("session");
+      h.api.tabs.sendMessage.mockClear();
+      Object.assign(h.sync.data, savedAccount({ patreonSessionToken: "new-token" }));
+      h.client.onStorageChanged(
+        {
+          patreonAuthenticated: { oldValue: false, newValue: true },
+          patreonSessionToken: { oldValue: "account-token", newValue: "new-token" },
+        },
+        "sync",
+      );
+      await flush();
+      await flush();
+      const [first, ...rest] = tabEvents(h, "session").filter((_, index) => index % 2 === 0);
+      expect(first).toEqual({ ...ANONYMOUS_SESSION, pending: true });
+      expect(rest.at(-1)).toMatchObject({ authenticated: true });
+      h.client.stop();
+    });
+
+    test("is forgotten after logging out", async () => {
+      const h = harness({ sync: storageArea(savedAccount({ patreonAuthenticated: false })) });
+      await h.send("session");
+      h.client.clearSession({ blockAccount: true });
+      for (const key of Object.keys(savedAccount())) delete h.sync.data[key];
+      await h.client.resumeSession();
+      expect((await h.send("session")).data).toEqual(ANONYMOUS_SESSION);
+      h.client.stop();
+    });
   });
 
   test("normal session activity reconnects a closed socket and silently catches up notifications", async () => {

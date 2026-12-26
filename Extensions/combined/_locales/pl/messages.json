@@ -69,7 +69,7 @@
     "message": "Format liczbowy:"
   },
   "patreonLoggedOutMessage": {
-    "message": "Funkcje premium są dostępne dla wspierających na Patreon"
+    "message": "Członkowie Commenter mogą pisać komentarze RYD. Członkowie Premium mają też analitykę filmów."
   },
   "patreonLogin": {
     "message": "Zaloguj się przez Patreon"
@@ -359,14 +359,8 @@
   "premiumAnalytics_loading": {
     "message": "Ładowanie statystyk…"
   },
-  "premiumAnalytics_errorReauth": {
-    "message": "Autoryzuj ponownie Patreon, aby odblokować statystyki."
-  },
   "premiumAnalytics_errorInactive": {
-    "message": "Statystyki premium są dostępne dla aktywnych wspierających na Patreonie."
-  },
-  "premiumAnalytics_errorSession": {
-    "message": "Sesja wygasła. Zaloguj się ponownie przez Patreon."
+    "message": "Nie znaleźliśmy członkostwa Premium dla tego konta. To nowe członkostwo lub zmiana poziomu? Sprawdź członkostwo ponownie w okienku rozszerzenia."
   },
   "premiumAnalytics_errorBackend": {
     "message": "Usługa statystyk jest teraz niedostępna."
@@ -439,9 +433,6 @@
   },
   "premiumTeaser_statusError": {
     "message": "Nie udało się wczytać danych o łapkach w dół. Spróbuj odświeżyć stronę."
-  },
-  "premiumTierNotice_message": {
-    "message": "Twoje członkostwo w Patreonie nie obejmuje poziomu Premium. Zwiększ wsparcie, aby odblokować zaawansowane analizy wideo."
   },
   "changelog_cta_primary": {
     "message": "Uaktualnij na Patreonie"
@@ -980,9 +971,6 @@
   "consent_voter_timing": {
     "message": "Identyfikator głosowania jest wysyłany tylko przy głosowaniu lub reagowaniu. Twoje reakcje na komentarze są zapamiętywane na tym urządzeniu."
   },
-  "popup_saved_account_unverified": {
-    "message": "Nie udało się zweryfikować zapisanego konta. Otwórz ponownie okno rozszerzenia, aby spróbować jeszcze raz."
-  },
   "popup_signin_next_click": {
     "message": "Potrzebne jest jeszcze jedno kliknięcie: wybierz poniżej przycisk logowania, aby sprawdzić uprawnienia konta w Firefoksie i kontynuować."
   },
@@ -1036,5 +1024,26 @@
   },
   "data_consent_scope": {
     "message": "RYD działa tylko na YouTube. Zezwolenie na to nie daje mu dostępu do żadnej innej witryny."
+  },
+  "signInEnded_message": {
+    "message": "Twoje logowanie wygasło. Zaloguj się ponownie, aby kontynuować."
+  },
+  "signInEnded_action": {
+    "message": "Zaloguj się ponownie"
+  },
+  "membershipRefresh_hint": {
+    "message": "Masz już członkostwo lub wyższy poziom?"
+  },
+  "membershipRefresh_action": {
+    "message": "Sprawdź członkostwo ponownie"
+  },
+  "memberships_link": {
+    "message": "Zobacz członkostwa"
+  },
+  "discussion_suspended": {
+    "message": "Możliwość komentowania została zawieszona. Nadal możesz czytać i reagować."
+  },
+  "discussion_hiddenByModerator": {
+    "message": "Ukryte przez moderatora"
   }
 }

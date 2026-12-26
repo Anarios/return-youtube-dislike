@@ -69,7 +69,7 @@
     "message": "Formato de número:"
   },
   "patreonLoggedOutMessage": {
-    "message": "Funciones premium disponibles para patrocinadores en Patreon"
+    "message": "Los miembros Commenter pueden publicar comentarios de RYD. Los miembros Premium también obtienen estadísticas de los videos."
   },
   "patreonLogin": {
     "message": "Iniciar sesión con Patreon"
@@ -338,14 +338,8 @@
   "premiumAnalytics_loading": {
     "message": "Cargando información…"
   },
-  "premiumAnalytics_errorReauth": {
-    "message": "Vuelve a autorizar Patreon para desbloquear las analíticas."
-  },
   "premiumAnalytics_errorInactive": {
-    "message": "Las analíticas premium están disponibles para los patrocinadores activos de Patreon."
-  },
-  "premiumAnalytics_errorSession": {
-    "message": "La sesión expiró. Inicia sesión con Patreon nuevamente."
+    "message": "No encontramos una membresía Premium para esta cuenta. ¿Acabas de unirte o de subir de nivel? Vuelve a comprobar tu membresía en la ventana de la extensión."
   },
   "premiumAnalytics_errorBackend": {
     "message": "El servicio de analíticas no está disponible en este momento."
@@ -418,9 +412,6 @@
   },
   "premiumTeaser_statusError": {
     "message": "No pudimos cargar los datos de dislikes en este momento. Intenta recargar la página."
-  },
-  "premiumTierNotice_message": {
-    "message": "Tu membresía de Patreon no incluye el nivel Premium. Mejora tu aporte para desbloquear análisis avanzados de videos."
   },
   "changelog_cta_primary": {
     "message": "Actualízate en Patreon"
@@ -980,9 +971,6 @@
   "consent_voter_timing": {
     "message": "Tu ID de votación solo se envía cuando votas o reaccionas. Tus propias reacciones a comentarios se recuerdan en este dispositivo."
   },
-  "popup_saved_account_unverified": {
-    "message": "No pudimos verificar tu cuenta guardada. Vuelve a abrir la ventana emergente para intentarlo de nuevo."
-  },
   "popup_signin_next_click": {
     "message": "Hace falta otro clic: selecciona abajo tu botón de inicio de sesión para revisar los permisos de cuenta de Firefox y continuar."
   },
@@ -1036,5 +1024,26 @@
   },
   "data_consent_scope": {
     "message": "RYD solo funciona en YouTube. Permitirlo no le da acceso a ningún otro sitio web."
+  },
+  "signInEnded_message": {
+    "message": "Tu sesión ha terminado. Vuelve a iniciar sesión para continuar."
+  },
+  "signInEnded_action": {
+    "message": "Volver a iniciar sesión"
+  },
+  "membershipRefresh_hint": {
+    "message": "¿Ya te uniste o subiste de nivel?"
+  },
+  "membershipRefresh_action": {
+    "message": "Volver a comprobar la membresía"
+  },
+  "memberships_link": {
+    "message": "Ver membresías"
+  },
+  "discussion_suspended": {
+    "message": "Tu acceso para comentar está suspendido. Aún puedes leer y reaccionar."
+  },
+  "discussion_hiddenByModerator": {
+    "message": "Ocultado por un moderador"
   }
 }
