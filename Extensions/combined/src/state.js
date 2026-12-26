@@ -581,6 +581,7 @@ function restoreCurrentState() {
     storedData.previousState = isVideoDisliked() ? DISLIKED_STATE : isVideoLiked() ? LIKED_STATE : NEUTRAL_STATE;
   }
   if (!setDislikes(numberFormat(storedData.dislikes))) return false;
+  if (storedData.archivedCount) storedData.archivedCount.outgoing = false;
   const nativeLikeCount = readNativeLikeCount();
   if (nativeLikeCount?.likes > 0) {
     storedData.likes = nativeLikeCount.likes;

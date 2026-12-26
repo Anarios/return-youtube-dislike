@@ -121,3 +121,58 @@ test("a failed next video never keeps the previous video's count from early 2022
   expect(dislikeText()).toContain(messages.textTempUnavailable.message);
   expect(tooltipText()).not.toContain(archivedLine);
 });
+
+describe("the count from early 2022", () => {
+  const start = async () => {
+    globalThis.fetch = jest.fn(async (url) => {
+      if (!String(url).includes("/votes")) return { ok: false, status: 404, json: async () => ({}) };
+      const archived = String(url).includes("AAAAAAAAAAA") ? { archivedLikes: 9800, archivedDislikes: 120 } : {};
+      return { ok: true, json: async () => ({ likes: 730, dislikes: 31, ...archived }) };
+    });
+    void runContentScript(dependencies, window, document, setInterval, clearInterval, setTimeout, clearTimeout, false);
+    await flush();
+    expect(tooltipText()).toContain(archivedLine);
+  };
+  const navigate = async (videoId) => {
+    document.dispatchEvent(new Event("yt-navigate-start"));
+    window.history.pushState(null, "", videoId ? `/watch?v=${videoId}` : "/");
+    if (videoId) document.querySelector("ytd-watch-flexy").setAttribute("video-id", videoId);
+    document.dispatchEvent(new Event("yt-navigate-finish"));
+    await jest.advanceTimersByTimeAsync(3000);
+  };
+
+  beforeEach(() => {
+    window.history.replaceState(null, "", "/watch?v=AAAAAAAAAAA");
+    Object.assign(state.storedData, { videoId: null, archivedCount: null });
+  });
+
+  test("stays in the tooltip when the bar is rebuilt or the buttons are replaced", async () => {
+    await start();
+    document.querySelector("[data-ryd-ratebar-wrapper]").remove();
+    await jest.advanceTimersByTimeAsync(3000);
+    expect(tooltipText()).toContain(archivedLine);
+
+    const buttons = document.querySelector("#top-level-buttons-computed");
+    const replacement = buttons.cloneNode(true);
+    replacement.querySelector("[data-ryd-ratebar-wrapper]")?.remove();
+    buttons.replaceWith(replacement);
+    await jest.advanceTimersByTimeAsync(6000);
+    expect(tooltipText()).toContain(archivedLine);
+  });
+
+  test("follows the video when moving to another one and back", async () => {
+    await start();
+    await navigate("BBBBBBBBBBB");
+    expect(dislikeText()).toContain("31");
+    expect(tooltipText()).not.toContain(archivedLine);
+    await navigate("AAAAAAAAAAA");
+    expect(tooltipText()).toContain(archivedLine);
+  });
+
+  test("returns with the video after a page without one", async () => {
+    await start();
+    await navigate(null);
+    await navigate("AAAAAAAAAAA");
+    expect(tooltipText()).toContain(archivedLine);
+  });
+});
