@@ -35,6 +35,7 @@ test.each(catalogues)("substitutes the dynamic discussion messages from %s", (co
 });
 
 test.each([
+  ["ar-SA", "ar"],
   ["DE-de", "de"],
   ["be_BY", "be"],
   ["ru_RU", "ru"],
@@ -62,7 +63,7 @@ test.each([
   expect(discussionText("title", [], input)).toBe(discussionText("title", [], expected));
 });
 
-test.each(["", "xx", "ar-SA", "not a locale", "ru--RU", "ru!", null, 42])(
+test.each(["", "xx", "th-TH", "not a locale", "ru--RU", "ru!", null, 42])(
   "falls back to English for %j",
   (language) => {
     expect(discussionLanguage(language)).toBe("en");
