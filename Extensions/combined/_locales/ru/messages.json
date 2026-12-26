@@ -300,7 +300,16 @@
     "message": "$1 дизлайков"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Зафиксировано $1 взаимодействий из $2 стран ($3 уникальных IP)"
+    "message": "Зафиксировано $1 взаимодействий из $2 стран (проголосовавших: $3)"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Необработанные числа включают все голоса пользователей расширения. Эти итоги включают только показанные даты."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "За этот период недостаточно голосов для графика или карты."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Голоса до $1 не имеют даты и не показаны."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Голоса в час"

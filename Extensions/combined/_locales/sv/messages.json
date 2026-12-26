@@ -300,7 +300,16 @@
     "message": "$1 ogilla-markeringar"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Registrerade $1 interaktioner från $2 länder ($3 unika IP-adresser)"
+    "message": "Registrerade $1 interaktioner från $2 länder ($3 röstande)"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "De råa antalen omfattar alla röster från tilläggets användare. De här summorna omfattar bara de datum som visas."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "Det finns inte tillräckligt med röster under perioden för ett diagram eller en karta."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Röster före $1 saknar datum och visas inte."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Röster per timme"

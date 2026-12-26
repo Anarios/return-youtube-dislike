@@ -300,7 +300,16 @@
     "message": "$1 次点踩"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "记录了来自 $2 个国家的 $1 次互动（$3 个唯一 IP）"
+    "message": "记录了来自 $2 个国家的 $1 次互动（$3 位投票者）"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "原始数包含扩展用户的所有投票。这里的总数只包含所示日期内的投票。"
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "此时间段内的投票不足，无法显示图表或地图。"
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "$1之前的投票没有日期，因此不显示。"
   },
   "premiumAnalytics_bucketHour": {
     "message": "每小时投票数"

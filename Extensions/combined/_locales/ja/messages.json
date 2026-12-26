@@ -300,7 +300,16 @@
     "message": "$1 件の低評価"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "$2 か国・$3 個のユニーク IP アドレスから $1 件のインタラクションを記録"
+    "message": "$2 か国・$3 人の投票者から $1 件のインタラクションを記録"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "未加工の数には、拡張機能ユーザーのすべての投票が含まれます。この合計には、表示中の期間の投票だけが含まれます。"
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "この期間はグラフや地図を表示できるだけの投票がありません。"
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "$1より前の投票には日付がないため、表示されません。"
   },
   "premiumAnalytics_bucketHour": {
     "message": "1 時間あたりの投票数"

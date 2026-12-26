@@ -321,7 +321,16 @@
     "message": "$1 عدم إعجاب"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "سُجّل $1 تفاعل من $2 دولة ($3 عنوان IP فريد)"
+    "message": "سُجّل $1 تفاعل من $2 دولة ($3 مصوّت)"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "تشمل الأعداد الأولية جميع أصوات مستخدمي الإضافة. أما هذه المجاميع فتشمل التواريخ المعروضة فقط."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "لا توجد أصوات كافية في هذه الفترة لعرض مخطط أو خريطة."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "الأصوات قبل $1 ليس لها تاريخ ولا تظهر هنا."
   },
   "premiumAnalytics_bucketHour": {
     "message": "الأصوات في الساعة"

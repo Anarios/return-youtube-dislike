@@ -321,7 +321,16 @@
     "message": "$1 niepolubień"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Zarejestrowano $1 interakcji z $2 krajów ($3 unikalnych adresów IP)"
+    "message": "Zarejestrowano $1 interakcji z $2 krajów (liczba głosujących: $3)"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Surowe liczby obejmują wszystkie głosy użytkowników rozszerzenia. Te sumy obejmują tylko pokazane daty."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "W tym okresie jest za mało głosów na wykres lub mapę."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Głosy sprzed $1 nie mają daty i nie są pokazywane."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Głosy na godzinę"

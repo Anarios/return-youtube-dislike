@@ -886,6 +886,37 @@ describe("premiumAnalytics", () => {
     }
   });
 
+  it("repeats a failed request when the active range is clicked, but not a running or finished one", async () => {
+    mockSetLoadingState.mockImplementation((isLoading) => {
+      analyticsState.isLoading = isLoading;
+    });
+    mockSafeJson.mockResolvedValue({ error: "analytics_failure" });
+    const success = await fetch();
+    fetch.mockClear();
+    fetch.mockResolvedValueOnce(errorResponse(500, "analytics_failure")).mockResolvedValueOnce(success);
+    try {
+      initOnWatchPage();
+      const { onRangePreset } = mockConfigurePanelCallbacks.mock.calls.at(-1)[0];
+      onRangePreset(30);
+      onRangePreset(30);
+      expect(fetch).toHaveBeenCalledTimes(1);
+      await flushPromises();
+      expect(mockSetFooterMessage).toHaveBeenLastCalledWith(getMessage("premiumAnalytics_errorBackend"));
+
+      onRangePreset(30);
+      expect(fetch).toHaveBeenCalledTimes(2);
+      expect(requestedParams().rangeDays).toBe("30");
+      await flushPromises();
+      expect(mockRenderSummary).toHaveBeenCalledTimes(1);
+
+      onRangePreset(30);
+      expect(fetch).toHaveBeenCalledTimes(2);
+    } finally {
+      mockSetLoadingState.mockReset();
+      analyticsState.isLoading = false;
+    }
+  });
+
   it.each([
     [401, "invalid_session", "signInEnded_message"],
     [409, "session_upgrade_required", "signInEnded_message"],

@@ -201,6 +201,8 @@ function handleRangePreset(rangeDays) {
   const state = analyticsState;
   const samePreset = !state.usingCustomRange && rangeDays === state.currentRange;
   if (samePreset) {
+    const failed = state.result === null && !state.isLoading;
+    if (failed) loadPreset();
     return;
   }
   state.rangePreset = rangeDays;

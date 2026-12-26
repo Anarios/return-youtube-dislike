@@ -300,7 +300,16 @@
     "message": "$1 дизлайків"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Зафіксовано $1 взаємодій із $2 країн ($3 унікальних IP)"
+    "message": "Зафіксовано $1 взаємодій із $2 країн (проголосували: $3)"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Необроблені числа охоплюють усі голоси користувачів розширення. Ці підсумки охоплюють лише показані дати."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "За цей період недостатньо голосів для графіка чи карти."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Голоси до $1 не мають дати й не показані."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Голоси за годину"

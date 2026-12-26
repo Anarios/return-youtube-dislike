@@ -321,7 +321,16 @@
     "message": "$1 nevšečkov"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Zajetih $1 odzivov iz $2 držav ($3 enoličnih naslovov IP)"
+    "message": "Zajetih $1 odzivov iz $2 držav (število glasovalcev: $3)"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Neobdelana števila zajemajo vse glasove uporabnikov razširitve. Te vsote zajemajo samo prikazane datume."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "V tem obdobju ni dovolj glasov za grafikon ali zemljevid."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Glasovi pred $1 nimajo datuma in niso prikazani."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Glasov na uro"

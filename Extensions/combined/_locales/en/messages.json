@@ -321,7 +321,16 @@
     "message": "$1 dislikes"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Captured $1 interactions from $2 countries ($3 unique IPs)"
+    "message": "Captured $1 interactions from $2 countries ($3 voters)"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Raw counts cover all votes by extension users. These totals cover only the dates shown."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "Not enough votes in this period for a chart or map."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Votes before $1 have no date and are not shown."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Votes per hour"

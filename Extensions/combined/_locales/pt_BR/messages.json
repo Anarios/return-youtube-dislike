@@ -300,7 +300,16 @@
     "message": "$1 dislikes"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Capturamos $1 interações de $2 países ($3 IPs únicos)"
+    "message": "Capturamos $1 interações de $2 países ($3 votantes)"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "As contagens brutas incluem todos os votos dos usuários da extensão. Estes totais incluem apenas as datas mostradas."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "Não há votos suficientes neste período para um gráfico ou mapa."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Os votos anteriores a $1 não têm data e não são mostrados."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Votos por hora"

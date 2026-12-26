@@ -300,7 +300,16 @@
     "message": "$1 bəyənməmə"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "$2 ölkədən $3 unikal IP ilə $1 qarşılıqlı əlaqə qeydə alındı"
+    "message": "$2 ölkədən $3 səsverənin $1 qarşılıqlı əlaqəsi qeydə alındı"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Xam saylar uzantı istifadəçilərinin bütün səslərini əhatə edir. Bu cəmlər yalnız göstərilən tarixləri əhatə edir."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "Bu dövrdə qrafik və ya xəritə üçün kifayət qədər səs yoxdur."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Bu tarixdən əvvəlki səslərin tarixi yoxdur və onlar göstərilmir: $1."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Saatda səslər"

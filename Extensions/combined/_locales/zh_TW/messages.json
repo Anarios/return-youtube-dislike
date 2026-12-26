@@ -300,7 +300,16 @@
     "message": "$1 次不喜歡"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "已記錄 $1 次互動，來自 $2 個國家（$3 個唯一 IP）"
+    "message": "已記錄 $1 次互動，來自 $2 個國家（$3 位投票者）"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "原始數包含擴充功能使用者的所有投票。這裡的總數只包含所示日期內的投票。"
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "此期間的投票不足，無法顯示圖表或地圖。"
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "$1之前的投票沒有日期，因此不顯示。"
   },
   "premiumAnalytics_bucketHour": {
     "message": "每小時投票數"

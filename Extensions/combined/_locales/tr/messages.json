@@ -321,7 +321,16 @@
     "message": "$1 beğenmeme"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "$2 ülkeden ($3 benzersiz IP) $1 etkileşim kaydedildi"
+    "message": "$2 ülkeden $3 oy verenin $1 etkileşimi kaydedildi"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Ham sayılar, uzantı kullanıcılarının tüm oylarını kapsar. Bu toplamlar yalnızca gösterilen tarihleri kapsar."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "Bu dönemde grafik veya harita için yeterli oy yok."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "$1 öncesindeki oyların tarihi yoktur ve gösterilmez."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Saat başına oy"

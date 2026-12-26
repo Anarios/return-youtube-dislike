@@ -300,7 +300,16 @@
     "message": "$1 dislikes"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "$1 interacties vastgelegd uit $2 landen ($3 unieke IP's)"
+    "message": "$1 interacties vastgelegd uit $2 landen ($3 stemmers)"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "De ruwe tellingen omvatten alle stemmen van extensiegebruikers. Deze totalen omvatten alleen de getoonde datums."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "Niet genoeg stemmen in deze periode voor een grafiek of kaart."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Stemmen van vóór $1 hebben geen datum en worden niet getoond."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Stemmen per uur"

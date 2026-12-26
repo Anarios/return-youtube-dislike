@@ -321,7 +321,16 @@
     "message": "$1 نپسند"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "ثبت $1 تعامل از $2 کشور ($3 IP یکتا)"
+    "message": "ثبت $1 تعامل از $2 کشور ($3 رأی‌دهنده)"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "تعدادهای خام همه آرای کاربران افزونه را در بر می‌گیرند. این مجموع‌ها فقط تاریخ‌های نمایش‌داده‌شده را در بر می‌گیرند."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "در این دوره رأی کافی برای نمودار یا نقشه وجود ندارد."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "آرای پیش از $1 تاریخ ندارند و نمایش داده نمی‌شوند."
   },
   "premiumAnalytics_bucketHour": {
     "message": "آرا در ساعت"

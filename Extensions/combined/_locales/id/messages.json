@@ -300,7 +300,16 @@
     "message": "$1 tidak suka"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Tercatat $1 interaksi dari $2 negara ($3 IP unik)"
+    "message": "Tercatat $1 interaksi dari $2 negara ($3 pemberi suara)"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Jumlah mentah mencakup semua suara dari pengguna ekstensi. Total ini hanya mencakup tanggal yang ditampilkan."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "Suara pada periode ini belum cukup untuk grafik atau peta."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Suara sebelum $1 tidak memiliki tanggal dan tidak ditampilkan."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Suara per jam"

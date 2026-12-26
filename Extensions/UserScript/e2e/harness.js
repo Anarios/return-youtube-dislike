@@ -118,7 +118,7 @@ function createFakeBackend({ countsByVideo = {}, countDelayByVideo = {}, fixture
       const videoId = record.query.videoId;
       const counts = countsByVideo[videoId] || { dislikes: 25, likes: 100 };
       return {
-        body: { ...counts, rating: 4.5 },
+        body: { ...counts, rawDislikes: counts.dislikes, rawLikes: counts.likes, rating: 4.5 },
         delayMs: countDelayByVideo[videoId] || 0,
       };
     }

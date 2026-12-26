@@ -300,7 +300,16 @@
     "message": "$1 Dislikes"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "$1 Interaktionen aus $2 Ländern erfasst ($3 eindeutige IPs)"
+    "message": "$1 Interaktionen aus $2 Ländern erfasst ($3 Abstimmende)"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Die Rohzahlen umfassen alle Stimmen von Erweiterungsnutzern. Diese Summen umfassen nur den angezeigten Zeitraum."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "Für ein Diagramm oder eine Karte gibt es in diesem Zeitraum nicht genug Stimmen."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Stimmen vor dem $1 haben kein Datum und werden nicht angezeigt."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Stimmen pro Stunde"

@@ -77,6 +77,20 @@ describe("premiumAnalytics.panel", () => {
     delete global.chrome;
   });
 
+  it.each([
+    ["shows a message that arrived before YouTube built the sidebar", () => {}, "Failed"],
+    ["drops such a message when the video changes", clearPanelContent, ""],
+  ])("%s", (_name, meanwhile, expected) => {
+    document.body.innerHTML = "";
+    setFooterMessage("Failed");
+    meanwhile();
+    mountSecondaryContainer();
+
+    ensurePanel();
+
+    expect(document.querySelector("#ryd-analytics-footer").textContent).toBe(expected);
+  });
+
   it("configures callbacks and triggers them via UI interactions", () => {
     const rangeSpy = jest.fn();
     const anchorSpy = jest.fn();

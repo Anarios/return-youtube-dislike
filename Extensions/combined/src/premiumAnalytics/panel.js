@@ -3,7 +3,6 @@ import { createRetryTimer, sanitizeCount } from "./utils";
 import { localize } from "../utils";
 import { renderRawCounts } from "./rawCounts";
 import { formatDateRange, formatVoteDatesStart, startsWhereVoteDatesStart } from "./dates";
-import { panelText } from "./texts";
 
 const PANEL_RETRY_DELAY_MS = 500;
 
@@ -52,6 +51,7 @@ export function ensurePanel() {
   applyExpansionState();
   applyLoadingState();
   applyResultState();
+  applyFooterMessage();
   applyChartExpansionState();
   applyPanelView();
   renderRawCounts();
@@ -111,9 +111,14 @@ export function setListsLoading() {
 }
 
 export function setFooterMessage(text) {
+  analyticsState.footerMessage = text || "";
+  applyFooterMessage();
+}
+
+function applyFooterMessage() {
   const footer = analyticsState.panelElement?.querySelector("#ryd-analytics-footer");
   if (footer) {
-    footer.textContent = text || "";
+    footer.textContent = analyticsState.footerMessage;
   }
 }
 
@@ -144,12 +149,12 @@ export function applyResultState() {
 }
 
 export function clearPanelContent() {
+  setFooterMessage("");
   const panel = analyticsState.panelElement;
   if (!panel) return;
   panel.querySelectorAll(".ryd-analytics__list-items").forEach((list) => list.replaceChildren());
   panel.querySelectorAll("[role=img]").forEach((chart) => chart.removeAttribute("aria-label"));
   setActivityBucketLabel("");
-  setFooterMessage("");
 }
 
 export function describeChart(selector, description) {
@@ -177,6 +182,7 @@ export function renderSummary(summary) {
   const footer = panel.querySelector("#ryd-analytics-footer");
   if (!footer) return;
 
+  analyticsState.footerMessage = "";
   const likes = sanitizeCount(summary.totalLikes);
   const dislikes = sanitizeCount(summary.totalDislikes);
   const totalInteractions = likes + dislikes;
@@ -206,9 +212,9 @@ export function renderSummary(summary) {
       </div>
     </div>
     <div class="ryd-analytics__summary-meta">
-      ${panelText("premiumAnalytics_summaryVoters", [formattedInteractions, formattedCountries, formattedVoters])}
+      ${localize("premiumAnalytics_summaryMeta", [formattedInteractions, formattedCountries, formattedVoters])}
     </div>
-    <div class="ryd-analytics__counts-help">${panelText("premiumAnalytics_countsHelp")}</div>
+    <div class="ryd-analytics__counts-help">${localize("premiumAnalytics_countsHelp")}</div>
   `;
 }
 
@@ -302,13 +308,13 @@ function createPanelMarkup() {
       <div class="ryd-analytics__controls ryd-analytics__detail-controls">
         <div class="ryd-analytics__ranges">${rangeControls}</div>
         ${anchorControls}
-        <p class="ryd-analytics__window-hint" id="ryd-analytics-undated-votes" hidden>${panelText(
+        <p class="ryd-analytics__window-hint" id="ryd-analytics-undated-votes" hidden>${localize(
           "premiumAnalytics_undatedVotes",
           [formatVoteDatesStart()],
         )}</p>
       </div>
     <div class="ryd-analytics__body">
-      <p class="ryd-analytics__window-hint" id="ryd-analytics-too-few-votes" hidden>${panelText(
+      <p class="ryd-analytics__window-hint" id="ryd-analytics-too-few-votes" hidden>${localize(
         "premiumAnalytics_tooFewVotes",
       )}</p>
       <section class="ryd-analytics__section" data-chart="activity">

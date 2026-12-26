@@ -300,7 +300,16 @@
     "message": "$1 Non mi piace"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Registrate $1 interazioni da $2 paesi ($3 IP univoche)"
+    "message": "Registrate $1 interazioni da $2 paesi ($3 votanti)"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "I conteggi grezzi comprendono tutti i voti degli utenti dell’estensione. Questi totali comprendono solo le date mostrate."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "Non ci sono abbastanza voti in questo periodo per un grafico o una mappa."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "I voti precedenti a questa data non hanno una data e non vengono mostrati: $1."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Voti per ora"

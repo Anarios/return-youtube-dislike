@@ -13,6 +13,7 @@ export const analyticsState = {
   requestPending: false,
   isLoading: false,
   result: null,
+  footerMessage: "",
   activityChart: null,
   mapChart: null,
   currentVideoId: null,

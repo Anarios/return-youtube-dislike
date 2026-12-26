@@ -175,7 +175,7 @@ function fetchAndRender(videoId) {
   }
 
   setLoading(true);
-  updateCounts({ dislikes: null, rawDislikes: null, likes: null });
+  updateCounts(null);
 
   if (teaserState.abortController) {
     teaserState.abortController.abort();
@@ -302,7 +302,7 @@ function showError() {
   if (status) {
     status.textContent = localize("premiumTeaser_statusError");
   }
-  updateCounts({ dislikes: null, rawDislikes: null, likes: null });
+  updateCounts(null);
 }
 
 function updateCounts(payload) {
@@ -312,11 +312,8 @@ function updateCounts(payload) {
   const dislikesValue = panel.querySelector("#ryd-premium-teaser-dislikes");
   const likesValue = panel.querySelector("#ryd-premium-teaser-likes");
 
-  const rawDislikes = normalizeNumber(payload?.rawDislikes ?? payload?.dislikes);
-  const rawLikes = normalizeNumber(payload?.rawLikes ?? payload?.likes);
-
-  if (dislikesValue) dislikesValue.textContent = rawDislikes;
-  if (likesValue) likesValue.textContent = rawLikes;
+  if (dislikesValue) dislikesValue.textContent = normalizeNumber(payload?.rawDislikes);
+  if (likesValue) likesValue.textContent = normalizeNumber(payload?.rawLikes);
 }
 
 function normalizeNumber(value) {

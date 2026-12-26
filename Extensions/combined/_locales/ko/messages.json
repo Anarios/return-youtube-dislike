@@ -300,7 +300,16 @@
     "message": "싫어요 $1개"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "$2개 국가에서 $3개의 고유 IP로 $1건의 상호작용 수집"
+    "message": "$2개 국가에서 투표자 $3명의 상호작용 $1건 수집"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "원시 수에는 확장 프로그램 사용자의 모든 투표가 포함됩니다. 이 합계에는 표시된 기간의 투표만 포함됩니다."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "이 기간에는 차트나 지도를 표시할 만큼 투표가 충분하지 않습니다."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "$1 이전의 투표는 날짜 정보가 없어 표시되지 않습니다."
   },
   "premiumAnalytics_bucketHour": {
     "message": "시간당 투표 수"

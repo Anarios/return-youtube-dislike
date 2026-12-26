@@ -321,7 +321,16 @@
     "message": "Dislajky: $1"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Zaznamenané interakcie: $1 · Krajiny: $2 · Jedinečné IP adresy: $3"
+    "message": "Zaznamenané interakcie: $1 · Krajiny: $2 · Hlasujúci: $3"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Nespracované počty zahŕňajú všetky hlasy používateľov rozšírenia. Tieto súčty zahŕňajú iba zobrazené dni."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "V tomto období nie je dosť hlasov na graf alebo mapu."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Hlasy pred $1 nemajú dátum a nezobrazujú sa."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Hlasy za hodinu"

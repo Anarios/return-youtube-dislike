@@ -300,7 +300,16 @@
     "message": "$1 dislajků"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Zaznamenáno $1 interakcí z $2 zemí ($3 unikátních IP)"
+    "message": "Zaznamenáno $1 interakcí z $2 zemí (počet hlasujících: $3)"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Hrubé počty zahrnují všechny hlasy uživatelů rozšíření. Tyto součty zahrnují jen zobrazené dny."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "V tomto období není dost hlasů pro graf nebo mapu."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Hlasy před $1 nemají datum a nezobrazují se."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Hlasy za hodinu"

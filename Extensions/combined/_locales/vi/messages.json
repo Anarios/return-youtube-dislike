@@ -300,7 +300,16 @@
     "message": "$1 lượt không thích"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Đã ghi nhận $1 tương tác từ $2 quốc gia ($3 địa chỉ IP duy nhất)"
+    "message": "Đã ghi nhận $1 tương tác từ $2 quốc gia ($3 người đánh giá)"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Số liệu thô gồm mọi lượt đánh giá của người dùng tiện ích. Các tổng này chỉ gồm những ngày được hiển thị."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "Không đủ lượt đánh giá trong khoảng thời gian này để hiển thị biểu đồ hoặc bản đồ."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Các lượt đánh giá trước $1 không có ngày và không được hiển thị."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Lượt đánh giá mỗi giờ"

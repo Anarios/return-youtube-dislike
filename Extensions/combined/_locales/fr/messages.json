@@ -321,7 +321,16 @@
     "message": "$1 mentions Je n’aime pas"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "$1 interactions enregistrées depuis $2 pays ($3 adresses IP uniques)"
+    "message": "$1 interactions enregistrées depuis $2 pays ($3 votants)"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Les nombres bruts couvrent tous les votes des utilisateurs de l’extension. Ces totaux ne couvrent que les dates affichées."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "Pas assez de votes sur cette période pour un graphique ou une carte."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Les votes antérieurs au $1 n’ont pas de date et ne sont pas affichés."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Votes par heure"
