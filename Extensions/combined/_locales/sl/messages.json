@@ -983,6 +983,9 @@
   "popup_signin_next_click": {
     "message": "Potreben je še en klik: spodaj izberite gumb za prijavo, da pregledate dovoljenja računa v Firefoxu in nadaljujete."
   },
+  "popup_signin_permissions_enabled": {
+    "message": "Dovoljenja so omogočena. Za nadaljevanje znova izberite gumb za prijavo."
+  },
   "changelog_firefox_intro_title": {
     "message": "Nova pravila zasebnosti v Firefoxu"
   },

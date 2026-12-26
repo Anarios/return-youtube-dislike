@@ -983,6 +983,9 @@
   "popup_signin_next_click": {
     "message": "Un clic supplémentaire est nécessaire : sélectionnez votre bouton de connexion ci-dessous pour examiner les autorisations de compte de Firefox et continuer."
   },
+  "popup_signin_permissions_enabled": {
+    "message": "Les autorisations sont activées. Sélectionnez à nouveau le bouton de connexion pour continuer."
+  },
   "changelog_firefox_intro_title": {
     "message": "Les nouvelles règles de confidentialité de Firefox"
   },

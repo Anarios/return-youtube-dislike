@@ -74,7 +74,10 @@ describe("install lifecycle and permission migrations", () => {
           }),
         },
         local: {
-          get: jest.fn((keys, callback) => queueMicrotask(() => callback({ ...stored }))),
+          get: jest.fn((keys, callback) => {
+            const values = Promise.resolve({ ...stored });
+            return callback ? void values.then(callback) : values;
+          }),
           set: jest.fn((values, callback) => {
             Object.assign(stored, values);
             callback?.();

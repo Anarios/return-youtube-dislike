@@ -983,6 +983,9 @@
   "popup_signin_next_click": {
     "message": "還需要點擊一次：請選擇下方的登入按鈕，檢視 Firefox 的帳號權限並繼續。"
   },
+  "popup_signin_permissions_enabled": {
+    "message": "權限已啟用。請再次選擇登入按鈕以繼續。"
+  },
   "changelog_firefox_intro_title": {
     "message": "Firefox 的新隱私規則"
   },

@@ -983,6 +983,9 @@
   "popup_signin_next_click": {
     "message": "Потрібне ще одне натискання: виберіть кнопку входу нижче, щоб переглянути дозволи облікового запису у Firefox та продовжити."
   },
+  "popup_signin_permissions_enabled": {
+    "message": "Дозволи надано. Щоб продовжити, виберіть кнопку входу ще раз."
+  },
   "changelog_firefox_intro_title": {
     "message": "Нові правила приватності Firefox"
   },

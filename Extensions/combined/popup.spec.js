@@ -4,6 +4,7 @@ const path = require("path");
 jest.mock("./src/discussion/popup", () => ({ initDiscussionPopup: jest.fn() }));
 jest.mock("./src/account-data-consent", () => ({ fetchWithAccountConsent: (...args) => fetch(...args) }));
 
+const { spyOnPageReplace } = require("./src/test-utils/page-replace");
 const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
 const cachedUser = { fullName: "Test User", imageUrl: "https://example.org/avatar", membershipTier: "none" };
 const verificationResponse = (data, status = 200) => ({ ok: status >= 200 && status < 300, json: async () => data });
@@ -634,6 +635,48 @@ describe("popup account consent lifecycle", () => {
       expect(close).toHaveBeenCalledTimes(1);
     },
   );
+
+  test.each([
+    ["patreon", true, null],
+    ["patreon", false, null],
+    ["github", true, null],
+    ["github", false, null],
+    ["patreon", false, "sign-in-again"],
+  ])("%s sign-in names the data first when Firefox would not ask, toolbar %s", async (provider, toolbar, page) => {
+    window.history.replaceState(null, "", page ? `/#${page}` : "/");
+    chrome.tabs.update = jest.fn(async () => ({}));
+    const replacePage = spyOnPageReplace();
+    const saved = {};
+    chrome.storage.local = {
+      ...chrome.storage.local,
+      get: jest.fn(async () => ({ ...saved })),
+      set: jest.fn(async (values) => Object.assign(saved, values)),
+    };
+    chrome.permissions.getAll.mockResolvedValue({ permissions: ["identity"] });
+    chrome.permissions.request.mockResolvedValue(true);
+    chrome.extension.getViews.mockReturnValue(toolbar ? [window] : []);
+    const close = jest.spyOn(window, "close").mockImplementation(() => {});
+    await require("./src/core-data-consent").hasFeaturePermission("account");
+    document.getElementById(`${provider}-login-btn`).click();
+    await flushPromises();
+    const url = `moz-extension://fixture/consent.html?feature=account&return=${page ?? `${provider}-login-btn`}`;
+    expect(chrome.tabs.create.mock.calls).toEqual(toolbar ? [[{ url, active: true }]] : []);
+    expect(replacePage.mock.calls).toEqual(toolbar ? [] : [[url]]);
+    expect(chrome.tabs.update).not.toHaveBeenCalled();
+    window.history.replaceState(null, "", "/");
+    expect(chrome.permissions.request).not.toHaveBeenCalled();
+    expect(chrome.storage.local.set).not.toHaveBeenCalled();
+    expect(chrome.runtime.sendMessage).not.toHaveBeenCalled();
+    expect(close).toHaveBeenCalledTimes(toolbar ? 1 : 0);
+
+    saved.rydUnlistedDataGrants = ["authenticationInfo", "personallyIdentifyingInfo"];
+    document.getElementById(`${provider}-login-btn`).click();
+    await flushPromises();
+    expect(chrome.runtime.sendMessage).toHaveBeenCalledWith(
+      { message: `${provider}_oauth_login` },
+      expect.any(Function),
+    );
+  });
 
   test.each(["patreon", "github"])("keeps already-granted %s toolbar login in the existing flow", async (provider) => {
     chrome.extension.getViews.mockReturnValue([window]);

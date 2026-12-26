@@ -983,6 +983,9 @@
   "popup_signin_next_click": {
     "message": "Ein weiterer Klick ist nötig: Wähle unten deine Anmeldeschaltfläche, um die Kontoberechtigungen von Firefox zu prüfen und fortzufahren."
   },
+  "popup_signin_permissions_enabled": {
+    "message": "Die Berechtigungen sind aktiviert. Wähle die Anmeldeschaltfläche erneut, um fortzufahren."
+  },
   "changelog_firefox_intro_title": {
     "message": "Die neuen Datenschutzregeln von Firefox"
   },

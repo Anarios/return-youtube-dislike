@@ -983,6 +983,9 @@
   "popup_signin_next_click": {
     "message": "Még egy kattintás szükséges: alább válaszd ki a bejelentkezési gombot a Firefox fiókengedélyeinek áttekintéséhez és a folytatáshoz."
   },
+  "popup_signin_permissions_enabled": {
+    "message": "Az engedélyek megadva. A folytatáshoz válaszd ki újra a bejelentkezési gombot."
+  },
   "changelog_firefox_intro_title": {
     "message": "A Firefox új adatvédelmi szabályai"
   },

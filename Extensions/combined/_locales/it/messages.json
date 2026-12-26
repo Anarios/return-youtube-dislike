@@ -983,6 +983,9 @@
   "popup_signin_next_click": {
     "message": "Serve un altro clic: seleziona il pulsante di accesso qui sotto per esaminare i permessi dell’account in Firefox e continuare."
   },
+  "popup_signin_permissions_enabled": {
+    "message": "I permessi sono attivi. Seleziona di nuovo il pulsante di accesso per continuare."
+  },
   "changelog_firefox_intro_title": {
     "message": "Le nuove regole sulla privacy di Firefox"
   },
