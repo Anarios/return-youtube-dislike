@@ -11,14 +11,14 @@ export function isPremiumMember(user) {
   return user?.hasActiveMembership === true && user.membershipTier === "premium";
 }
 
+export function hasSavedAccount(account) {
+  return Boolean(account?.patreonUser && account.patreonSessionToken);
+}
+
 export function hasSavedMembership(account) {
-  return Boolean(account?.patreonSessionToken) && account.patreonUser?.hasActiveMembership === true;
+  return hasSavedAccount(account) && account.patreonUser.hasActiveMembership === true;
 }
 
 export function isSignInEnded(account) {
-  return Boolean(account?.patreonUser && account.patreonSessionToken) && account.patreonAuthenticated === false;
-}
-
-export function endedMembershipTier(account) {
-  return isSignInEnded(account) && hasSavedMembership(account) ? account.patreonUser.membershipTier || "none" : null;
+  return hasSavedAccount(account) && account.patreonAuthenticated === false;
 }

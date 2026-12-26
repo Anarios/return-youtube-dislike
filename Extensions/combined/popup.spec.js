@@ -168,6 +168,11 @@ describe("popup account consent lifecycle", () => {
     expect(document.getElementById("patreon-user-avatar").hasAttribute("src")).toBe(false);
   }
 
+  function expectMembershipOffers(visible) {
+    const offers = document.querySelectorAll("#patreon-logged-out .memberships-link, #paid-features-why");
+    expect([...offers].map(({ hidden }) => hidden)).toEqual([!visible, !visible]);
+  }
+
   function expectSignInEnded() {
     expect(document.getElementById("patreon-logged-out").style.display).toBe("none");
     expect(document.getElementById("patreon-user-name").textContent).toBe(cachedUser.fullName);
@@ -489,6 +494,13 @@ describe("popup account consent lifecycle", () => {
     expect(fetch).not.toHaveBeenCalled();
     expect(chrome.storage.sync.remove).not.toHaveBeenCalled();
     expectLoggedOut();
+    expectMembershipOffers(false);
+  });
+
+  test("offers memberships when no account is saved", async () => {
+    await readCachedSession({});
+    expectLoggedOut();
+    expectMembershipOffers(true);
   });
 
   test("hides account features on PII revocation without deleting the saved session", async () => {
@@ -501,6 +513,7 @@ describe("popup account consent lifecycle", () => {
     await flushPromises();
     expect(chrome.storage.sync.remove).not.toHaveBeenCalled();
     expectLoggedOut();
+    expectMembershipOffers(false);
   });
 
   test("clears saved account data on authenticationInfo revocation", () => {

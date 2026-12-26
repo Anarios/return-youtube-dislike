@@ -217,7 +217,7 @@ function initPatreonAuth() {
         const granted = await hasAuthenticationDataPermission();
         if (!isCurrent()) return;
         if (granted) showLoggedInView(cachedUser, { ended: isSignInEnded(data) });
-        else showLoggedOutView();
+        else showLoggedOutView({ hasSavedAccount: true });
         if (!granted || !verify) return;
 
         verifySession(sessionToken, initialGeneration).then(async (result) => {
@@ -249,7 +249,9 @@ function initPatreonAuth() {
   }
   refreshAccountView();
 
-  function showLoggedOutView() {
+  function showLoggedOutView({ hasSavedAccount = false } = {}) {
+    if (!hasSavedAccount) accountUser = null;
+    for (const offer of loggedOutView.querySelectorAll("[data-membership-offer]")) offer.hidden = hasSavedAccount;
     loggedOutView.style.display = "block";
     loggedInView.style.display = "none";
     userAvatar.removeAttribute("src");
@@ -368,48 +370,6 @@ function initPatreonAuth() {
     if (typeof browser !== "undefined" && browser.identity) return browser.identity; // prefer Firefox promise API
     if (typeof chrome !== "undefined" && chrome.identity) return chrome.identity;
     return null;
-  }
-
-  function launchWebAuthFlow(url) {
-    try {
-      if (
-        typeof browser !== "undefined" &&
-        browser.identity &&
-        typeof browser.identity.launchWebAuthFlow === "function"
-      ) {
-        // Promise-based API (Firefox)
-        return browser.identity.launchWebAuthFlow({ url, interactive: true });
-      }
-    } catch (_) {}
-
-    const chromeId = (typeof chrome !== "undefined" && chrome.identity) || null;
-    if (!chromeId || typeof chromeId.launchWebAuthFlow !== "function") {
-      return Promise.reject(new Error("identity API not available"));
-    }
-    // Callback-based API (Chrome)
-    return new Promise((resolve, reject) => {
-      chromeId.launchWebAuthFlow({ url, interactive: true }, (responseUrl) => {
-        const err = chrome.runtime && chrome.runtime.lastError;
-        if (err) reject(err);
-        else resolve(responseUrl);
-      });
-    });
-  }
-
-  function extractOAuthParams(responseUrl) {
-    try {
-      const u = new URL(responseUrl);
-      let code = u.searchParams.get("code");
-      let state = u.searchParams.get("state");
-      if (!code && u.hash) {
-        const hashParams = new URLSearchParams(u.hash.startsWith("#") ? u.hash.substring(1) : u.hash);
-        code = hashParams.get("code");
-        state = state || hashParams.get("state");
-      }
-      return { code, state };
-    } catch (_) {
-      return { code: null, state: null };
-    }
   }
 
   // Request identity permission immediately within the user click (no awaits prior)
@@ -535,7 +495,7 @@ function initPatreonAuth() {
   onDataPermissionsChanged(({ added, removed }) => {
     if (removed.includes("personallyIdentifyingInfo")) {
       authenticationGeneration++;
-      showLoggedOutView();
+      showLoggedOutView({ hasSavedAccount: accountUser !== null });
     } else if (added.some((category) => ["authenticationInfo", "personallyIdentifyingInfo"].includes(category))) {
       refreshAccountView();
     }

@@ -1,7 +1,7 @@
 import { config } from "../config";
 import { getBrowser, localize } from "../utils";
 import { localizePage } from "../localize-page";
-import { ACCOUNT_SESSION_KEYS, hasSavedMembership } from "../account-session";
+import { ACCOUNT_SESSION_KEYS, hasSavedMembership, isSignInEnded } from "../account-session";
 
 const PATREON_JOIN_URL = "https://www.patreon.com/join/returnyoutubedislike/checkout?rid=8008649";
 const SUPPORT_DOC_URL = config.links?.help ?? "https://returnyoutubedislike.com/help";
@@ -31,7 +31,7 @@ function setup() {
 
 function hideMembershipOffersForMembers() {
   chrome.storage?.sync?.get(ACCOUNT_SESSION_KEYS, (account) => {
-    if (!hasSavedMembership(account)) return;
+    if (!hasSavedMembership(account) && !isSignInEnded(account)) return;
     for (const offer of document.querySelectorAll("[data-membership-offer]")) offer.hidden = true;
   });
 }

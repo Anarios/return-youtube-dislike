@@ -85,6 +85,7 @@ describe("release page locale metadata", () => {
     ["an active member", { patreonAuthenticated: true }, true, true],
     ["a member whose sign-in ended", { patreonAuthenticated: false }, true, true],
     ["an account without a membership", { patreonAuthenticated: true }, false, false],
+    ["an account without a membership whose sign-in ended", { patreonAuthenticated: false }, false, true],
   ])("membership offers for %s", (name, state, hasActiveMembership, hidden) => {
     const account = { ...state, patreonSessionToken: "token", patreonUser: { hasActiveMembership } };
     global.chrome = {

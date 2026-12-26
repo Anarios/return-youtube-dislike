@@ -4,7 +4,7 @@ import { normalizePlaybackPosition } from "../../common/playback-position";
 import { getClientDetails } from "./client-details";
 import { discussionConfig } from "./discussion-config";
 import { isFirefoxExtension, isNormalMessageSender } from "./private-browsing";
-import { ACCOUNT_SESSION_KEYS, hasSavedMembership, isSignInEnded } from "./account-session";
+import { ACCOUNT_SESSION_KEYS, hasSavedAccount, isSignInEnded } from "./account-session";
 
 const MEMBERSHIP_TIERS = Object.freeze(["none", "supporter", "commenter", "premium"]);
 const ANONYMOUS_SESSION = Object.freeze({
@@ -264,7 +264,7 @@ export function createDiscussionBackground({
   let accountEpoch = 0;
   let token = "";
   let session = { ...ANONYMOUS_SESSION };
-  let savedMembership = false;
+  let savedAccount = false;
   let connection = null;
   let connecting = null;
   let activityCatchup = null;
@@ -461,7 +461,7 @@ export function createDiscussionBackground({
           (path === "/me" || auth === token)
         ) {
           const written = rememberRejectedAccount(auth);
-          if (path !== "/me") clearSession({ signInEnded: savedMembership });
+          if (path !== "/me") clearSession({ signInEnded: savedAccount });
           onAccountRejected(auth);
           await written;
         }
@@ -740,7 +740,7 @@ export function createDiscussionBackground({
         assertCurrent(beforeRead);
         let nextToken = "";
         let signInEnded = false;
-        savedMembership = false;
+        savedAccount = false;
         if (consent) {
           if (settings.testMode) {
             const data = await store("get", [settings.authStorageKey]);
@@ -748,8 +748,8 @@ export function createDiscussionBackground({
           } else {
             const data = await callBrowser(api, api.storage.sync, "get", ACCOUNT_SESSION_KEYS);
             nextToken = data?.patreonAuthenticated ? data.patreonSessionToken || "" : "";
-            savedMembership = hasSavedMembership(data);
-            signInEnded = savedMembership && isSignInEnded(data);
+            savedAccount = hasSavedAccount(data);
+            signInEnded = isSignInEnded(data);
           }
         }
         assertCurrent(beforeRead);
@@ -767,7 +767,7 @@ export function createDiscussionBackground({
           return session;
         if (token && token !== nextToken)
           clearSession({ preserveQueuedRequests: true, preserveRecovery: true, signInEnded });
-        if (rejected && !verification) return updateAnonymousSession(savedMembership, generation);
+        if (rejected && !verification) return updateAnonymousSession(savedAccount, generation);
         const expected = generation;
         if (!nextToken) return session;
         token = verification ? "" : nextToken;
@@ -783,7 +783,7 @@ export function createDiscussionBackground({
         } catch (error) {
           assertCurrent(expected);
           if (error.status !== 401) throw error;
-          clearSession({ preserveQueuedRequests: true, preserveRecovery: true, signInEnded: savedMembership });
+          clearSession({ preserveQueuedRequests: true, preserveRecovery: true, signInEnded: savedAccount });
           return session;
         }
         assertCurrent(expected);
@@ -806,7 +806,7 @@ export function createDiscussionBackground({
     if (revision !== recoveryRevision || stopped || accountBlocked || !recoveryActive || recoveryTimer !== null) return;
     const permanent =
       ["session_changed", "account_consent_required", "notifications_unavailable"].includes(error?.code) ||
-      (error?.status > 0 && error.status < 500 && error.status !== 408);
+      (error?.status > 0 && error.status < 500 && ![408, 429].includes(error.status));
     const delay = RECOVERY_DELAYS[recoveryAttempt];
     if (permanent || delay == null) {
       finishRecovery(revision);
@@ -1121,7 +1121,7 @@ export function createDiscussionBackground({
     if (changed) {
       const authentication = changes.patreonAuthenticated;
       const credential = changes.patreonSessionToken;
-      const signInEnded = savedMembership && authentication?.newValue === false;
+      const signInEnded = savedAccount && authentication?.newValue === false;
       const signedOut = (authentication && authentication.newValue !== true) || (credential && !credential.newValue);
       clearSession({ signInEnded, pending: !settings.testMode && !signedOut });
       if (!settings.testMode && authentication?.oldValue === false && authentication.newValue === true)

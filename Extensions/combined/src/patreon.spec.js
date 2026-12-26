@@ -43,6 +43,7 @@ const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("Patreon authentication consent", () => {
   let messageListener;
+  let storageListener;
   let permissionRemovedListener;
   let documentListenerSpy;
 
@@ -54,6 +55,7 @@ describe("Patreon authentication consent", () => {
     patreonState.authenticated = false;
     patreonState.user = null;
     patreonState.sessionToken = null;
+    patreonState.signInEnded = false;
 
     global.chrome = {
       runtime: {
@@ -67,6 +69,11 @@ describe("Patreon authentication consent", () => {
       storage: {
         sync: {
           get: jest.fn(),
+        },
+        onChanged: {
+          addListener: jest.fn((listener) => {
+            storageListener = listener;
+          }),
         },
       },
     };
@@ -108,26 +115,77 @@ describe("Patreon authentication consent", () => {
     });
 
     it.each([
-      ["premium", 1],
-      ["commenter", 0],
-      ["supporter", 0],
-    ])("never sees the teaser as %s and gets the sign-in notice %i times", async (tier, notices) => {
-      chrome.storage.sync.get.mockImplementation((_keys, callback) => callback(endedAccount(tier)));
+      ["premium", true],
+      ["commenter", true],
+      ["supporter", true],
+      ["none", false],
+    ])("gets the sign-in notice and no teaser with the saved tier %s (active: %s)", async (tier, active) => {
+      chrome.storage.sync.get.mockImplementation((_keys, callback) => callback(endedAccount(tier, active)));
       initPatreonFeatures();
       await flushPromises();
       expect(teaserIsBlocked()).toBe(true);
-      expect(showSignInNotice).toHaveBeenCalledTimes(notices);
-      expect(analyticsMocks.initPremiumAnalytics).toHaveBeenCalledTimes(notices);
+      expect(showSignInNotice).toHaveBeenCalledTimes(1);
+      expect(analyticsMocks.initPremiumAnalytics).toHaveBeenCalledTimes(1);
       expect(patreonState.sessionToken).toBeNull();
       for (const [session] of analyticsMocks.updatePremiumSession.mock.calls) expect(session.token).toBeNull();
     });
 
-    it("keeps the teaser for an account that had no membership", async () => {
-      chrome.storage.sync.get.mockImplementation((_keys, callback) => callback(endedAccount("none", false)));
+    it("keeps the teaser for someone without a saved account", async () => {
+      chrome.storage.sync.get.mockImplementation((_keys, callback) => callback({}));
       initPatreonFeatures();
       await flushPromises();
       expect(teaserIsBlocked()).toBe(false);
       expect(showSignInNotice).not.toHaveBeenCalled();
+    });
+
+    describe("in another browser", () => {
+      const activeAccount = {
+        patreonAuthenticated: true,
+        patreonUser: { hasActiveMembership: true, membershipTier: "premium" },
+        patreonSessionToken: "synced-session",
+      };
+      let stored;
+      const syncAccount = async (account, area = "sync") => {
+        stored = account;
+        storageListener({ patreonSessionToken: { newValue: account.patreonSessionToken } }, area);
+        await flushPromises();
+      };
+
+      beforeEach(async () => {
+        stored = {};
+        chrome.storage.sync.get.mockImplementation((_keys, callback) => callback(stored));
+        initPatreonFeatures();
+        await flushPromises();
+      });
+
+      it("an open tab follows a sign-in and a logout, and drops the session", async () => {
+        await syncAccount(activeAccount);
+        expect(patreonState.sessionToken).toBe("synced-session");
+        expect(analyticsMocks.initPremiumAnalytics).toHaveBeenCalledTimes(1);
+
+        await syncAccount({});
+        expect(patreonState.sessionToken).toBeNull();
+        expect(analyticsMocks.updatePremiumSession).toHaveBeenLastCalledWith({ token: null, active: false });
+        expect(teaserIsBlocked()).toBe(false);
+        expect(showSignInNotice).not.toHaveBeenCalled();
+      });
+
+      it("an open tab shows an ended sign-in once, however it learns about it", async () => {
+        await syncAccount(activeAccount);
+        await syncAccount(endedAccount("premium"));
+        messageListener({ message: "patreon_status_changed", authenticated: false, signInEnded: true });
+        await syncAccount(endedAccount("premium"));
+        expect(patreonState.sessionToken).toBeNull();
+        expect(showSignInNotice).toHaveBeenCalledTimes(1);
+        expect(teaserIsBlocked()).toBe(true);
+      });
+
+      it("ignores changes to other settings and other storage areas", async () => {
+        const reads = chrome.storage.sync.get.mock.calls.length;
+        storageListener({ colorTheme: { newValue: "neon" } }, "sync");
+        await syncAccount(activeAccount, "local");
+        expect(chrome.storage.sync.get).toHaveBeenCalledTimes(reads);
+      });
     });
 
     it("blocks the teaser before the premium panel is removed and restores the panel after signing in", async () => {
@@ -138,7 +196,7 @@ describe("Patreon authentication consent", () => {
         authenticated: false,
         user: null,
         sessionToken: null,
-        endedMembershipTier: "premium",
+        signInEnded: true,
       });
       const blocked = setTeaserSuppressed.mock.calls.findIndex(([on, reason]) => on && reason === "sign-in-ended");
       const lifted = setTeaserSuppressed.mock.calls.findIndex(([on, reason]) => !on && reason === "premium");
@@ -160,7 +218,7 @@ describe("Patreon authentication consent", () => {
     it("shows the teaser again when the new sign-in has no membership", () => {
       initPatreonFeatures();
       const status = { message: "patreon_status_changed", user: null, sessionToken: null };
-      messageListener({ ...status, authenticated: false, endedMembershipTier: "commenter" });
+      messageListener({ ...status, authenticated: false, signInEnded: true });
       expect(teaserIsBlocked()).toBe(true);
       messageListener({
         ...status,

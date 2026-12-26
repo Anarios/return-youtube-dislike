@@ -6,7 +6,7 @@ import {
   TEASER_SUPPRESSION_REASON_PREMIUM,
 } from "./premiumAnalytics/teaser";
 import { hideSignInNotice, showSignInNotice } from "./premiumAnalytics/sign-in-notice";
-import { ACCOUNT_SESSION_KEYS, endedMembershipTier } from "./account-session";
+import { ACCOUNT_SESSION_KEYS, isSignInEnded } from "./account-session";
 import { isPrivateBrowsingContext } from "./private-browsing";
 import { getBrowser } from "./utils";
 import { hasFeaturePermission, onDataPermissionsChanged } from "./core-data-consent";
@@ -16,7 +16,7 @@ let patreonState = {
   authenticated: false,
   user: null,
   sessionToken: null,
-  endedMembershipTier: null,
+  signInEnded: false,
 };
 let premiumGeneration = 0;
 let sessionGeneration = 0;
@@ -52,9 +52,10 @@ function initPatreonFeatures() {
       if (generation !== sessionGeneration) return;
       if (data.patreonAuthenticated && data.patreonUser && data.patreonSessionToken) {
         applySignedInAccount(data.patreonUser, data.patreonSessionToken);
-      } else {
-        const endedTier = endedMembershipTier(data);
-        if (endedTier) clearPatreonState(endedTier);
+      } else if (isSignInEnded(data)) {
+        endSignIn();
+      } else if (patreonState.authenticated || patreonState.signInEnded) {
+        clearPatreonState();
       }
     });
   };
@@ -69,11 +70,16 @@ function initPatreonFeatures() {
   };
   restoreSession();
 
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "sync" && ACCOUNT_SESSION_KEYS.some((key) => key in changes)) restoreSession();
+  });
+
   chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.message === "patreon_status_changed") {
       const generation = ++sessionGeneration;
       if (!request.authenticated) {
-        clearPatreonState(request.endedMembershipTier);
+        if (request.signInEnded) endSignIn();
+        else clearPatreonState();
         return;
       }
       const applyStatus = (granted) => {
@@ -118,20 +124,24 @@ function applySignedInAccount(user, sessionToken) {
   patreonState.authenticated = true;
   patreonState.user = user;
   patreonState.sessionToken = sessionToken;
-  patreonState.endedMembershipTier = null;
+  patreonState.signInEnded = false;
   enablePremiumFeatures();
 }
 
-function clearPatreonState(endedTier = null) {
+function endSignIn() {
+  if (!patreonState.signInEnded) clearPatreonState({ signInEnded: true });
+}
+
+function clearPatreonState({ signInEnded = false } = {}) {
   premiumGeneration++;
   patreonState.authenticated = false;
   patreonState.user = null;
   patreonState.sessionToken = null;
-  patreonState.endedMembershipTier = endedTier;
-  setTeaserSuppressed(Boolean(endedTier), SIGN_IN_ENDED_SUPPRESSION_REASON);
+  patreonState.signInEnded = signInEnded;
+  setTeaserSuppressed(signInEnded, SIGN_IN_ENDED_SUPPRESSION_REASON);
   updatePremiumSession({ token: null, active: false });
   disablePremiumFeatures();
-  if (endedTier || usesFirefoxDataCollectionConsent()) enablePremiumFeatures();
+  if (signInEnded || usesFirefoxDataCollectionConsent()) enablePremiumFeatures();
 }
 
 function enablePremiumFeatures() {
@@ -145,7 +155,7 @@ function enablePremiumFeatures() {
       return;
     }
     if (!patreonState.authenticated) {
-      if (patreonState.endedMembershipTier === "premium") {
+      if (patreonState.signInEnded) {
         initPremiumAnalytics();
         showSignInNotice();
       }
