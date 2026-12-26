@@ -723,8 +723,11 @@ function handleMessage(request, sender, sendResponse) {
     requireVotingConsent()
       .then(() => {
         if (usesFirefoxDataCollectionConsent() && generation !== votingPermissionGeneration) throw coreConsentError();
-        if (extConfig.disableVoteSubmission) throw new Error("Vote submission is disabled.");
-        return voteClient.submitVote(request.videoId, request.vote, { playbackPosition: request.playbackPosition });
+        assertVoteSubmissionEnabled();
+        return voteClient.submitVote(request.videoId, request.vote, {
+          playbackPosition: request.playbackPosition,
+          assertAllowed: assertVoteSubmissionEnabled,
+        });
       })
       .then(() => sendResponse?.({ success: true }))
       .catch((error) => sendResponse?.({ success: false, error: error.message }));
@@ -861,6 +864,10 @@ function storageChangeHandler(changes, area) {
   if (changes.hideClutterButtons !== undefined) {
     handleHideClutterButtonsChangeEvent(changes.hideClutterButtons.newValue);
   }
+}
+
+function assertVoteSubmissionEnabled() {
+  if (extConfig.disableVoteSubmission) throw new Error("Vote submission is disabled.");
 }
 
 function handleDisableVoteSubmissionChangeEvent(value) {

@@ -166,6 +166,7 @@ let storedData = {
   dislikes: 0,
   previousState: NEUTRAL_STATE,
   videoId: null,
+  failedVideoId: null,
 };
 
 function isMobile() {
@@ -503,6 +504,29 @@ function readArchivedCount({ archivedLikes, archivedDislikes }, videoId) {
     : null;
 }
 
+function handleCountFailure(storedData, error, videoId) {
+  if (getVideoId(window.location.href) !== videoId) return;
+  refreshPreviousState(storedData);
+  storedData.failedVideoId = videoId;
+  displayError(error, videoId);
+}
+
+// Native reactions can change while counts load, before vote handling is
+// enabled. Use their current state as the next activation's starting point.
+function refreshPreviousState(storedData) {
+  const currentControls = getButtonControls();
+  if (!currentControls.ready) return;
+  const liked = isVideoLiked();
+  if (isSyntheticShortsDislike(currentControls.dislikeButton)) {
+    const disliked = storedData.previousState === DISLIKED_STATE;
+    setSyntheticShortsDislikePressed(!liked && disliked, currentControls.dislikeButton);
+    storedData.previousState = liked ? LIKED_STATE : disliked ? DISLIKED_STATE : NEUTRAL_STATE;
+    if (liked && disliked) void persistSyntheticShortsDislikeState(getVideoId(window.location.href), false);
+  } else {
+    storedData.previousState = isVideoDisliked() ? DISLIKED_STATE : liked ? LIKED_STATE : NEUTRAL_STATE;
+  }
+}
+
 async function setState(storedData) {
   if (typeof window !== "undefined") {
     window.__rydSetStateCalls = (window.__rydSetStateCalls || 0) + 1;
@@ -527,7 +551,7 @@ async function setState(storedData) {
     response = await requestVoteData(videoId, { likeCount });
   } catch (error) {
     if (error?.name === "AbortError") return false;
-    displayError(error, videoId);
+    handleCountFailure(storedData, error, videoId);
     return;
   }
   if (!isPrivateBrowsingContext()) {
@@ -538,23 +562,10 @@ async function setState(storedData) {
     return;
   }
   if (!response || typeof response !== "object" || "traceId" in response) {
-    displayError(response, videoId);
+    handleCountFailure(storedData, response, videoId);
     return;
   }
-  // Native reactions can change while counts load, before vote handling is
-  // enabled. Use their current state as the next activation's starting point.
-  const currentControls = getButtonControls();
-  if (currentControls.ready) {
-    const liked = isVideoLiked();
-    if (isSyntheticShortsDislike(currentControls.dislikeButton)) {
-      const disliked = storedData.previousState === DISLIKED_STATE;
-      setSyntheticShortsDislikePressed(!liked && disliked, currentControls.dislikeButton);
-      storedData.previousState = liked ? LIKED_STATE : disliked ? DISLIKED_STATE : NEUTRAL_STATE;
-      if (liked && disliked) void persistSyntheticShortsDislikeState(videoId, false);
-    } else {
-      storedData.previousState = isVideoDisliked() ? DISLIKED_STATE : liked ? LIKED_STATE : NEUTRAL_STATE;
-    }
-  }
+  refreshPreviousState(storedData);
   // Keep a valid destination response even if YouTube replaces its controls
   // while the request is in flight. The next initialization attempt can then
   // render the cached state into the hydrated controls without refetching.
@@ -562,6 +573,7 @@ async function setState(storedData) {
   storedData.likes = parseInt(response.likes);
   storedData.archivedCount = readArchivedCount(response, videoId);
   storedData.videoId = videoId;
+  storedData.failedVideoId = null;
   return processResponse(response, storedData);
 }
 

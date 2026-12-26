@@ -1552,7 +1552,7 @@ function setState() {
       if (getVideoId() !== videoId || activeCountRequest !== countRequest) {
         return;
       }
-      if (json && !("traceId" in json)) {
+      if (json && !("traceId" in json) && Number.isFinite(json.likes) && Number.isFinite(json.dislikes)) {
         const { dislikes, likes } = json;
         cLog(`Received count: ${dislikes}`);
         likesvalue = Math.max(0, likes + countRequest.likesDelta);

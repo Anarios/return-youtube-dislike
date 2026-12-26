@@ -64,6 +64,8 @@ const SIGN_IN_PROVIDERS = {
     completeFailedMessage: (error) => getGitHubLoginErrorMessage(error, (key) => chrome.i18n.getMessage(key)),
   },
 };
+let signInPending = ["#patreon-login-btn", "#github-login-btn", SIGN_IN_AGAIN_HASH].includes(window.location.hash);
+let countsConsentPopup;
 let colorThemeRevision = 0;
 let customColorsRevision = 0;
 let customColorsReady = false;
@@ -100,7 +102,10 @@ if (privateBrowsing) {
   }
 } else {
   const discussionPopup = initDiscussionPopup();
-  initCountsConsentPopup({ beforeShow: () => discussionPopup?.close() });
+  countsConsentPopup = initCountsConsentPopup({
+    beforeShow: () => discussionPopup?.close(),
+    isSignInPending: () => signInPending,
+  });
   initVoteStatusPopup();
 
   /*   Links   */
@@ -491,6 +496,8 @@ function initPatreonAuth() {
             const stillGranted = await hasAuthenticationDataPermission();
             if (generation !== authenticationGeneration || !stillGranted) return;
             showLoggedInView(resp.user);
+            signInPending = false;
+            void countsConsentPopup?.refresh();
           } else {
             console.error("Login failed:", resp && resp.error);
             alert(completeFailedMessage(resp?.error));

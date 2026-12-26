@@ -1156,3 +1156,28 @@ test.describe("mobile dislike count while it loads", () => {
     });
   }
 });
+
+for (const hostname of ["www.youtube.com", "m.youtube.com"]) {
+  test(`shows no number and still votes when the count answer holds only an error (${hostname})`, async ({
+    context,
+    page,
+  }) => {
+    const harness = await launchHarness(
+      { context, page },
+      { gmValues: { [CREDENTIAL_KEY]: EXISTING_CREDENTIALS }, hostname },
+    );
+    await waitForDislikeCount(page, 25);
+    harness.backend.enqueue("GET", "/votes", { body: { title: "Too many requests", status: 429 } });
+    await page.evaluate((videoId) => window.__youtubeFixture.navigate(videoId), VIDEO_B);
+    await expect.poll(() => harness.backend.requestsFor("GET", "/votes").length).toBe(2);
+    await page.waitForTimeout(1_200);
+    await expect(visibleVoteButton(page, "dislike")).toHaveText("");
+
+    await clickVoteAndWait(page, harness.backend, "dislike", 1);
+    expect(harness.backend.requestsFor("POST", "/interact/vote")[0].body).toMatchObject({
+      videoId: VIDEO_B,
+      value: -1,
+    });
+    await expectNoRuntimeFailures(harness);
+  });
+}

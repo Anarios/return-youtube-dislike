@@ -13,7 +13,7 @@ import { withdrawVoteSubmissionIntent } from "./vote-submission-intent";
 
 const REQUESTED_FEATURE = "voteOptIn";
 
-function initCountsConsentPopup({ beforeShow = () => {} } = {}) {
+function initCountsConsentPopup({ beforeShow = () => {}, isSignInPending = () => false } = {}) {
   if (!usesFirefoxDataCollectionConsent() || isPrivateBrowsingContext()) return;
   const section = document.getElementById("ryd-counts-consent");
   if (!section) return;
@@ -36,7 +36,7 @@ function initCountsConsentPopup({ beforeShow = () => {} } = {}) {
     const current = ++revision;
     const granted = await hasFeaturePermission("counts");
     if (current !== revision || pending || dismissed) return;
-    show(!granted);
+    show(!granted && !isSignInPending());
   }
 
   allow.addEventListener("click", () => {
@@ -75,6 +75,7 @@ function initCountsConsentPopup({ beforeShow = () => {} } = {}) {
   });
   window.addEventListener("unload", unsubscribe, { once: true });
   void refresh();
+  return { refresh };
 }
 
 export { initCountsConsentPopup };

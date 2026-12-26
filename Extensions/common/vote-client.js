@@ -299,10 +299,12 @@ function createVoteClient({
     );
   }
 
-  async function performVote(videoId, value, playbackPosition, authenticationRetriesRemaining) {
+  async function performVote(vote, authenticationRetriesRemaining) {
+    const { videoId, value, playbackPosition, assertAllowed } = vote;
     let { userId } = await ensureRegistered();
 
     for (let attempt = 0; attempt < votePuzzleAttempts; attempt++) {
+      assertAllowed();
       const voteResponse = await postJson(
         "/interact/vote",
         {
@@ -321,7 +323,7 @@ function createVoteClient({
           throw new VoteClientError("Vote submission was unauthorized after re-registration", { status: 401 });
         }
         ({ userId } = await ensureRegistered({ force: true }));
-        return performVote(videoId, value, playbackPosition, authenticationRetriesRemaining - 1);
+        return performVote(vote, authenticationRetriesRemaining - 1);
       }
       if (!isSuccessful(voteResponse)) {
         throw new VoteClientError("Vote submission was rejected", { status: voteResponse.status });
@@ -331,6 +333,7 @@ function createVoteClient({
       const solvedPuzzle = await solvePuzzle(puzzle, cryptoImpl);
       if (!solvedPuzzle) continue;
 
+      assertAllowed();
       const confirmResponse = await postJson(
         "/interact/confirmVote",
         { ...solvedPuzzle, userId, videoId },
@@ -341,7 +344,7 @@ function createVoteClient({
           throw new VoteClientError("Vote confirmation was unauthorized after re-registration", { status: 401 });
         }
         await ensureRegistered({ force: true });
-        return performVote(videoId, value, playbackPosition, authenticationRetriesRemaining - 1);
+        return performVote(vote, authenticationRetriesRemaining - 1);
       }
       if (!isSuccessful(confirmResponse)) {
         throw new VoteClientError("Vote confirmation was rejected", { status: confirmResponse.status });
@@ -355,7 +358,7 @@ function createVoteClient({
     throw new VoteClientError("Unable to solve the vote puzzle");
   }
 
-  function submitVote(videoId, value, { playbackPosition } = {}) {
+  function submitVote(videoId, value, { playbackPosition, assertAllowed = () => {} } = {}) {
     if (typeof videoId !== "string" || !VALID_VIDEO_ID.test(videoId)) {
       return Promise.reject(new TypeError("videoId must be an 11-character YouTube video ID"));
     }
@@ -363,9 +366,9 @@ function createVoteClient({
       return Promise.reject(new TypeError("value must be -1, 0, or 1"));
     }
 
-    const position = normalizePlaybackPosition(playbackPosition);
+    const vote = { videoId, value, playbackPosition: normalizePlaybackPosition(playbackPosition), assertAllowed };
     const previous = voteQueues.get(videoId) ?? Promise.resolve();
-    const current = previous.catch(() => undefined).then(() => performVote(videoId, value, position, 1));
+    const current = previous.catch(() => undefined).then(() => performVote(vote, 1));
     voteQueues.set(videoId, current);
     current.then(
       () => {

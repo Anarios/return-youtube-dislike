@@ -417,8 +417,21 @@ describe("background account consent lifecycle", () => {
     );
     await flushPromises();
     const voteClient = require("../common/vote-client").createVoteClient.mock.results[0].value;
-    expect(voteClient.submitVote).toHaveBeenCalledWith("video123456", vote, { playbackPosition: 95 });
+    expect(voteClient.submitVote).toHaveBeenCalledWith("video123456", vote, {
+      playbackPosition: 95,
+      assertAllowed: expect.any(Function),
+    });
     expect(response).toHaveBeenCalledWith({ success: true });
+  });
+
+  test("stops a queued vote once vote sharing is switched off", async () => {
+    messageListener({ message: "send_vote", videoId: "video123456", vote: 1 }, normalSender, jest.fn());
+    await flushPromises();
+    const { submitVote } = require("../common/vote-client").createVoteClient.mock.results[0].value;
+    const { assertAllowed } = submitVote.mock.calls[0][2];
+    expect(assertAllowed).not.toThrow();
+    emitStorageChange({ disableVoteSubmission: { oldValue: false, newValue: true } }, "sync");
+    expect(assertAllowed).toThrow("Vote submission is disabled.");
   });
 
   test("creates the vote client with this build's version and browser kind", () => {
@@ -482,7 +495,9 @@ describe("background account consent lifecycle", () => {
     expect(chrome.action.setIcon).toHaveBeenLastCalledWith({ path: "/icons/icon128.png" });
     expect(chrome.action.setTitle).toHaveBeenLastCalledWith({ title: "extensionName" });
     expect(await vote()).toEqual({ success: true });
-    expect(submitted()).toEqual([["video123456", 1, { playbackPosition: undefined }]]);
+    expect(submitted()).toEqual([
+      ["video123456", 1, { playbackPosition: undefined, assertAllowed: expect.any(Function) }],
+    ]);
   });
 
   test("revoke then regrant drops an old solved or queued vote while a fresh click can proceed", async () => {

@@ -124,16 +124,17 @@ function handleVoteAction(action) {
   if (usesFirefoxDataCollectionConsent() && !countPermissionAvailable) return;
   if (checkForSignInButton() === false) {
     const videoId = getVideoId(window.location.href);
-    if (!videoId || storedData.videoId !== videoId) return;
+    const hasCounts = storedData.videoId === videoId;
+    if (!videoId || (!hasCounts && storedData.failedVideoId !== videoId)) return;
 
     const previousState = storedData.previousState;
     const transition = resolveVoteTransition(previousState, action);
-    const counts = applyVoteTransitionCounts(storedData.likes, storedData.dislikes, transition);
     const syntheticShortsDislike = isSyntheticShortsDislike(getDislikeButton());
     clearNativeLikeForSyntheticDislike(action, previousState, syntheticShortsDislike);
     sendVote(transition.value);
-    storedData.likes = counts.likes;
-    storedData.dislikes = counts.dislikes;
+    if (hasCounts) {
+      Object.assign(storedData, applyVoteTransitionCounts(storedData.likes, storedData.dislikes, transition));
+    }
     storedData.previousState = transition.nextState;
     if (syntheticShortsDislike) {
       setSyntheticShortsDislikePressed(transition.nextState === DISLIKED_STATE);
