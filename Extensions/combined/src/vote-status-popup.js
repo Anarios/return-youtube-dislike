@@ -6,7 +6,7 @@ import {
   requestFeaturePermission,
 } from "./core-data-consent";
 import { isPrivateBrowsingContext } from "./private-browsing";
-import { closeToolbarPopup, openConsentPageInTab } from "./toolbar-popup";
+import { closeToolbarPopup, openVoteConsentPageInTab } from "./toolbar-popup";
 import { rememberVoteSubmissionIntent, withdrawVoteSubmissionIntent } from "./vote-submission-intent";
 import {
   allowVoteSubmission,
@@ -38,12 +38,10 @@ function initVoteStatusPopup() {
 
   // This button does not name the data, so without Firefox's own question the consent page has to.
   async function continueOnConsentPage() {
-    if (submissionDisabled) rememberVoteSubmissionIntent();
     try {
-      await openConsentPageInTab("voteOptIn");
+      await openVoteConsentPageInTab({ allowVoteSubmission: submissionDisabled });
       closeToolbarPopup();
     } catch (_) {
-      if (submissionDisabled) withdrawVoteSubmissionIntent();
       status.textContent = message("consent_error_status");
     }
   }

@@ -98,16 +98,23 @@ describe("popup notice when likes and dislikes are not counted", () => {
       expect(card().hidden).toBe(false);
     });
 
-    test("a consent page that cannot open leaves the popup usable and withdraws the switch intent", async () => {
+    test("with the switch on, the consent page is told to turn vote sharing on", async () => {
+      await open({ listed: false, switchOn: true });
+      action().click();
+      await flush();
+      expect(chrome.tabs.create.mock.calls).toEqual([
+        [{ url: "moz-extension://fixture/consent.html?feature=voteOptIn&submission=allow", active: true }],
+      ]);
+      expect(chrome.runtime.sendMessage).not.toHaveBeenCalled();
+      expect(chrome.storage.sync.set).not.toHaveBeenCalled();
+    });
+
+    test("a consent page that cannot open leaves the popup usable", async () => {
       await open({ toolbar: true, listed: false, switchOn: true });
       const close = jest.spyOn(window, "close").mockImplementation(() => {});
       chrome.tabs.create.mockRejectedValueOnce(new Error("Tab could not open"));
       action().click();
       await flush();
-      expect(chrome.runtime.sendMessage.mock.calls).toEqual([
-        [{ message: "ryd_vote_switch_on_grant" }],
-        [{ message: "ryd_vote_switch_on_grant", withdraw: true }],
-      ]);
       expect(result().textContent).toBe("consent_error_status");
       expect(close).not.toHaveBeenCalled();
       action().click();
