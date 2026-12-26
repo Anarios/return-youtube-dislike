@@ -1,5 +1,6 @@
 import {
   FEATURE_DATA_PERMISSIONS,
+  expectsNativeDataPrompt,
   hasFeaturePermission,
   onDataPermissionsChanged,
   requestFeaturePermission,
@@ -48,7 +49,7 @@ function initVoteStatusPopup() {
     if (switchIntent) rememberVoteSubmissionIntent();
     action.disabled = true;
     status.textContent = message("consent_prompt_status");
-    closeToolbarPopup();
+    if (expectsNativeDataPrompt()) closeToolbarPopup();
     void (async () => {
       try {
         const allowed = await request;

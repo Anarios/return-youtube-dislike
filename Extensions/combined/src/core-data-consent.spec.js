@@ -1,5 +1,6 @@
 import {
   FEATURE_DATA_PERMISSIONS,
+  expectsNativeDataPrompt,
   fetchWithCoreConsent,
   fetchWithFeatureConsent,
   hasFeaturePermission,
@@ -118,10 +119,16 @@ describe("Firefox feature data permissions", () => {
 
   describe("when Firefox does not list data permissions", () => {
     let stored;
+    let listed;
     beforeEach(() => {
       stored = {};
+      listed = false;
       const onChanged = event();
-      browser.permissions.getAll.mockImplementation(async () => ({ permissions: ["storage"], origins: [] }));
+      browser.permissions.getAll.mockImplementation(async () => ({
+        permissions: ["storage"],
+        origins: [],
+        ...(listed ? { data_collection: [...granted] } : {}),
+      }));
       browser.storage = {
         onChanged,
         local: {
@@ -170,12 +177,62 @@ describe("Firefox feature data permissions", () => {
       expect(await hasFeaturePermission("counts")).toBe(false);
     });
 
-    test("Firefox's own list wins once it is available again", async () => {
+    test("a grant that Firefox's list lacks stays withdrawn when the list is omitted again", async () => {
       browser.permissions.request.mockResolvedValue(true);
       await requestFeaturePermission("voteOptIn");
-      granted = [];
-      browser.permissions.getAll.mockImplementation(async () => ({ data_collection: [...granted] }));
+      listed = true;
+      granted = ["websiteActivity", "websiteContent", "authenticationInfo"];
       expect(await hasFeaturePermission("counts")).toBe(false);
+
+      listed = false;
+      expect(await hasFeaturePermission("counts")).toBe(false);
+      expect(await hasFeaturePermission("voting")).toBe(false);
+      expect(await hasFeaturePermission("likeCount")).toBe(true);
+      expect(await hasFeaturePermission("account")).toBe(false);
+      await expect(
+        fetchWithCoreConsent("https://api.example/votes?videoId=abcdefghijk", {}, fetchImpl),
+      ).rejects.toThrow();
+      expect(fetchImpl).not.toHaveBeenCalled();
+    });
+
+    test("a complete list leaves the remembered grants in place", async () => {
+      browser.permissions.request.mockResolvedValue(true);
+      await requestFeaturePermission("voteOptIn");
+      listed = true;
+      granted = [...allCategories];
+      expect(await hasFeaturePermission("counts")).toBe(true);
+      expect(browser.storage.local.set).toHaveBeenCalledTimes(1);
+      listed = false;
+      expect(await hasFeaturePermission("voting")).toBe(true);
+    });
+
+    test.each([true, false])("a reported removal is dropped while the list is available: %s", async (whileListed) => {
+      const unsubscribe = onDataPermissionsChanged(() => {});
+      browser.permissions.request.mockResolvedValue(true);
+      await requestFeaturePermission("voteOptIn");
+      listed = whileListed;
+      browser.permissions.onRemoved.emit({ data_collection: ["browsingActivity"] });
+      await flush();
+      listed = false;
+      expect(await hasFeaturePermission("counts")).toBe(false);
+      expect(await hasFeaturePermission("likeCount")).toBe(true);
+      unsubscribe();
+      expect(browser.permissions.onRemoved.size()).toBe(0);
+    });
+
+    test("overlapping grants are all kept", async () => {
+      browser.permissions.request.mockResolvedValue(true);
+      await Promise.all([requestFeaturePermission("voteOptIn"), requestFeaturePermission("account")]);
+      expect(await hasFeaturePermission("voteOptIn")).toBe(true);
+      expect(await hasFeaturePermission("account")).toBe(true);
+    });
+
+    test("no native prompt is expected", async () => {
+      await hasFeaturePermission("counts");
+      expect(expectsNativeDataPrompt()).toBe(false);
+      listed = true;
+      await hasFeaturePermission("counts");
+      expect(expectsNativeDataPrompt()).toBe(true);
     });
   });
 

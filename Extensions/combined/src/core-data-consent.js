@@ -10,6 +10,8 @@ const FEATURE_DATA_PERMISSIONS = Object.freeze({
 });
 
 const UNLISTED_GRANTS_KEY = "rydUnlistedDataGrants";
+let rememberedGrantsUpdate = Promise.resolve();
+let dataGrantsListed = true;
 
 function consentApi() {
   return typeof browser !== "undefined" ? browser : globalThis.chrome;
@@ -30,23 +32,52 @@ function coreConsentError() {
   return new DataConsentError();
 }
 
+async function readRememberedGrants(api) {
+  const stored = await api.storage?.local?.get(UNLISTED_GRANTS_KEY);
+  return stored?.[UNLISTED_GRANTS_KEY] ?? [];
+}
+
+function updateRememberedGrants(api, update) {
+  const pending = rememberedGrantsUpdate.then(async () => {
+    const before = await readRememberedGrants(api);
+    const after = update(before);
+    if (after.length !== before.length) await api.storage.local.set({ [UNLISTED_GRANTS_KEY]: after });
+  });
+  rememberedGrantsUpdate = pending.catch(() => {});
+  return pending;
+}
+
+function keepRememberedGrants(api, isKept) {
+  if (isPrivateBrowsingContext()) return Promise.resolve();
+  return updateRememberedGrants(api, (before) => before.filter(isKept)).catch(() => {});
+}
+
 // Firefox leaves data_collection out of the list when its data consent
 // preference is off, although it still answers permission requests. The answers
-// are kept here, because there is no other way to look them up later.
+// are kept here, because there is no other way to look them up later. Whenever
+// Firefox does list the permissions, its list replaces what was kept.
 async function readDataGrants(api) {
   const permissions = await api.permissions.getAll();
-  if (!permissions || Object.hasOwn(permissions, "data_collection")) {
-    return { listed: true, categories: permissions?.data_collection };
+  dataGrantsListed = !permissions || Object.hasOwn(permissions, "data_collection");
+  if (!dataGrantsListed) {
+    await rememberedGrantsUpdate;
+    return readRememberedGrants(api);
   }
-  const stored = await api.storage.local.get(UNLISTED_GRANTS_KEY);
-  return { listed: false, categories: stored?.[UNLISTED_GRANTS_KEY] ?? [] };
+  const listed = permissions?.data_collection;
+  if (Array.isArray(listed)) void keepRememberedGrants(api, (category) => listed.includes(category));
+  return listed;
 }
 
 async function rememberUnlistedGrant(categories) {
   const api = consentApi();
-  const grants = await readDataGrants(api);
-  if (grants.listed) return;
-  await api.storage.local.set({ [UNLISTED_GRANTS_KEY]: [...new Set([...grants.categories, ...categories])] });
+  await readDataGrants(api);
+  if (dataGrantsListed) return;
+  await updateRememberedGrants(api, (before) => [...new Set([...before, ...categories])]);
+}
+
+// Without the list there is no native prompt either: requests are answered at once.
+function expectsNativeDataPrompt() {
+  return dataGrantsListed;
 }
 
 async function hasFeaturePermission(feature, { queryBackground = true } = {}) {
@@ -61,7 +92,7 @@ async function hasFeaturePermission(feature, { queryBackground = true } = {}) {
     if (required.every((category) => requiredByManifest?.includes(category))) return true;
     if (api?.permissions) {
       if (typeof api.permissions.getAll !== "function") return false;
-      const { categories } = await readDataGrants(api);
+      const categories = await readDataGrants(api);
       return Array.isArray(categories) && required.every((category) => categories.includes(category));
     }
     if (queryBackground) {
@@ -103,6 +134,10 @@ function onDataPermissionsChanged(listener) {
     const values = categories(value);
     if (values.length) listener({ added: [], removed: values });
   };
+  const permissionsRemoved = (value) => {
+    removed(value);
+    void keepRememberedGrants(api, (category) => !categories(value).includes(category));
+  };
   const storageChanged = (changes, area) => {
     const change = area === "local" ? changes?.[UNLISTED_GRANTS_KEY] : null;
     if (!change) return;
@@ -121,11 +156,11 @@ function onDataPermissionsChanged(listener) {
   };
   if (typeof api?.permissions?.onRemoved?.addListener === "function") {
     api.permissions.onAdded?.addListener?.(added);
-    api.permissions.onRemoved.addListener(removed);
+    api.permissions.onRemoved.addListener(permissionsRemoved);
     api.storage?.onChanged?.addListener?.(storageChanged);
     return () => {
       api.permissions.onAdded?.removeListener?.(added);
-      api.permissions.onRemoved.removeListener?.(removed);
+      api.permissions.onRemoved.removeListener?.(permissionsRemoved);
       api.storage?.onChanged?.removeListener?.(storageChanged);
     };
   }
@@ -262,6 +297,7 @@ export {
   FEATURE_DATA_PERMISSIONS,
   consentApi,
   coreConsentError,
+  expectsNativeDataPrompt,
   fetchWithCoreConsent,
   fetchWithFeatureConsent,
   hasFeaturePermission,

@@ -22,6 +22,7 @@ describe("popup notice when likes and dislikes are not counted", () => {
     switchOn = false,
     privateBrowsing = false,
     toolbar = false,
+    listed = true,
   } = {}) {
     jest.resetModules();
     document.body.innerHTML = fs.readFileSync(path.join(__dirname, "../popup.html"), "utf8");
@@ -58,7 +59,7 @@ describe("popup notice when likes and dislikes are not counted", () => {
         },
       },
       permissions: {
-        getAll: jest.fn(async () => ({ data_collection: [...grants] })),
+        getAll: jest.fn(async () => (listed ? { data_collection: [...grants] } : { permissions: [] })),
         request: jest.fn(async ({ data_collection }) => {
           if (failRequest) throw new Error("prompt failed");
           if (decline) return false;
@@ -70,11 +71,32 @@ describe("popup notice when likes and dislikes are not counted", () => {
         onRemoved: { addListener: (listener) => removed.push(listener), removeListener: jest.fn() },
       },
     };
+    if (!listed) {
+      const stored = {};
+      browser.storage.local = {
+        get: jest.fn(async () => ({ ...stored })),
+        set: jest.fn(async (values) => Object.assign(stored, values)),
+      };
+    }
     require("./vote-status-popup").initVoteStatusPopup();
     await flush();
   }
 
-  afterEach(() => {
+  test("keeps the toolbar popup open until the grant is saved when Firefox answers without a prompt", async () => {
+    await open({ toolbar: true, listed: false });
+    const close = jest.spyOn(window, "close").mockImplementation(() => {});
+    action().click();
+    await flush();
+    expect(browser.storage.local.set).toHaveBeenCalledWith({
+      rydUnlistedDataGrants: ["browsingActivity", "websiteActivity", "websiteContent"],
+    });
+    expect(close).not.toHaveBeenCalled();
+    expect(card().hidden).toBe(true);
+    close.mockRestore();
+  });
+
+  afterEach(async () => {
+    await flush();
     jest.restoreAllMocks();
     history.replaceState({}, "", "/");
     delete global.browser;
