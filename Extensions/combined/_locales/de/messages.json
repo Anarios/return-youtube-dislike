@@ -300,7 +300,7 @@
     "message": "$1 Dislikes"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "$1 Interaktionen aus $2 Ländern erfasst ($3 Abstimmende)"
+    "message": "$1 Interaktionen aus $2 Ländern erfasst"
   },
   "premiumAnalytics_countsHelp": {
     "message": "Die Rohzahlen umfassen alle Stimmen von Erweiterungsnutzern. Diese Summen umfassen nur den angezeigten Zeitraum."

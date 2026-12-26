@@ -300,7 +300,7 @@
     "message": "$1 dislajků"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Zaznamenáno $1 interakcí z $2 zemí (počet hlasujících: $3)"
+    "message": "Zaznamenáno $1 interakcí z $2 zemí"
   },
   "premiumAnalytics_countsHelp": {
     "message": "Hrubé počty zahrnují všechny hlasy uživatelů rozšíření. Tyto součty zahrnují jen zobrazené dny."

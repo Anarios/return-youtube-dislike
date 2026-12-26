@@ -300,7 +300,7 @@
     "message": "$1 no me gusta"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Se capturaron $1 interacciones de $2 países ($3 votantes)"
+    "message": "Se capturaron $1 interacciones de $2 países"
   },
   "premiumAnalytics_countsHelp": {
     "message": "Los recuentos brutos incluyen todos los votos de los usuarios de la extensión. Estos totales incluyen solo las fechas mostradas."

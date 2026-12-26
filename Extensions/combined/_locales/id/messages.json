@@ -300,7 +300,7 @@
     "message": "$1 tidak suka"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Tercatat $1 interaksi dari $2 negara ($3 pemberi suara)"
+    "message": "Tercatat $1 interaksi dari $2 negara"
   },
   "premiumAnalytics_countsHelp": {
     "message": "Jumlah mentah mencakup semua suara dari pengguna ekstensi. Total ini hanya mencakup tanggal yang ditampilkan."

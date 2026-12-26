@@ -321,7 +321,7 @@
     "message": "$1 nevšečkov"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Zajetih $1 odzivov iz $2 držav (število glasovalcev: $3)"
+    "message": "Zajetih $1 odzivov iz $2 držav"
   },
   "premiumAnalytics_countsHelp": {
     "message": "Neobdelana števila zajemajo vse glasove uporabnikov razširitve. Te vsote zajemajo samo prikazane datume."

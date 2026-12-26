@@ -119,6 +119,8 @@ function collapseExpandedChart() {
 function clearAnalytics() {
   analyticsState.result = null;
   analyticsState.shownRange = null;
+  analyticsState.latestCountries = [];
+  analyticsState.latestSubdivisions = [];
   disposeCharts();
   clearPanelContent();
   applyResultState();

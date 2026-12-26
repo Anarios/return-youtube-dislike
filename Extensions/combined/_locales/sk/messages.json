@@ -321,7 +321,7 @@
     "message": "Dislajky: $1"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Zaznamenané interakcie: $1 · Krajiny: $2 · Hlasujúci: $3"
+    "message": "Zaznamenané interakcie: $1 · Krajiny: $2"
   },
   "premiumAnalytics_countsHelp": {
     "message": "Nespracované počty zahŕňajú všetky hlasy používateľov rozšírenia. Tieto súčty zahŕňajú iba zobrazené dni."

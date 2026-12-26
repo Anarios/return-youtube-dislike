@@ -366,13 +366,50 @@ describe("premiumAnalytics", () => {
     updatePremiumSession({ token: "renewed", active: true, membershipTier: "premium" });
     await flushPromises();
     expect(fetch).not.toHaveBeenCalled();
-    expect(mockLoadRawCounts).toHaveBeenLastCalledWith("video123456");
 
     storage.listener(opened, "sync");
     storage.listener(opened, "sync");
     await flushPromises();
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(fetch.mock.calls[0][0]).toContain("video123456");
+  });
+
+  it.each([
+    ["hidden", { premiumAnalyticsView: "hidden" }],
+    ["dismissed", { hidePremiumTeaser: true }],
+  ])("loads raw counts for a %s panel only when it is shown again", (_name, saved) => {
+    mockGetVideoId.mockReturnValue(WATCH_VIDEO_ID);
+    const storage = useStorage(saved);
+    initPremiumAnalytics();
+    expect(mockLoadRawCounts).not.toHaveBeenCalled();
+    storage.read();
+    openVideo("video123456");
+    openVideo("video123456");
+    updatePremiumSession({ token: "renewed", active: true, membershipTier: "premium" });
+    expect(mockLoadRawCounts).not.toHaveBeenCalled();
+
+    const shown = { premiumAnalyticsView: { newValue: "raw" }, hidePremiumTeaser: { newValue: false } };
+    storage.listener(shown, "sync");
+    expect(mockLoadRawCounts).toHaveBeenCalledTimes(1);
+    expect(mockLoadRawCounts).toHaveBeenCalledWith("video123456");
+  });
+
+  it("forgets the countries of the old range before the map is redrawn for a new one", async () => {
+    initOnWatchPage();
+    requestAnalytics();
+    await flushPromises();
+    analyticsState.latestCountries = [{ countryCode: "PL", likes: 9, dislikes: 1 }];
+    analyticsState.latestSubdivisions = [{ countryCode: "US", likes: 9, dislikes: 1 }];
+    mockRenderMap.mockClear();
+    fetch.mockReturnValue(new Promise(() => {}));
+    const { onRangePreset, onModeChange } = mockConfigurePanelCallbacks.mock.calls.at(-1)[0];
+
+    onRangePreset(30);
+    onModeChange("likes");
+
+    expect(mockRenderMap).toHaveBeenCalledTimes(1);
+    expect(analyticsState.latestCountries).toEqual([]);
+    expect(analyticsState.latestSubdivisions).toEqual([]);
   });
 
   it("cancels a running request when the next video opens behind a collapsed panel", () => {

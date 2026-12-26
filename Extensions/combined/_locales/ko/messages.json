@@ -300,7 +300,7 @@
     "message": "싫어요 $1개"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "$2개 국가에서 투표자 $3명의 상호작용 $1건 수집"
+    "message": "$2개 국가에서 상호작용 $1건 수집"
   },
   "premiumAnalytics_countsHelp": {
     "message": "원시 수에는 확장 프로그램 사용자의 모든 투표가 포함됩니다. 이 합계에는 표시된 기간의 투표만 포함됩니다."

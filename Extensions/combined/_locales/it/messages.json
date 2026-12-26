@@ -300,7 +300,7 @@
     "message": "$1 Non mi piace"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Registrate $1 interazioni da $2 paesi ($3 votanti)"
+    "message": "Registrate $1 interazioni da $2 paesi"
   },
   "premiumAnalytics_countsHelp": {
     "message": "I conteggi grezzi comprendono tutti i voti degli utenti dell’estensione. Questi totali comprendono solo le date mostrate."

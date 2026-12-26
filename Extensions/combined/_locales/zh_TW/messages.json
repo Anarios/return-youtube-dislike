@@ -300,7 +300,7 @@
     "message": "$1 次不喜歡"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "已記錄 $1 次互動，來自 $2 個國家（$3 位投票者）"
+    "message": "已記錄 $1 次互動，來自 $2 個國家"
   },
   "premiumAnalytics_countsHelp": {
     "message": "原始數包含擴充功能使用者的所有投票。這裡的總數只包含所示日期內的投票。"

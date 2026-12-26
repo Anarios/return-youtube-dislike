@@ -55,6 +55,11 @@ function isPanelOpen() {
   return analyticsState.panelView === "full" && !analyticsState.panelDismissed;
 }
 
+function loadVisibleRawCounts() {
+  const { preferencesLoaded, panelView, panelDismissed, currentVideoId } = analyticsState;
+  if (preferencesLoaded && panelView !== "hidden" && !panelDismissed) loadRawCounts(currentVideoId);
+}
+
 function hasNoAnswer() {
   return analyticsState.result === null && !analyticsState.isLoading;
 }
@@ -70,6 +75,7 @@ function applyPanelPreferences(view, dismissed) {
     if (cancelAnalyticsRequests()) postponeAnalytics();
   }
   applyPanelView();
+  loadVisibleRawCounts();
   if (isPanelOpen()) {
     resizeCharts();
     if (analyticsState.requestPending || (!wasOpen && hasNoAnswer())) loadAnalytics();
@@ -214,7 +220,7 @@ function handleNavigation() {
 
   if (videoId === analyticsState.currentVideoId) {
     if (restorePanel()) loadAnalytics();
-    loadRawCounts(videoId);
+    loadVisibleRawCounts();
     return;
   }
 
@@ -227,7 +233,7 @@ function handleNavigation() {
     ensurePanel();
   }
   loadAnalytics();
-  loadRawCounts(videoId);
+  loadVisibleRawCounts();
 }
 
 function handleRangePreset(rangeDays) {
@@ -399,7 +405,7 @@ function updatePremiumSession({ token, active, membershipTier }) {
 
   if ((tokenChanged || activated || panelReplaced) && analyticsState.currentVideoId) {
     loadAnalytics();
-    loadRawCounts(analyticsState.currentVideoId);
+    loadVisibleRawCounts();
   }
 }
 

@@ -300,7 +300,7 @@
     "message": "$1 bəyənməmə"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "$2 ölkədən $3 səsverənin $1 qarşılıqlı əlaqəsi qeydə alındı"
+    "message": "$2 ölkədən $1 qarşılıqlı əlaqə qeydə alındı"
   },
   "premiumAnalytics_countsHelp": {
     "message": "Xam saylar uzantı istifadəçilərinin bütün səslərini əhatə edir. Bu cəmlər yalnız göstərilən tarixləri əhatə edir."

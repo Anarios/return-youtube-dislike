@@ -321,7 +321,7 @@
     "message": "$1 mentions Je n’aime pas"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "$1 interactions enregistrées depuis $2 pays ($3 votants)"
+    "message": "$1 interactions enregistrées depuis $2 pays"
   },
   "premiumAnalytics_countsHelp": {
     "message": "Les nombres bruts couvrent tous les votes des utilisateurs de l’extension. Ces totaux ne couvrent que les dates affichées."

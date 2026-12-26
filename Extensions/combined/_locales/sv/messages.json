@@ -300,7 +300,7 @@
     "message": "$1 ogilla-markeringar"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Registrerade $1 interaktioner från $2 länder ($3 röstande)"
+    "message": "Registrerade $1 interaktioner från $2 länder"
   },
   "premiumAnalytics_countsHelp": {
     "message": "De råa antalen omfattar alla röster från tilläggets användare. De här summorna omfattar bara de datum som visas."

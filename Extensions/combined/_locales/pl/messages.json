@@ -321,7 +321,7 @@
     "message": "$1 niepolubień"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Zarejestrowano $1 interakcji z $2 krajów (liczba głosujących: $3)"
+    "message": "Zarejestrowano $1 interakcji z $2 krajów"
   },
   "premiumAnalytics_countsHelp": {
     "message": "Surowe liczby obejmują wszystkie głosy użytkowników rozszerzenia. Te sumy obejmują tylko pokazane daty."

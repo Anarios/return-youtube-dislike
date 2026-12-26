@@ -321,7 +321,7 @@
     "message": "$1 dislikes"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Captured $1 interactions from $2 countries ($3 voters)"
+    "message": "Captured $1 interactions from $2 countries"
   },
   "premiumAnalytics_countsHelp": {
     "message": "Raw counts cover all votes by extension users. These totals cover only the dates shown."

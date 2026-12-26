@@ -300,7 +300,7 @@
     "message": "$1 lượt không thích"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Đã ghi nhận $1 tương tác từ $2 quốc gia ($3 người đánh giá)"
+    "message": "Đã ghi nhận $1 tương tác từ $2 quốc gia"
   },
   "premiumAnalytics_countsHelp": {
     "message": "Số liệu thô gồm mọi lượt đánh giá của người dùng tiện ích. Các tổng này chỉ gồm những ngày được hiển thị."

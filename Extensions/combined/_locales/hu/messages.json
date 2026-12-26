@@ -300,7 +300,7 @@
     "message": "$1 nem tetszés"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "$2 országból $3 szavazó $1 interakciója rögzítve"
+    "message": "$2 országból $1 interakció rögzítve"
   },
   "premiumAnalytics_countsHelp": {
     "message": "A nyers számok a bővítmény felhasználóinak összes szavazatát tartalmazzák. Ezek az összegek csak a megjelenített napokra vonatkoznak."

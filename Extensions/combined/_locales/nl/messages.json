@@ -300,7 +300,7 @@
     "message": "$1 dislikes"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "$1 interacties vastgelegd uit $2 landen ($3 stemmers)"
+    "message": "$1 interacties vastgelegd uit $2 landen"
   },
   "premiumAnalytics_countsHelp": {
     "message": "De ruwe tellingen omvatten alle stemmen van extensiegebruikers. Deze totalen omvatten alleen de getoonde datums."

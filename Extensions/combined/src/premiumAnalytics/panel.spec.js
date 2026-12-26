@@ -349,7 +349,7 @@ describe("premiumAnalytics.panel", () => {
 
     expect(likes?.textContent).toBe(getMessage("premiumAnalytics_totalsLikes", ["1,200"]));
     expect(dislikes?.textContent).toBe(getMessage("premiumAnalytics_totalsDislikes", ["300"]));
-    expect(summaryMeta?.textContent?.trim()).toBe("Captured 1,500 interactions from 12 countries (45 voters)");
+    expect(summaryMeta?.textContent?.trim()).toBe("Captured 1,500 interactions from 12 countries");
     expect(footer.querySelector(".ryd-analytics__counts-help").textContent).toBe(
       "Raw counts cover all votes by extension users. These totals cover only the dates shown.",
     );

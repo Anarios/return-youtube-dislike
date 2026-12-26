@@ -300,7 +300,7 @@
     "message": "$1 件の低評価"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "$2 か国・$3 人の投票者から $1 件のインタラクションを記録"
+    "message": "$2 か国から $1 件のインタラクションを記録"
   },
   "premiumAnalytics_countsHelp": {
     "message": "未加工の数には、拡張機能ユーザーのすべての投票が含まれます。この合計には、表示中の期間の投票だけが含まれます。"

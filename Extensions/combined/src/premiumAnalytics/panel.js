@@ -187,13 +187,11 @@ export function renderSummary(summary) {
   const dislikes = sanitizeCount(summary.totalDislikes);
   const totalInteractions = likes + dislikes;
   const countries = sanitizeCount(summary.countriesRepresented);
-  const voters = sanitizeCount(summary.uniqueIps);
   const periodLabel = formatShownDates() || formatRangeWindowLabel(resolveRangeAnchor());
   const formattedLikes = likes.toLocaleString();
   const formattedDislikes = dislikes.toLocaleString();
   const formattedInteractions = totalInteractions.toLocaleString();
   const formattedCountries = countries.toLocaleString();
-  const formattedVoters = voters.toLocaleString();
 
   const periodMarkup = periodLabel
     ? `<span class="ryd-analytics__period-label">${localize("premiumAnalytics_selectedPeriod", [periodLabel])}</span>`
@@ -212,7 +210,7 @@ export function renderSummary(summary) {
       </div>
     </div>
     <div class="ryd-analytics__summary-meta">
-      ${localize("premiumAnalytics_summaryMeta", [formattedInteractions, formattedCountries, formattedVoters])}
+      ${localize("premiumAnalytics_summaryMeta", [formattedInteractions, formattedCountries])}
     </div>
     <div class="ryd-analytics__counts-help">${localize("premiumAnalytics_countsHelp")}</div>
   `;
