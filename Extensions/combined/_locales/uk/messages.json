@@ -69,7 +69,7 @@
     "message": "Формат значень:"
   },
   "patreonLoggedOutMessage": {
-    "message": "Преміум‑функції доступні прихильникам на Patreon"
+    "message": "Учасники рівня Commenter можуть писати коментарі RYD. Учасники рівня Premium також отримують аналітику відео."
   },
   "patreonLogin": {
     "message": "Увійти через Patreon"
@@ -300,7 +300,16 @@
     "message": "$1 дизлайків"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Зафіксовано $1 взаємодій із $2 країн ($3 унікальних IP)"
+    "message": "Зафіксовано $1 взаємодій із $2 країн"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Необроблені числа охоплюють усі голоси користувачів розширення. Ці підсумки охоплюють лише показані дати."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "За цей період недостатньо голосів для графіка чи карти."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Голоси до $1 не мають дати й не показані."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Голоси за годину"
@@ -338,14 +347,8 @@
   "premiumAnalytics_loading": {
     "message": "Завантаження аналітики…"
   },
-  "premiumAnalytics_errorReauth": {
-    "message": "Повторно авторизуйте Patreon, щоб розблокувати аналітику."
-  },
   "premiumAnalytics_errorInactive": {
-    "message": "Преміальна аналітика доступна активним підтримувачам на Patreon."
-  },
-  "premiumAnalytics_errorSession": {
-    "message": "Сесія завершилася. Увійдіть з Patreon ще раз."
+    "message": "Ми не знайшли підписку Premium для цього акаунта. Щойно приєдналися або підвищили рівень? Перевірте підписку ще раз у вікні розширення."
   },
   "premiumAnalytics_errorBackend": {
     "message": "Сервіс аналітики зараз недоступний."
@@ -418,9 +421,6 @@
   },
   "premiumTeaser_statusError": {
     "message": "Наразі не вдалося завантажити дані про дизлайки. Спробуйте оновити сторінку."
-  },
-  "premiumTierNotice_message": {
-    "message": "У вашому членстві Patreon немає рівня Premium. Оновіть свій внесок, щоб відкрити розширену відеоаналітику."
   },
   "changelog_cta_primary": {
     "message": "Оновлення на Patreon"
@@ -980,9 +980,6 @@
   "consent_voter_timing": {
     "message": "Ідентифікатор голосування надсилається лише під час оцінювання чи реакції. Ваші реакції на коментарі запам’ятовуються на цьому пристрої."
   },
-  "popup_saved_account_unverified": {
-    "message": "Не вдалося перевірити збережений обліковий запис. Відкрийте спливне вікно знову, щоб повторити спробу."
-  },
   "popup_signin_next_click": {
     "message": "Потрібне ще одне натискання: виберіть кнопку входу нижче, щоб переглянути дозволи облікового запису у Firefox та продовжити."
   },
@@ -1039,5 +1036,26 @@
   },
   "data_consent_scope": {
     "message": "RYD працює лише на YouTube. Цей дозвіл не дає йому доступу до жодного іншого сайту."
+  },
+  "signInEnded_message": {
+    "message": "Термін вашого входу завершився. Увійдіть знову, щоб продовжити."
+  },
+  "signInEnded_action": {
+    "message": "Увійти знову"
+  },
+  "membershipRefresh_hint": {
+    "message": "Уже приєдналися або підвищили рівень?"
+  },
+  "membershipRefresh_action": {
+    "message": "Перевірити підписку ще раз"
+  },
+  "memberships_link": {
+    "message": "Переглянути підписки"
+  },
+  "discussion_suspended": {
+    "message": "Ваш доступ до коментування призупинено. Ви все ще можете читати й реагувати."
+  },
+  "discussion_hiddenByModerator": {
+    "message": "Приховано модератором"
   }
 }

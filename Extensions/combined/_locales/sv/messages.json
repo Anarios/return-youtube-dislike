@@ -69,7 +69,7 @@
     "message": "Sifforformat:"
   },
   "patreonLoggedOutMessage": {
-    "message": "Premiumfunktioner är tillgängliga för Patreon‑stödjare"
+    "message": "Commenter-medlemmar kan skriva RYD-kommentarer. Premium-medlemmar får även videoanalys."
   },
   "patreonLogin": {
     "message": "Logga in med Patreon"
@@ -123,7 +123,7 @@
     "message": "Patreon‑användare"
   },
   "reformatLikes": {
-    "message": "Omformatera som siffror"
+    "message": "Formatera om antalet gilla-markeringar"
   },
   "reformatLikesHover": {
     "message": "Gör formatet på gilla och ogilla konsekvent."
@@ -300,7 +300,16 @@
     "message": "$1 ogilla-markeringar"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Registrerade $1 interaktioner från $2 länder ($3 unika IP-adresser)"
+    "message": "Registrerade $1 interaktioner från $2 länder"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "De råa antalen omfattar alla röster från tilläggets användare. De här summorna omfattar bara de datum som visas."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "Det finns inte tillräckligt med röster under perioden för ett diagram eller en karta."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Röster före $1 saknar datum och visas inte."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Röster per timme"
@@ -338,14 +347,8 @@
   "premiumAnalytics_loading": {
     "message": "Läser in insikter…"
   },
-  "premiumAnalytics_errorReauth": {
-    "message": "Auktorisera Patreon igen för att låsa upp analyserna."
-  },
   "premiumAnalytics_errorInactive": {
-    "message": "Premiumanalyser är tillgängliga för aktiva Patreon-supportrar."
-  },
-  "premiumAnalytics_errorSession": {
-    "message": "Sessionen har gått ut. Logga in igen med Patreon."
+    "message": "Vi hittade inget Premium-medlemskap för det här kontot. Har du precis gått med eller uppgraderat? Kontrollera ditt medlemskap igen i tilläggets popup-fönster."
   },
   "premiumAnalytics_errorBackend": {
     "message": "Analyssystemet är inte tillgängligt just nu."
@@ -419,9 +422,6 @@
   "premiumTeaser_statusError": {
     "message": "Ogilla-data kunde inte läsas in. Försök att ladda om sidan."
   },
-  "premiumTierNotice_message": {
-    "message": "Ditt Patreon-medlemskap innehåller inte Premium-nivån. Uppgradera ditt stöd för att låsa upp avancerad videoanalys."
-  },
   "changelog_cta_primary": {
     "message": "Uppgradera på Patreon"
   },
@@ -450,7 +450,7 @@
     "message": "Platshållare: länders topplista"
   },
   "changelog_upgrade_step1": {
-    "message": "Öppna popup-fönstret Returnera YouTube ogillar och logga in med Patreon."
+    "message": "Öppna popupfönstret för Return YouTube Dislike och logga in med Patreon."
   },
   "changelog_support_heading": {
     "message": "Behöver du en hand?"
@@ -459,7 +459,7 @@
     "message": "Vi finns här om du har problem – ta med dina frågor till supportdokumenten eller communityn."
   },
   "changelog_support_contact": {
-    "message": "Fråga samhället"
+    "message": "Fråga communityn"
   },
   "hideClutterButtons": {
     "message": "Dölj onödiga knappar"
@@ -980,9 +980,6 @@
   "consent_voter_timing": {
     "message": "Ditt röstnings-ID skickas bara när du röstar eller reagerar. Dina egna reaktioner på kommentarer sparas på den här enheten."
   },
-  "popup_saved_account_unverified": {
-    "message": "Det gick inte att verifiera ditt sparade konto. Öppna popupfönstret igen för att försöka på nytt."
-  },
   "popup_signin_next_click": {
     "message": "Ytterligare ett klick behövs: välj din inloggningsknapp nedan för att granska Firefox kontobehörigheter och fortsätta."
   },
@@ -1039,5 +1036,26 @@
   },
   "data_consent_scope": {
     "message": "RYD fungerar bara på YouTube. Att tillåta detta ger inte RYD åtkomst till någon annan webbplats."
+  },
+  "signInEnded_message": {
+    "message": "Din inloggning har gått ut. Logga in igen för att fortsätta."
+  },
+  "signInEnded_action": {
+    "message": "Logga in igen"
+  },
+  "membershipRefresh_hint": {
+    "message": "Har du redan gått med eller uppgraderat?"
+  },
+  "membershipRefresh_action": {
+    "message": "Kontrollera medlemskapet igen"
+  },
+  "memberships_link": {
+    "message": "Visa medlemskap"
+  },
+  "discussion_suspended": {
+    "message": "Din möjlighet att kommentera är avstängd. Du kan fortfarande läsa och reagera."
+  },
+  "discussion_hiddenByModerator": {
+    "message": "Dold av en moderator"
   }
 }

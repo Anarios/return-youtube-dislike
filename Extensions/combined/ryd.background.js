@@ -3,6 +3,15 @@ import { createVoteClient } from "../common/vote-client";
 import { getClientDetails } from "./src/client-details";
 import { createBrowserCredentialStore } from "./src/vote-client-adapter";
 import { loginWithGitHub } from "./src/github-auth";
+import {
+  ACCOUNT_SESSION_KEYS,
+  SESSION_REJECTED_MESSAGE,
+  SIGN_IN_AGAIN_HASH,
+  SIGN_IN_AGAIN_MESSAGE,
+  accountProvider,
+  isPremiumMember,
+  isSignInEnded,
+} from "./src/account-session";
 import { createDiscussionBackground } from "./src/discussion-background";
 import { fetchWithAccountConsent } from "./src/account-data-consent";
 import { isFirefoxExtension, isNormalMessageSender } from "./src/private-browsing";
@@ -25,7 +34,6 @@ const defaultIconName = config.defaultIconName;
 let api;
 const CHANGELOG_STORAGE_KEY = "lastShownChangelogVersion";
 const DATA_PERMISSIONS_MIGRATION_KEY = "featureDataPermissionsMigrated";
-const ACCOUNT_SESSION_KEYS = ["patreonAuthenticated", "patreonUser", "patreonSessionToken"];
 
 /** stores extension's global config */
 let extConfig = { ...config.defaultExtConfig };
@@ -110,12 +118,22 @@ const discussionBackground = createDiscussionBackground({
   accountFetchImpl: fetchWithAccountConsent,
   hasConsent: () => hasFeaturePermission("account", { queryBackground: false }),
   hasFeatureConsent: (feature) => hasFeaturePermission(feature, { queryBackground: false }),
+  onAccountRejected: (sessionToken) => {
+    applyPatreonVerification({ message: SESSION_REJECTED_MESSAGE, sessionToken }).catch((error) =>
+      console.debug("Rejected session could not be saved", error),
+    );
+  },
 });
 discussionBackground.initialize();
 
 initExtConfig();
 
-function broadcastPatreonStatus(authenticated, user, sessionToken, { generation, verificationEpoch } = {}) {
+function broadcastPatreonStatus(
+  authenticated,
+  user,
+  sessionToken,
+  { generation, verificationEpoch, signInEnded = false } = {},
+) {
   const revision = ++patreonStatusRevision;
   chrome.tabs.query({}, (tabs) => {
     if (
@@ -143,6 +161,7 @@ function broadcastPatreonStatus(authenticated, user, sessionToken, { generation,
             authenticated,
             user: authenticated ? user : null,
             sessionToken: authenticated ? sessionToken : null,
+            ...(signInEnded ? { signInEnded } : {}),
           },
           () => {
             if (chrome.runtime.lastError) {
@@ -178,7 +197,8 @@ function handlePatreonAuthComplete(user, sessionToken, generation, done) {
 }
 
 function persistPatreonAuth(user, sessionToken, generation, done) {
-  queueAccountStorageMutation((complete) => {
+  queueAccountStorageMutation(async (complete) => {
+    const { patreonUser: previousUser } = await readStorage("sync", ["patreonUser"]);
     if (generation !== authenticationGeneration) {
       complete();
       return;
@@ -190,7 +210,8 @@ function persistPatreonAuth(user, sessionToken, generation, done) {
         patreonSessionToken: sessionToken,
       },
       () => {
-        if (chrome.runtime.lastError || generation !== authenticationGeneration) {
+        const gainedPremium = isPremiumMember(user) && !isPremiumMember(previousUser);
+        if (chrome.runtime.lastError || generation !== authenticationGeneration || !gainedPremium) {
           complete();
           return;
         }
@@ -226,7 +247,7 @@ function queueAccountStorageMutation(operation) {
 function clearPatreonAuth(done) {
   const generation = ++authenticationGeneration;
   accountVerificationEpoch++;
-  discussionBackground.clearSession(true);
+  discussionBackground.clearSession({ blockAccount: true });
   broadcastPatreonStatus(false, null, null, { generation });
   queueAccountStorageMutation((complete) => {
     chrome.storage.sync.remove(ACCOUNT_SESSION_KEYS, complete);
@@ -236,6 +257,17 @@ function clearPatreonAuth(done) {
       done?.();
     })
     .catch((error) => console.error("Account session cleanup failed", error));
+}
+
+function currentAccountStatus(stored) {
+  const authenticated = Boolean(stored.patreonAuthenticated && stored.patreonUser && stored.patreonSessionToken);
+  return {
+    authenticated,
+    user: authenticated ? stored.patreonUser : null,
+    token: authenticated ? stored.patreonSessionToken : null,
+    signInEnded: isSignInEnded(stored),
+    broadcast: true,
+  };
 }
 
 function applyPatreonVerification({ message, sessionToken, active, membershipTier }) {
@@ -252,19 +284,16 @@ function applyPatreonVerification({ message, sessionToken, active, membershipTie
     }
 
     const stored = await readStorage("sync", ACCOUNT_SESSION_KEYS);
+    const rejectedByPage = message === SESSION_REJECTED_MESSAGE;
     if (stored.patreonSessionToken !== sessionToken || !(await canApplyVerification())) {
-      complete();
+      complete(rejectedByPage ? currentAccountStatus(stored) : undefined);
       return;
     }
 
-    const signedOut = { authenticated: false, user: null, token: null, broadcast: true };
     const suspended = stored.patreonAuthenticated === false;
-    if (message === "patreon_session_expired") {
-      chrome.storage.sync.remove(ACCOUNT_SESSION_KEYS, () => complete(signedOut));
-      return;
-    }
-    if (message === "patreon_session_invalid") {
-      if (suspended) complete();
+    if (rejectedByPage || message === "patreon_session_expired" || message === "patreon_session_invalid") {
+      const signedOut = currentAccountStatus({ ...stored, patreonAuthenticated: false });
+      if (suspended) complete(rejectedByPage ? signedOut : undefined);
       else chrome.storage.sync.set({ patreonAuthenticated: false }, () => complete(signedOut));
       return;
     }
@@ -296,7 +325,10 @@ function applyPatreonVerification({ message, sessionToken, active, membershipTie
   }).then((account) => {
     if (!account || verificationEpoch !== accountVerificationEpoch) return;
     if (account.broadcast)
-      broadcastPatreonStatus(account.authenticated, account.user, account.token, { verificationEpoch });
+      broadcastPatreonStatus(account.authenticated, account.user, account.token, {
+        verificationEpoch,
+        signInEnded: account.signInEnded,
+      });
     if (account.revalidateDiscussion) discussionBackground.revalidateVerifiedSession(account.token).catch(() => {});
   });
 }
@@ -356,6 +388,85 @@ function getIdentityApi() {
   if (isFirefox() && browser.identity) return browser.identity;
   if (isChrome() && chrome.identity) return chrome.identity;
   return null;
+}
+
+function canStartSignIn() {
+  return typeof getIdentityApi()?.getRedirectURL === "function";
+}
+
+async function signIn(provider) {
+  const generation = ++authenticationGeneration;
+  try {
+    await requireCurrentAuthenticationConsent(generation);
+    if (!canStartSignIn()) return { success: false, error: "identity API not available" };
+    const redirectUri = getIdentityApi().getRedirectURL();
+    const authData =
+      provider === "github"
+        ? await loginWithGitHub({
+            fetchImpl: fetchWithAccountConsent,
+            redirectUri,
+            launchWebAuthFlow,
+            requireConsent: () => requireCurrentAuthenticationConsent(generation),
+          })
+        : await loginWithPatreon(redirectUri, generation);
+    if (!authData?.success) return { success: false, error: authData?.error || "OAuth exchange failed" };
+    const stored = await new Promise((resolve) =>
+      handlePatreonAuthComplete(authData.user, authData.sessionToken, generation, resolve),
+    );
+    return stored
+      ? { success: true, user: authData.user }
+      : { success: false, error: "authentication data consent removed" };
+  } catch (error) {
+    console.error(`${provider} sign-in failed`, error);
+    return { success: false, error: String(error?.message || error) };
+  }
+}
+
+async function loginWithPatreon(redirectUri, generation) {
+  const startResponse = await fetchWithAccountConsent(
+    getApiEndpoint(`/api/auth/oauth/login?redirectUri=${encodeURIComponent(redirectUri)}`),
+  );
+  const start = await startResponse.json();
+
+  await requireCurrentAuthenticationConsent(generation);
+  const { code, state } = extractOAuthParams(await launchWebAuthFlow(start.authUrl));
+  if (!code) throw new Error("No authorization code received");
+
+  await requireCurrentAuthenticationConsent(generation);
+  const exchangeResponse = await fetchWithAccountConsent(getApiEndpoint("/api/auth/oauth/exchange"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      code,
+      state,
+      expectedState: start.state,
+      redirectUri: start.redirectUri || redirectUri,
+    }),
+  });
+  return exchangeResponse.json();
+}
+
+async function signInAgain() {
+  const consented =
+    !usesFirefoxDataCollectionConsent() || (await hasAuthenticationDataPermission({ queryBackground: false }));
+  if (!consented || !canStartSignIn()) {
+    await openSignInPage();
+    return { success: true };
+  }
+  const { patreonUser } = await readStorage("sync", ["patreonUser"]);
+  const provider = accountProvider(patreonUser);
+  const { success, error } = await signIn(provider);
+  return { success, error, provider };
+}
+
+function openSignInPage() {
+  return new Promise((resolve, reject) => {
+    const url = `${api.runtime.getURL("popup.html")}${SIGN_IN_AGAIN_HASH}`;
+    chrome.tabs.create({ url, active: true }, () => {
+      if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message));
+      else resolve();
+    });
+  });
 }
 
 function launchWebAuthFlow(url) {
@@ -424,6 +535,21 @@ function isOwnPopupSender(sender) {
   }
 }
 
+function isYouTubePageSender(sender) {
+  try {
+    const { protocol, hostname } = new URL(sender.url);
+    return (
+      sender.id === api.runtime.id &&
+      Boolean(sender.tab) &&
+      sender.frameId === 0 &&
+      protocol === "https:" &&
+      (hostname === "youtube.com" || hostname.endsWith(".youtube.com"))
+    );
+  } catch (_) {
+    return false;
+  }
+}
+
 function handleMessage(request, sender, sendResponse) {
   if (request?.message === "ryd_review_action") {
     void (async () => {
@@ -431,18 +557,7 @@ function handleMessage(request, sender, sendResponse) {
     })();
     return true;
   } else if (request?.message === "ryd_open_consent_popup") {
-    let validSender = false;
-    try {
-      const { protocol, hostname } = new URL(sender.url);
-      validSender =
-        usesFirefoxDataCollectionConsent() &&
-        sender.id === api.runtime.id &&
-        sender.tab?.incognito === false &&
-        sender.frameId === 0 &&
-        protocol === "https:" &&
-        (hostname === "youtube.com" || hostname.endsWith(".youtube.com"));
-    } catch (_) {}
-    if (!validSender) {
+    if (!usesFirefoxDataCollectionConsent() || sender.tab?.incognito !== false || !isYouTubePageSender(sender)) {
       sendResponse({ success: false });
       return;
     }
@@ -474,14 +589,7 @@ function handleMessage(request, sender, sendResponse) {
     };
     const feature = ["voteOptIn", "account"].includes(request.feature) ? request.feature : "voteOptIn";
     const targetUrl = `${consentUrl}?feature=${feature}${request.details === true ? "#permission-details" : ""}`;
-    let isYouTubeLauncher = false;
-    if (sender.tab?.incognito === false && sender.frameId === 0) {
-      try {
-        const { protocol, hostname } = new URL(sender.url);
-        isYouTubeLauncher = protocol === "https:" && (hostname === "youtube.com" || hostname.endsWith(".youtube.com"));
-      } catch (_) {}
-    }
-    if (sender.id !== api.runtime.id || !isYouTubeLauncher) {
+    if (sender.tab?.incognito !== false || !isYouTubePageSender(sender)) {
       sendResponse({ success: false });
       return;
     }
@@ -551,6 +659,16 @@ function handleMessage(request, sender, sendResponse) {
     return true;
   } else if (request.message === "patreon_logout") {
     clearPatreonAuth();
+  } else if (request.message === SESSION_REJECTED_MESSAGE) {
+    if (!isYouTubePageSender(sender) || typeof request.sessionToken !== "string" || !request.sessionToken) {
+      sendResponse({ success: false });
+      return;
+    }
+    applyPatreonVerification(request).then(
+      () => sendResponse({ success: true }),
+      () => sendResponse({ success: false }),
+    );
+    return true;
   } else if (
     request.message === "patreon_session_invalid" ||
     request.message === "patreon_session_expired" ||
@@ -611,116 +729,15 @@ function handleMessage(request, sender, sendResponse) {
       .then(() => sendResponse?.({ success: true }))
       .catch((error) => sendResponse?.({ success: false, error: error.message }));
     return true;
-  } else if (request.message === "patreon_oauth_login") {
-    const generation = ++authenticationGeneration;
-    (async () => {
-      try {
-        await requireCurrentAuthenticationConsent(generation);
-
-        const idApi = getIdentityApi();
-        if (
-          !idApi ||
-          typeof (idApi.getRedirectURL || (isChrome() && chrome.identity && chrome.identity.getRedirectURL)) !==
-            "function"
-        ) {
-          sendResponse({ success: false, error: "identity API not available" });
-          return;
-        }
-        const redirectUri =
-          isFirefox() && browser.identity.getRedirectURL
-            ? browser.identity.getRedirectURL()
-            : isChrome() && chrome.identity.getRedirectURL
-              ? chrome.identity.getRedirectURL()
-              : "";
-
-        const startRes = await fetchWithAccountConsent(
-          getApiEndpoint(`/api/auth/oauth/login?redirectUri=${encodeURIComponent(redirectUri)}`),
-        );
-        const startData = await startRes.json();
-
-        await requireCurrentAuthenticationConsent(generation);
-        const responseUrl = await launchWebAuthFlow(startData.authUrl);
-        const { code, state } = extractOAuthParams(responseUrl);
-        if (!code) {
-          sendResponse({ success: false, error: "No authorization code received" });
-          return;
-        }
-
-        await requireCurrentAuthenticationConsent(generation);
-
-        const exchangeRes = await fetchWithAccountConsent(getApiEndpoint("/api/auth/oauth/exchange"), {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            code,
-            state,
-            expectedState: startData.state,
-            redirectUri: startData.redirectUri || redirectUri,
-          }),
-        });
-        const authData = await exchangeRes.json();
-        if (authData && authData.success) {
-          handlePatreonAuthComplete(authData.user, authData.sessionToken, generation, (stored) => {
-            sendResponse(
-              stored
-                ? { success: true, user: authData.user }
-                : { success: false, error: "authentication data consent removed" },
-            );
-          });
-        } else {
-          sendResponse({ success: false, error: (authData && authData.error) || "OAuth exchange failed" });
-        }
-      } catch (e) {
-        console.error("patreon_oauth_login error", e);
-        sendResponse({ success: false, error: String((e && e.message) || e) });
-      }
-    })();
+  } else if (request.message === "patreon_oauth_login" || request.message === "github_oauth_login") {
+    signIn(request.message === "github_oauth_login" ? "github" : "patreon").then(sendResponse);
     return true;
-  } else if (request.message === "github_oauth_login") {
-    const generation = ++authenticationGeneration;
-    (async () => {
-      try {
-        await requireCurrentAuthenticationConsent(generation);
-
-        const idApi = getIdentityApi();
-        if (
-          !idApi ||
-          typeof (idApi.getRedirectURL || (isChrome() && chrome.identity && chrome.identity.getRedirectURL)) !==
-            "function"
-        ) {
-          sendResponse({ success: false, error: "identity API not available" });
-          return;
-        }
-
-        const redirectUri =
-          isFirefox() && browser.identity.getRedirectURL
-            ? browser.identity.getRedirectURL()
-            : isChrome() && chrome.identity.getRedirectURL
-              ? chrome.identity.getRedirectURL()
-              : "";
-
-        const authData = await loginWithGitHub({
-          fetchImpl: fetchWithAccountConsent,
-          redirectUri,
-          launchWebAuthFlow,
-          requireConsent: () => requireCurrentAuthenticationConsent(generation),
-        });
-        if (authData && authData.success) {
-          handlePatreonAuthComplete(authData.user, authData.sessionToken, generation, (stored) => {
-            sendResponse(
-              stored
-                ? { success: true, user: authData.user }
-                : { success: false, error: "authentication data consent removed" },
-            );
-          });
-        } else {
-          sendResponse({ success: false, error: (authData && authData.error) || "OAuth exchange failed" });
-        }
-      } catch (e) {
-        console.error("github_oauth_login error", e);
-        sendResponse({ success: false, error: String((e && e.message) || e) });
-      }
-    })();
+  } else if (request.message === SIGN_IN_AGAIN_MESSAGE) {
+    if (!isYouTubePageSender(sender)) {
+      sendResponse({ success: false });
+      return;
+    }
+    signInAgain().then(sendResponse, () => sendResponse({ success: false }));
     return true;
   }
 }

@@ -69,7 +69,7 @@
     "message": "Formato numérico:"
   },
   "patreonLoggedOutMessage": {
-    "message": "Recursos premium disponíveis para apoiadores no Patreon"
+    "message": "Membros Commenter podem publicar comentários do RYD. Membros Premium também têm estatísticas dos vídeos."
   },
   "patreonLogin": {
     "message": "Entrar com o Patreon"
@@ -300,7 +300,16 @@
     "message": "$1 dislikes"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Capturamos $1 interações de $2 países ($3 IPs únicos)"
+    "message": "Capturamos $1 interações de $2 países"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "As contagens brutas incluem todos os votos dos usuários da extensão. Estes totais incluem apenas as datas mostradas."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "Não há votos suficientes neste período para um gráfico ou mapa."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Os votos anteriores a $1 não têm data e não são mostrados."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Votos por hora"
@@ -338,14 +347,8 @@
   "premiumAnalytics_loading": {
     "message": "Carregando insights…"
   },
-  "premiumAnalytics_errorReauth": {
-    "message": "Autorize o Patreon novamente para desbloquear as análises."
-  },
   "premiumAnalytics_errorInactive": {
-    "message": "As análises premium estão disponíveis para apoiadores ativos no Patreon."
-  },
-  "premiumAnalytics_errorSession": {
-    "message": "Sessão expirada. Entre novamente com o Patreon."
+    "message": "Não encontramos uma assinatura Premium para esta conta. Acabou de assinar ou mudar de nível? Verifique sua assinatura novamente no pop-up da extensão."
   },
   "premiumAnalytics_errorBackend": {
     "message": "O serviço de análises não está disponível no momento."
@@ -418,9 +421,6 @@
   },
   "premiumTeaser_statusError": {
     "message": "Não conseguimos carregar os dados de dislikes agora. Tente recarregar a página."
-  },
-  "premiumTierNotice_message": {
-    "message": "Sua assinatura no Patreon não inclui o nível Premium. Faça um upgrade do apoio para desbloquear análises avançadas de vídeos."
   },
   "changelog_cta_primary": {
     "message": "Fazer upgrade no Patreon"
@@ -980,9 +980,6 @@
   "consent_voter_timing": {
     "message": "Seu ID de votação só é enviado quando você vota ou reage. Suas próprias reações a comentários são lembradas neste dispositivo."
   },
-  "popup_saved_account_unverified": {
-    "message": "Não conseguimos verificar sua conta salva. Reabra a janela da extensão para tentar novamente."
-  },
   "popup_signin_next_click": {
     "message": "É necessário mais um clique: selecione seu botão de login abaixo para revisar as permissões de conta do Firefox e continuar."
   },
@@ -1039,5 +1036,26 @@
   },
   "data_consent_scope": {
     "message": "O RYD só funciona no YouTube. Permitir isso não dá ao RYD acesso a nenhum outro site."
+  },
+  "signInEnded_message": {
+    "message": "Seu login expirou. Entre novamente para continuar."
+  },
+  "signInEnded_action": {
+    "message": "Entrar novamente"
+  },
+  "membershipRefresh_hint": {
+    "message": "Já assinou ou mudou de nível?"
+  },
+  "membershipRefresh_action": {
+    "message": "Verificar assinatura novamente"
+  },
+  "memberships_link": {
+    "message": "Ver assinaturas"
+  },
+  "discussion_suspended": {
+    "message": "Seu acesso para comentar está suspenso. Você ainda pode ler e reagir."
+  },
+  "discussion_hiddenByModerator": {
+    "message": "Ocultado por um moderador"
   }
 }

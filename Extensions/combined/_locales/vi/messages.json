@@ -69,7 +69,7 @@
     "message": "Định dạng số:"
   },
   "patreonLoggedOutMessage": {
-    "message": "Tính năng cao cấp dành cho người ủng hộ trên Patreon"
+    "message": "Thành viên Commenter có thể đăng bình luận RYD. Thành viên Premium còn có phân tích video."
   },
   "patreonLogin": {
     "message": "Đăng nhập bằng Patreon"
@@ -300,7 +300,16 @@
     "message": "$1 lượt không thích"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Đã ghi nhận $1 tương tác từ $2 quốc gia ($3 địa chỉ IP duy nhất)"
+    "message": "Đã ghi nhận $1 tương tác từ $2 quốc gia"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Số liệu thô gồm mọi lượt đánh giá của người dùng tiện ích. Các tổng này chỉ gồm những ngày được hiển thị."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "Không đủ lượt đánh giá trong khoảng thời gian này để hiển thị biểu đồ hoặc bản đồ."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Các lượt đánh giá trước $1 không có ngày và không được hiển thị."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Lượt đánh giá mỗi giờ"
@@ -338,14 +347,8 @@
   "premiumAnalytics_loading": {
     "message": "Đang tải phân tích…"
   },
-  "premiumAnalytics_errorReauth": {
-    "message": "Vui lòng cấp quyền Patreon lại để mở khóa phân tích."
-  },
   "premiumAnalytics_errorInactive": {
-    "message": "Phân tích cao cấp chỉ dành cho người ủng hộ Patreon đang hoạt động."
-  },
-  "premiumAnalytics_errorSession": {
-    "message": "Phiên đã hết hạn. Hãy đăng nhập lại bằng Patreon."
+    "message": "Chúng tôi không tìm thấy gói thành viên Premium cho tài khoản này. Bạn vừa tham gia hoặc nâng cấp? Hãy kiểm tra lại gói thành viên trong cửa sổ tiện ích."
   },
   "premiumAnalytics_errorBackend": {
     "message": "Dịch vụ phân tích hiện không khả dụng."
@@ -418,9 +421,6 @@
   },
   "premiumTeaser_statusError": {
     "message": "Không thể tải dữ liệu lượt không thích lúc này. Thử tải lại trang."
-  },
-  "premiumTierNotice_message": {
-    "message": "Tư cách thành viên Patreon của bạn chưa bao gồm hạng Premium. Nâng cấp gói ủng hộ để mở khóa các số liệu phân tích video nâng cao."
   },
   "changelog_cta_primary": {
     "message": "Nâng cấp trên Patreon"
@@ -980,9 +980,6 @@
   "consent_voter_timing": {
     "message": "ID bình chọn chỉ được gửi khi bạn bình chọn hoặc phản ứng. Phản ứng của chính bạn với bình luận được ghi nhớ trên thiết bị này."
   },
-  "popup_saved_account_unverified": {
-    "message": "Không thể xác minh tài khoản đã lưu của bạn. Hãy mở lại cửa sổ bật lên để thử lại."
-  },
   "popup_signin_next_click": {
     "message": "Cần thêm một lần nhấp: chọn nút đăng nhập bên dưới để xem quyền tài khoản của Firefox và tiếp tục."
   },
@@ -1039,5 +1036,26 @@
   },
   "data_consent_scope": {
     "message": "RYD chỉ hoạt động trên YouTube. Cho phép điều này không cấp cho RYD quyền truy cập vào bất kỳ trang web nào khác."
+  },
+  "signInEnded_message": {
+    "message": "Phiên đăng nhập của bạn đã kết thúc. Hãy đăng nhập lại để tiếp tục."
+  },
+  "signInEnded_action": {
+    "message": "Đăng nhập lại"
+  },
+  "membershipRefresh_hint": {
+    "message": "Bạn đã tham gia hoặc nâng cấp?"
+  },
+  "membershipRefresh_action": {
+    "message": "Kiểm tra lại gói thành viên"
+  },
+  "memberships_link": {
+    "message": "Xem các gói thành viên"
+  },
+  "discussion_suspended": {
+    "message": "Quyền bình luận của bạn đang bị tạm ngưng. Bạn vẫn có thể đọc và bày tỏ cảm xúc."
+  },
+  "discussion_hiddenByModerator": {
+    "message": "Đã bị người kiểm duyệt ẩn"
   }
 }

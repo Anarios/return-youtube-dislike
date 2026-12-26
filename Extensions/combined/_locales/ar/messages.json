@@ -87,7 +87,7 @@
     "message": "تنسيق الأرقام:"
   },
   "patreonLoggedOutMessage": {
-    "message": "ميزات مميزة متاحة لداعمي Patreon"
+    "message": "يمكن لأعضاء فئة المعلِّق نشر تعليقات RYD. ويحصل أعضاء الفئة المميزة أيضًا على تحليلات الفيديو."
   },
   "patreonLogin": {
     "message": "تسجيل الدخول عبر Patreon"
@@ -321,7 +321,16 @@
     "message": "$1 عدم إعجاب"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "سُجّل $1 تفاعل من $2 دولة ($3 عنوان IP فريد)"
+    "message": "سُجّل $1 تفاعل من $2 دولة"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "تشمل الأعداد الأولية جميع أصوات مستخدمي الإضافة. أما هذه المجاميع فتشمل التواريخ المعروضة فقط."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "لا توجد أصوات كافية في هذه الفترة لعرض مخطط أو خريطة."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "الأصوات قبل $1 ليس لها تاريخ ولا تظهر هنا."
   },
   "premiumAnalytics_bucketHour": {
     "message": "الأصوات في الساعة"
@@ -359,14 +368,8 @@
   "premiumAnalytics_loading": {
     "message": "جارٍ تحميل الرؤى…"
   },
-  "premiumAnalytics_errorReauth": {
-    "message": "يُرجى إعادة تفويض Patreon لفتح التحليلات."
-  },
   "premiumAnalytics_errorInactive": {
-    "message": "التحليلات المميزة متاحة لداعمي Patreon النشطين."
-  },
-  "premiumAnalytics_errorSession": {
-    "message": "انتهت الجلسة. سجّل الدخول عبر Patreon مرة أخرى."
+    "message": "لم نعثر على عضوية في الفئة المميزة لهذا الحساب. هل انضممت أو رقّيت عضويتك للتو؟ تحقق من عضويتك مجددًا في نافذة الإضافة المنبثقة."
   },
   "premiumAnalytics_errorBackend": {
     "message": "خادم التحليلات غير متاح حاليًا."
@@ -439,9 +442,6 @@
   },
   "premiumTeaser_statusError": {
     "message": "تعذّر تحميل بيانات عدم الإعجاب الآن. جرّب إعادة تحميل الصفحة."
-  },
-  "premiumTierNotice_message": {
-    "message": "عضويتك في Patreon لا تشمل الفئة المميزة. رقِّ تعهّدك لفتح تحليلات الفيديو المتقدمة."
   },
   "changelog_cta_primary": {
     "message": "الترقية على Patreon"
@@ -980,9 +980,6 @@
   "consent_voter_timing": {
     "message": "يُرسل معرّف التصويت الخاص بك فقط عندما تصوّت أو تتفاعل. تُحفظ تفاعلاتك مع التعليقات على هذا الجهاز."
   },
-  "popup_saved_account_unverified": {
-    "message": "تعذّر التحقق من حسابك المحفوظ. أعد فتح النافذة المنبثقة للمحاولة مرة أخرى."
-  },
   "popup_signin_next_click": {
     "message": "تحتاج إلى نقرة واحدة أخرى: اختر زر تسجيل الدخول أدناه لمراجعة أذونات الحساب في Firefox والمتابعة."
   },
@@ -1039,5 +1036,26 @@
   },
   "data_consent_scope": {
     "message": "يعمل RYD على YouTube فقط. السماح بذلك لا يمنحه وصولًا إلى أي موقع آخر."
+  },
+  "signInEnded_message": {
+    "message": "انتهت صلاحية تسجيل دخولك. سجّل الدخول مجددًا للمتابعة."
+  },
+  "signInEnded_action": {
+    "message": "تسجيل الدخول مجددًا"
+  },
+  "membershipRefresh_hint": {
+    "message": "هل انضممت أو رقّيت عضويتك بالفعل؟"
+  },
+  "membershipRefresh_action": {
+    "message": "التحقق من العضوية مجددًا"
+  },
+  "memberships_link": {
+    "message": "عرض العضويات"
+  },
+  "discussion_suspended": {
+    "message": "تم تعليق صلاحيتك للتعليق. لا يزال بإمكانك القراءة والتفاعل."
+  },
+  "discussion_hiddenByModerator": {
+    "message": "أخفاه أحد المشرفين"
   }
 }

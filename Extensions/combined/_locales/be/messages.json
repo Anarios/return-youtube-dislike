@@ -69,7 +69,7 @@
     "message": "Фармат лікаў:"
   },
   "patreonLoggedOutMessage": {
-    "message": "Прэміум-функцыі даступныя для падпісчыкаў на Patreon"
+    "message": "Удзельнікі ўзроўню Commenter могуць пісаць каментарыі RYD. Удзельнікі ўзроўню Premium таксама атрымліваюць аналітыку відэа."
   },
   "patreonLogin": {
     "message": "Увайсці праз Patreon"
@@ -321,7 +321,16 @@
     "message": "Непадабайкі: $1"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Зафіксаваныя ўзаемадзеянні: $1; краіны: $2; унікальныя IP-адрасы: $3"
+    "message": "Зафіксаваныя ўзаемадзеянні: $1; краіны: $2"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Неапрацаваныя лічбы ўключаюць усе галасы карыстальнікаў пашырэння. Гэтыя вынікі ўключаюць толькі паказаныя даты."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "За гэты перыяд недастаткова галасоў для графіка або карты."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Галасы да $1 не маюць даты і не паказваюцца."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Галасы за гадзіну"
@@ -359,14 +368,8 @@
   "premiumAnalytics_loading": {
     "message": "Загрузка аналітыкі…"
   },
-  "premiumAnalytics_errorReauth": {
-    "message": "Калі ласка, паўторна аўтарызуйце Patreon, каб адкрыць аналітыку."
-  },
   "premiumAnalytics_errorInactive": {
-    "message": "Прэміум-аналітыка даступная для актыўных падпісчыкаў Patreon."
-  },
-  "premiumAnalytics_errorSession": {
-    "message": "Сесія скончылася. Увайдзіце праз Patreon зноў."
+    "message": "Мы не знайшлі падпіску Premium для гэтага акаўнта. Толькі што далучыліся або павысілі ўзровень? Праверце падпіску яшчэ раз у акне пашырэння."
   },
   "premiumAnalytics_errorBackend": {
     "message": "Сэрвіс аналітыкі зараз недаступны."
@@ -439,9 +442,6 @@
   },
   "premiumTeaser_statusError": {
     "message": "Не ўдалося загрузіць дадзеныя аб непадабайках. Паспрабуйце абнавіць старонку."
-  },
-  "premiumTierNotice_message": {
-    "message": "У вашай падпісцы на Patreon няма ўзроўню Premium. Павысьце ўзровень падтрымкі, каб атрымаць доступ да пашыранай відэааналітыкі."
   },
   "changelog_cta_primary": {
     "message": "Павысіць узровень на Patreon"
@@ -980,9 +980,6 @@
   "consent_voter_timing": {
     "message": "Ідэнтыфікатар галасавання дасылаецца толькі пры ацэнцы ці рэакцыі. Вашы рэакцыі на каментарыі запамінаюцца на гэтай прыладзе."
   },
-  "popup_saved_account_unverified": {
-    "message": "Не ўдалося праверыць ваш захаваны ўліковы запіс. Адкрыйце ўсплывальнае акно зноў, каб паўтарыць спробу."
-  },
   "popup_signin_next_click": {
     "message": "Патрэбна яшчэ адно націсканне: выберыце кнопку ўваходу ніжэй, каб праглядзець дазволы ўліковага запісу ў Firefox і працягнуць."
   },
@@ -1039,5 +1036,26 @@
   },
   "data_consent_scope": {
     "message": "RYD працуе толькі на YouTube. Гэты дазвол не дае яму доступу ні да аднаго іншага сайта."
+  },
+  "signInEnded_message": {
+    "message": "Тэрмін вашага ўваходу скончыўся. Увайдзіце зноў, каб працягнуць."
+  },
+  "signInEnded_action": {
+    "message": "Увайсці зноў"
+  },
+  "membershipRefresh_hint": {
+    "message": "Ужо далучыліся або павысілі ўзровень?"
+  },
+  "membershipRefresh_action": {
+    "message": "Праверыць падпіску яшчэ раз"
+  },
+  "memberships_link": {
+    "message": "Паглядзець падпіскі"
+  },
+  "discussion_suspended": {
+    "message": "Ваш доступ да каментавання прыпынены. Вы па-ранейшаму можаце чытаць і рэагаваць."
+  },
+  "discussion_hiddenByModerator": {
+    "message": "Схавана мадэратарам"
   }
 }

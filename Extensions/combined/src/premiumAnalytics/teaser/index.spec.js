@@ -138,6 +138,17 @@ describe("premiumAnalytics.teaser", () => {
     expect(details?.hasAttribute("hidden")).toBe(true);
   });
 
+  it("shows a dash when the raw counts are missing instead of other counts", async () => {
+    getVideoId.mockReturnValue("abcdefghijk");
+    global.fetch.mockResolvedValue({ ok: true, json: async () => ({ dislikes: 123, likes: 789 }) });
+
+    await initPremiumTeaser();
+    await flushPromises();
+
+    expect(document.querySelector("#ryd-premium-teaser-likes").textContent).toBe("—");
+    expect(document.querySelector("#ryd-premium-teaser-dislikes").textContent).toBe("—");
+  });
+
   it("explains why paid features exist below the Premium call to action", async () => {
     getVideoId.mockReturnValue("abcdefghijk");
 

@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-jest.mock("echarts", () => {
+jest.mock("../echarts", () => {
   return {
     init: jest.fn(() => {
       const zrHandlers = {};
@@ -39,7 +39,7 @@ jest.mock("../logging", () => ({
   logZoomPreview: jest.fn(),
 }));
 
-import echarts from "echarts";
+import echarts from "../echarts";
 import { analyticsState, resetStateForVideo } from "../state";
 import {
   ensureActivityChart,
@@ -74,6 +74,11 @@ function getMessage(key, substitutions) {
   });
   return message;
 }
+
+global.ResizeObserver = class {
+  observe() {}
+  disconnect() {}
+};
 
 function createPanel() {
   const panel = document.createElement("section");
@@ -241,6 +246,47 @@ describe("premiumAnalytics.activity", () => {
     expect(latestOptions.series[0].type).toBe("line");
     expect(latestOptions.series[0].showSymbol).toBe(false);
     expect(latestOptions.series[0].symbol).toBe("none");
+  });
+
+  it.each(["day", "week"])("dates %s points by UTC day in every time zone", (bucket) => {
+    renderActivityChart({ bucket, points: [{ timestampUtc: "2026-12-06T00:00:00Z", likes: 4, dislikes: 1 }] });
+
+    const { useUTC, xAxis } = chartInstance.setOption.mock.calls.at(-1)[0];
+    const label = (ms) => xAxis.axisPointer.label.formatter({ value: ms });
+    expect(useUTC).toBe(true);
+    expect(label(Date.UTC(2026, 11, 6, 0, 30))).toBe("Dec 6, 2026");
+    expect(label(Date.UTC(2026, 11, 6, 23, 30))).toBe("Dec 6, 2026");
+  });
+
+  it("keeps local time for hourly points", () => {
+    renderActivityChart({
+      bucket: "hour",
+      points: [{ timestampUtc: "2026-12-06T14:00:00Z", likes: 4, dislikes: 1 }],
+    });
+
+    const { useUTC, xAxis } = chartInstance.setOption.mock.calls.at(-1)[0];
+    const value = Date.UTC(2026, 11, 6, 14);
+    expect(useUTC).toBe(false);
+    expect(xAxis.axisPointer.label.formatter({ value })).toBe(
+      new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }),
+    );
+  });
+
+  it("describes the chart for screen readers", () => {
+    analyticsState.shownRange = { from: Date.UTC(2026, 11, 6), to: Date.UTC(2026, 11, 7) };
+    renderActivityChart({
+      bucket: "day",
+      points: [
+        { timestampUtc: "2026-12-06T00:00:00Z", likes: 1200, dislikes: 1 },
+        { timestampUtc: "2026-12-07T00:00:00Z", likes: 34, dislikes: 2 },
+      ],
+    });
+
+    const chart = document.querySelector("#ryd-analytics-activity");
+    expect(chart.getAttribute("role")).toBe("img");
+    expect(chart.getAttribute("aria-label")).toBe(
+      "Engagement over time. Votes per day. Dec 6, 2026 – Dec 7, 2026. 1,234 likes. 3 dislikes",
+    );
   });
 
   it("dispatches both zoom controls without chart throttling", () => {

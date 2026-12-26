@@ -81,6 +81,25 @@ describe("release page locale metadata", () => {
     expect(document.title).toBe("Welcome to Return YouTube Dislike");
   });
 
+  test.each([
+    ["an active member", { patreonAuthenticated: true }, true, true],
+    ["a member whose sign-in ended", { patreonAuthenticated: false }, true, true],
+    ["an account without a membership", { patreonAuthenticated: true }, false, false],
+    ["an account without a membership whose sign-in ended", { patreonAuthenticated: false }, false, true],
+  ])("membership offers for %s", (name, state, hasActiveMembership, hidden) => {
+    const account = { ...state, patreonSessionToken: "token", patreonUser: { hasActiveMembership } };
+    global.chrome = {
+      i18n: { getMessage: () => "" },
+      storage: { sync: { get: (keys, callback) => callback(account) } },
+    };
+
+    initChangelogPage();
+
+    for (const id of ["ryd-changelog-appeal-join", "ryd-changelog-upgrade"])
+      expect(Boolean(document.getElementById(id).closest("[hidden]"))).toBe(hidden);
+    expect(document.getElementById("ryd-comments-title").closest("[hidden]")).toBeNull();
+  });
+
   test.each(["", "auto"])("preserves document metadata when locale metadata is %j", (metadata) => {
     document.documentElement.lang = "en";
     document.documentElement.dir = "ltr";

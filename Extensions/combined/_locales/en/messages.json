@@ -87,7 +87,7 @@
     "message": "Number format:"
   },
   "patreonLoggedOutMessage": {
-    "message": "Premium features available for Patreon supporters"
+    "message": "Commenter members can post RYD comments. Premium members also get video analytics."
   },
   "patreonLogin": {
     "message": "Login with Patreon"
@@ -321,7 +321,16 @@
     "message": "$1 dislikes"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Captured $1 interactions from $2 countries ($3 unique IPs)"
+    "message": "Captured $1 interactions from $2 countries"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Raw counts cover all votes by extension users. These totals cover only the dates shown."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "Not enough votes in this period for a chart or map."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Votes before $1 have no date and are not shown."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Votes per hour"
@@ -359,14 +368,8 @@
   "premiumAnalytics_loading": {
     "message": "Loading insights…"
   },
-  "premiumAnalytics_errorReauth": {
-    "message": "Please re-authorize Patreon to unlock analytics."
-  },
   "premiumAnalytics_errorInactive": {
-    "message": "Premium analytics are available for active Patreon supporters."
-  },
-  "premiumAnalytics_errorSession": {
-    "message": "Session expired. Sign in with Patreon again."
+    "message": "We couldn’t find a Premium membership for this account. Just joined or upgraded? Check your membership again in the extension popup."
   },
   "premiumAnalytics_errorBackend": {
     "message": "Analytics backend unavailable right now."
@@ -439,9 +442,6 @@
   },
   "premiumTeaser_statusError": {
     "message": "We could not load dislike data just now. Try reloading the page."
-  },
-  "premiumTierNotice_message": {
-    "message": "Your Patreon membership doesn't include the Premium tier. Upgrade your pledge to unlock advanced video analytics."
   },
   "changelog_cta_primary": {
     "message": "Upgrade on Patreon"
@@ -806,9 +806,6 @@
   "consent_voter_timing": {
     "message": "Your voting ID is sent only when you vote or react. Your own comment reactions are remembered on this device."
   },
-  "popup_saved_account_unverified": {
-    "message": "We couldn’t verify your saved account. Reopen the popup to try again."
-  },
   "popup_signin_next_click": {
     "message": "One more click is needed: select your sign-in button below to review Firefox’s account permissions and continue."
   },
@@ -865,5 +862,26 @@
   },
   "data_consent_scope": {
     "message": "RYD only works on YouTube. Allowing this doesn’t give it access to any other website."
+  },
+  "signInEnded_message": {
+    "message": "Your sign-in has ended. Sign in again to continue."
+  },
+  "signInEnded_action": {
+    "message": "Sign in again"
+  },
+  "membershipRefresh_hint": {
+    "message": "Already joined or upgraded?"
+  },
+  "membershipRefresh_action": {
+    "message": "Check membership again"
+  },
+  "memberships_link": {
+    "message": "See memberships"
+  },
+  "discussion_suspended": {
+    "message": "Your commenting access is suspended. You can still read and react."
+  },
+  "discussion_hiddenByModerator": {
+    "message": "Hidden by a moderator"
   }
 }

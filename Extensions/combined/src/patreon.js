@@ -5,6 +5,8 @@ import {
   setTeaserSuppressed,
   TEASER_SUPPRESSION_REASON_PREMIUM,
 } from "./premiumAnalytics/teaser";
+import { hideSignInNotice, showSignInNotice } from "./premiumAnalytics/sign-in-notice";
+import { ACCOUNT_SESSION_KEYS, isAccountChange, isSignInEnded } from "./account-session";
 import { isPrivateBrowsingContext } from "./private-browsing";
 import { getBrowser } from "./utils";
 import { hasFeaturePermission, onDataPermissionsChanged } from "./core-data-consent";
@@ -14,11 +16,13 @@ let patreonState = {
   authenticated: false,
   user: null,
   sessionToken: null,
+  signInEnded: false,
 };
 let premiumGeneration = 0;
 let sessionGeneration = 0;
 const COUNTS_SUPPRESSION_REASON = "counts";
 const ORPHANED_SUPPRESSION_REASON = "orphaned";
+const SIGN_IN_ENDED_SUPPRESSION_REASON = "sign-in-ended";
 
 // Turning off or updating the extension leaves this script running in open tabs
 // without extension APIs, so the panels would show raw message keys and no data.
@@ -44,13 +48,14 @@ function initPatreonFeatures() {
       return;
     }
 
-    chrome.storage.sync.get(["patreonAuthenticated", "patreonUser", "patreonSessionToken"], (data) => {
+    chrome.storage.sync.get(ACCOUNT_SESSION_KEYS, (data) => {
       if (generation !== sessionGeneration) return;
       if (data.patreonAuthenticated && data.patreonUser && data.patreonSessionToken) {
-        patreonState.authenticated = true;
-        patreonState.user = data.patreonUser;
-        patreonState.sessionToken = data.patreonSessionToken;
-        enablePremiumFeatures();
+        applySignedInAccount(data.patreonUser, data.patreonSessionToken);
+      } else if (isSignInEnded(data)) {
+        endSignIn();
+      } else if (patreonState.authenticated || patreonState.signInEnded) {
+        clearPatreonState();
       }
     });
   };
@@ -65,11 +70,16 @@ function initPatreonFeatures() {
   };
   restoreSession();
 
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (isAccountChange(changes, area)) restoreSession();
+  });
+
   chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.message === "patreon_status_changed") {
       const generation = ++sessionGeneration;
       if (!request.authenticated) {
-        clearPatreonState();
+        if (request.signInEnded) endSignIn();
+        else clearPatreonState();
         return;
       }
       const applyStatus = (granted) => {
@@ -79,10 +89,7 @@ function initPatreonFeatures() {
           return;
         }
 
-        patreonState.authenticated = true;
-        patreonState.user = request.user || null;
-        patreonState.sessionToken = request.sessionToken ?? null;
-        enablePremiumFeatures();
+        applySignedInAccount(request.user, request.sessionToken);
       };
 
       if (usesFirefoxDataCollectionConsent()) {
@@ -113,14 +120,28 @@ function initPatreonFeatures() {
   });
 }
 
-function clearPatreonState() {
+function applySignedInAccount(user, sessionToken) {
+  patreonState.authenticated = true;
+  patreonState.user = user;
+  patreonState.sessionToken = sessionToken;
+  patreonState.signInEnded = false;
+  enablePremiumFeatures();
+}
+
+function endSignIn() {
+  if (!patreonState.signInEnded) clearPatreonState({ signInEnded: true });
+}
+
+function clearPatreonState({ signInEnded = false } = {}) {
   premiumGeneration++;
   patreonState.authenticated = false;
   patreonState.user = null;
   patreonState.sessionToken = null;
+  patreonState.signInEnded = signInEnded;
+  setTeaserSuppressed(signInEnded, SIGN_IN_ENDED_SUPPRESSION_REASON);
   updatePremiumSession({ token: null, active: false });
   disablePremiumFeatures();
-  if (usesFirefoxDataCollectionConsent()) enablePremiumFeatures();
+  if (signInEnded || usesFirefoxDataCollectionConsent()) enablePremiumFeatures();
 }
 
 function enablePremiumFeatures() {
@@ -133,7 +154,14 @@ function enablePremiumFeatures() {
       disablePremiumFeatures();
       return;
     }
-    if (!patreonState.authenticated) return;
+    if (!patreonState.authenticated) {
+      if (patreonState.signInEnded) {
+        initPremiumAnalytics();
+        showSignInNotice();
+      }
+      return;
+    }
+    hideSignInNotice();
     updatePremiumSession({
       token: patreonState.sessionToken,
       active: patreonState.user?.hasActiveMembership,
@@ -143,6 +171,7 @@ function enablePremiumFeatures() {
       setTeaserSuppressed(true, TEASER_SUPPRESSION_REASON_PREMIUM);
       initPremiumAnalytics();
     }
+    setTeaserSuppressed(false, SIGN_IN_ENDED_SUPPRESSION_REASON);
   };
   if (usesFirefoxDataCollectionConsent()) {
     void hasFeaturePermission("counts").then(applyPermission, () => applyPermission(false));
@@ -153,6 +182,7 @@ function enablePremiumFeatures() {
 
 function disablePremiumFeatures() {
   const premiumElements = document.querySelectorAll(".ryd-premium-feature");
+  hideSignInNotice();
   premiumElements.forEach((el) => el.remove());
   teardownPremiumAnalytics();
   setTeaserSuppressed(false, TEASER_SUPPRESSION_REASON_PREMIUM);

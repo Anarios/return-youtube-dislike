@@ -17,6 +17,9 @@ import {
   applyChartExpansionState,
   applyPanelView,
   cancelPanelRetry,
+  applyResultState,
+  clearPanelContent,
+  describeChart,
 } from "./panel";
 
 const enMessages = require("../../_locales/en/messages.json");
@@ -56,6 +59,9 @@ describe("premiumAnalytics.panel", () => {
         getMessage,
       },
     };
+    analyticsState.rangePreset = 30;
+    analyticsState.isLoading = false;
+    analyticsState.result = null;
     resetStateForVideo();
     analyticsState.panelElement = null;
     analyticsState.panelView = "full";
@@ -69,6 +75,20 @@ describe("premiumAnalytics.panel", () => {
   afterEach(() => {
     document.body.innerHTML = "";
     delete global.chrome;
+  });
+
+  it.each([
+    ["shows a message that arrived before YouTube built the sidebar", () => {}, "Failed"],
+    ["drops such a message when the video changes", clearPanelContent, ""],
+  ])("%s", (_name, meanwhile, expected) => {
+    document.body.innerHTML = "";
+    setFooterMessage("Failed");
+    meanwhile();
+    mountSecondaryContainer();
+
+    ensurePanel();
+
+    expect(document.querySelector("#ryd-analytics-footer").textContent).toBe(expected);
   });
 
   it("configures callbacks and triggers them via UI interactions", () => {
@@ -187,15 +207,13 @@ describe("premiumAnalytics.panel", () => {
     expect(replacement.querySelector(".ryd-analytics__dismiss").hidden).toBe(false);
   });
 
-  it("keeps disclosure activation keys away from host playback shortcuts without cancelling native buttons", () => {
+  it("keeps activation keys of every button away from host playback shortcuts without cancelling native buttons", () => {
     const panel = ensurePanel();
     const hostShortcut = jest.fn();
     document.addEventListener("keydown", hostShortcut);
     document.addEventListener("keyup", hostShortcut);
     try {
-      for (const button of panel.querySelectorAll(
-        ".ryd-analytics__disclosure, .ryd-analytics__hide, .ryd-analytics__dismiss",
-      )) {
+      for (const button of panel.querySelectorAll("button")) {
         for (const type of ["keydown", "keyup"]) {
           for (const key of [" ", "Enter"]) {
             const event = new KeyboardEvent(type, { key, bubbles: true, cancelable: true });
@@ -331,7 +349,10 @@ describe("premiumAnalytics.panel", () => {
 
     expect(likes?.textContent).toBe(getMessage("premiumAnalytics_totalsLikes", ["1,200"]));
     expect(dislikes?.textContent).toBe(getMessage("premiumAnalytics_totalsDislikes", ["300"]));
-    expect(summaryMeta?.textContent?.trim()).toBe(getMessage("premiumAnalytics_summaryMeta", ["1,500", "12", "45"]));
+    expect(summaryMeta?.textContent?.trim()).toBe("Captured 1,500 interactions from 12 countries");
+    expect(footer.querySelector(".ryd-analytics__counts-help").textContent).toBe(
+      "Raw counts cover all votes by extension users. These totals cover only the dates shown.",
+    );
     const dayLabel = getMessage("premiumAnalytics_daysPlural", ["30"]);
     const windowLabel = getMessage("premiumAnalytics_windowSummaryFirst", [dayLabel]);
     expect(periodLabel?.textContent).toBe(getMessage("premiumAnalytics_selectedPeriod", [windowLabel]));
@@ -350,6 +371,90 @@ describe("premiumAnalytics.panel", () => {
     const descriptor = panel.querySelector("#ryd-analytics-range-window");
     const lastLabel = getMessage("premiumAnalytics_daysPlural", ["30"]);
     expect(descriptor?.textContent).toBe(getMessage("premiumAnalytics_windowSummaryLast", [lastLabel]));
+  });
+
+  it.each([
+    [24 * 60 * 60 * 1000, Date.UTC(2022, 6, 15, 0, 30), Date.UTC(2026, 11, 6, 23, 30), false],
+    [24 * 60 * 60 * 1000, Date.UTC(2023, 0, 2, 0, 30), Date.UTC(2023, 0, 2, 23, 30), true],
+  ])("names the dates shown and explains missing older votes", (bucketMs, from, to, noteHidden) => {
+    const panel = ensurePanel();
+    analyticsState.rangePreset = 0;
+    analyticsState.currentRange = 0;
+    analyticsState.latestBucketMs = bucketMs;
+    analyticsState.shownRange = { from, to };
+
+    updateRangeAnchorButtons();
+    renderSummary({ totalLikes: 12 });
+
+    const dates = noteHidden ? "Jan 2, 2023" : "Jul 15, 2022 – Dec 6, 2026";
+    expect(panel.querySelector("#ryd-analytics-range-window").textContent).toBe(`All time · ${dates}`);
+    expect(panel.querySelector(".ryd-analytics__period-label").textContent).toBe(`Selected period: ${dates}`);
+    const note = panel.querySelector("#ryd-analytics-undated-votes");
+    expect(note.hidden).toBe(noteHidden);
+    expect(note.textContent).toBe("Votes before Jul 15, 2022 have no date and are not shown.");
+  });
+
+  it("offers first and latest days only for a range of days", () => {
+    const panel = ensurePanel();
+    const toggle = panel.querySelector(".ryd-analytics__window-toggle");
+    expect(toggle.hidden).toBe(false);
+    analyticsState.rangePreset = 0;
+    updateRangeAnchorButtons();
+    expect(toggle.hidden).toBe(true);
+  });
+
+  it("exposes the active choices as pressed buttons", () => {
+    const panel = ensurePanel();
+    const pressed = () =>
+      [...panel.querySelectorAll('[aria-pressed="true"]')].map((button) => Object.values(button.dataset)[0]);
+    expect(pressed()).toEqual(["30", "first", "ratio"]);
+    analyticsState.usingCustomRange = true;
+    analyticsState.rangeAnchor = "last";
+    analyticsState.currentMode = "likes";
+    updateRangeButtons();
+    updateRangeAnchorButtons();
+    updateModeButtons();
+    expect(pressed()).toEqual(["last", "likes"]);
+    expect(panel.querySelector(".ryd-analytics__modes").getAttribute("role")).toBe("group");
+  });
+
+  it("shows charts, one sentence or only the footer depending on the result", () => {
+    const panel = ensurePanel();
+    const visible = () => ({
+      sections: [...panel.querySelectorAll(".ryd-analytics__section")].filter((section) => !section.hidden).length,
+      sentence: !panel.querySelector("#ryd-analytics-too-few-votes").hidden,
+    });
+
+    setLoadingState(true);
+    expect(visible()).toEqual({ sections: 3, sentence: false });
+    setFooterMessage("Unable to load premium analytics.");
+    setLoadingState(false);
+    expect(visible()).toEqual({ sections: 0, sentence: false });
+    analyticsState.result = "few";
+    applyResultState();
+    expect(visible()).toEqual({ sections: 0, sentence: true });
+    expect(panel.querySelector("#ryd-analytics-too-few-votes").textContent).toBe(
+      "Not enough votes in this period for a chart or map.",
+    );
+    analyticsState.result = "charts";
+    applyResultState();
+    expect(visible()).toEqual({ sections: 3, sentence: false });
+  });
+
+  it("empties the lists, the bucket label and the footer", () => {
+    const panel = ensurePanel();
+    panel.querySelector("#ryd-analytics-top-likes").innerHTML = "<li>Poland 12</li>";
+    panel.querySelector("#ryd-analytics-top-dislikes").innerHTML = "<li>Poland 3</li>";
+    panel.querySelector("#ryd-analytics-bucket-label").textContent = "Votes per day";
+    renderSummary({ totalLikes: 12, totalDislikes: 3 });
+    describeChart("#ryd-analytics-map", "Geography. Poland 12");
+
+    clearPanelContent();
+
+    for (const id of ["top-likes", "top-dislikes", "bucket-label", "footer"]) {
+      expect(panel.querySelector(`#ryd-analytics-${id}`).textContent).toBe("");
+    }
+    expect(panel.querySelector("#ryd-analytics-map").hasAttribute("aria-label")).toBe(false);
   });
 
   it("sets footer message directly", () => {

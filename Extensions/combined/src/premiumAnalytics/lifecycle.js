@@ -1,4 +1,4 @@
-import { analyticsState, resetStateForVideo, setSession } from "./state";
+import { ALL_TIME, analyticsState, RANGE_ANCHORS, RANGE_OPTIONS, resetStateForVideo, setSession } from "./state";
 import {
   configurePanelCallbacks,
   ensurePanel,
@@ -21,33 +21,86 @@ import { debounce } from "./utils";
 import { getBrowser, getVideoId } from "../utils";
 import { loadRawCounts, resetRawCounts } from "./rawCounts";
 
-import { MS_PER_DAY, EXPANDABLE_SECTIONS } from "./constants";
-import { cancelAnalyticsRequests, requestAnalytics, scheduleSelectionFetch, normalizeSelection } from "./requests";
+import { EXPANDABLE_SECTIONS } from "./constants";
+import { clearAnalytics } from "./render";
+import {
+  cancelAnalyticsRequests,
+  normalizeSelection,
+  postponeAnalytics,
+  requestAnalytics,
+  scheduleSelectionFetch,
+} from "./requests";
 import { setTeaserSuppressed, TEASER_SUPPRESSION_REASON_PREMIUM } from "./teaser";
 import { observeTheme } from "./theme";
+
+const SAVED_PREFERENCES = [
+  "premiumAnalyticsView",
+  "hidePremiumTeaser",
+  "premiumAnalyticsRange",
+  "premiumAnalyticsRangeAnchor",
+];
 
 let resizeListener = null;
 let themeObserver = null;
 let panelViewStorageListener = null;
 let panelViewRevision = 0;
 let panelDismissedRevision = 0;
+let rangeRevision = 0;
 
 function normalizePanelView(value) {
   return value === "raw" || value === "hidden" ? value : "full";
 }
 
+function isPanelOpen() {
+  return analyticsState.panelView === "full" && !analyticsState.panelDismissed;
+}
+
+function loadVisibleRawCounts() {
+  const { preferencesLoaded, panelView, panelDismissed, currentVideoId } = analyticsState;
+  if (preferencesLoaded && panelView !== "hidden" && !panelDismissed) loadRawCounts(currentVideoId);
+}
+
+function hasNoAnswer() {
+  return analyticsState.result === null && !analyticsState.isLoading;
+}
+
 function applyPanelPreferences(view, dismissed) {
+  const wasOpen = isPanelOpen();
   analyticsState.panelView = normalizePanelView(view);
   analyticsState.panelDismissed = dismissed === true;
-  if (analyticsState.panelView !== "full" || analyticsState.panelDismissed) {
+  if (!isPanelOpen()) {
     analyticsState.expandedChart = null;
     setPanelExpanded(false);
     applyChartExpansionState();
+    if (cancelAnalyticsRequests()) postponeAnalytics();
   }
   applyPanelView();
-  if (analyticsState.panelView === "full" && !analyticsState.panelDismissed) {
+  loadVisibleRawCounts();
+  if (isPanelOpen()) {
     resizeCharts();
+    if (analyticsState.requestPending || (!wasOpen && hasNoAnswer())) loadAnalytics();
   }
+}
+
+function applySavedRange(range, anchor) {
+  analyticsState.rangePreset = RANGE_OPTIONS.includes(range) ? range : ALL_TIME;
+  analyticsState.currentRange = analyticsState.rangePreset;
+  analyticsState.rangeAnchor = RANGE_ANCHORS.includes(anchor) ? anchor : "first";
+  updateRangeButtons();
+  updateRangeAnchorButtons();
+}
+
+function loadAnalytics() {
+  if (!analyticsState.preferencesLoaded || !isPanelOpen() || document.hidden) {
+    postponeAnalytics();
+    return;
+  }
+  analyticsState.requestPending = false;
+  requestAnalytics();
+}
+
+function loadPostponedAnalytics() {
+  if (!document.hidden && analyticsState.requestPending) loadAnalytics();
 }
 
 function savePanelPreferences(preferences) {
@@ -57,6 +110,14 @@ function savePanelPreferences(preferences) {
   } catch {
     // The display choice still applies when storage is unavailable.
   }
+}
+
+function saveRange() {
+  rangeRevision++;
+  savePanelPreferences({
+    premiumAnalyticsRange: analyticsState.rangePreset,
+    premiumAnalyticsRangeAnchor: analyticsState.rangeAnchor,
+  });
 }
 
 function handlePanelViewChange(value) {
@@ -87,8 +148,14 @@ function syncPanelView() {
     storage.onChanged.addListener(panelViewStorageListener);
     const revision = panelViewRevision;
     const dismissedRevision = panelDismissedRevision;
-    storage.sync.get(["premiumAnalyticsView", "hidePremiumTeaser"], (result) => {
+    const savedRangeRevision = rangeRevision;
+    analyticsState.preferencesLoaded = false;
+    storage.sync.get(SAVED_PREFERENCES, (result) => {
       if (analyticsState.initialized) {
+        analyticsState.preferencesLoaded = true;
+        if (savedRangeRevision === rangeRevision) {
+          applySavedRange(result?.premiumAnalyticsRange, result?.premiumAnalyticsRangeAnchor);
+        }
         applyPanelPreferences(
           revision === panelViewRevision ? result?.premiumAnalyticsView : analyticsState.panelView,
           dismissedRevision === panelDismissedRevision ? result?.hidePremiumTeaser : analyticsState.panelDismissed,
@@ -97,6 +164,7 @@ function syncPanelView() {
     });
   } catch {
     // Keep the current display choice when storage is unavailable.
+    analyticsState.preferencesLoaded = true;
   }
 }
 
@@ -125,10 +193,22 @@ function initPremiumAnalytics() {
   syncPanelView();
 
   document.addEventListener("yt-navigate-finish", handleNavigation, { passive: true });
+  document.addEventListener("keydown", closeExpandedChartOnEscape);
+  document.addEventListener("visibilitychange", loadPostponedAnalytics);
   resizeListener = resizeListener || debounce(resizeCharts, 200);
   window.addEventListener("resize", resizeListener);
 
   handleNavigation();
+}
+
+function restorePanel() {
+  const removedByPage = analyticsState.panelElement?.isConnected === false;
+  if (removedByPage) {
+    analyticsState.panelElement = null;
+    clearAnalytics();
+  }
+  ensurePanel();
+  return removedByPage;
 }
 
 function handleNavigation() {
@@ -139,8 +219,8 @@ function handleNavigation() {
   }
 
   if (videoId === analyticsState.currentVideoId) {
-    ensurePanel();
-    loadRawCounts(videoId);
+    if (restorePanel()) loadAnalytics();
+    loadVisibleRawCounts();
     return;
   }
 
@@ -148,26 +228,36 @@ function handleNavigation() {
   resetStateForVideo();
   resetRawCounts();
   applyChartExpansionState();
+  clearAnalytics();
   if (analyticsState.initialized) {
     ensurePanel();
   }
-  requestAnalytics();
-  loadRawCounts(videoId);
+  loadAnalytics();
+  loadVisibleRawCounts();
 }
 
 function handleRangePreset(rangeDays) {
   const state = analyticsState;
   const samePreset = !state.usingCustomRange && rangeDays === state.currentRange;
   if (samePreset) {
+    if (hasNoAnswer()) loadPreset();
     return;
   }
+  state.rangePreset = rangeDays;
+  saveRange();
+  loadPreset();
+}
+
+function loadPreset() {
+  const state = analyticsState;
   state.usingCustomRange = false;
   state.customSelection = null;
   state.selectionRange = { from: null, to: null };
-  state.currentRange = rangeDays;
+  state.currentRange = state.rangePreset;
+  clearAnalytics();
   updateRangeButtons();
   updateRangeAnchorButtons();
-  requestAnalytics();
+  loadAnalytics();
 }
 
 function handleRangeAnchorChange(anchor) {
@@ -176,12 +266,8 @@ function handleRangeAnchorChange(anchor) {
     return;
   }
   analyticsState.rangeAnchor = normalized;
-  analyticsState.usingCustomRange = false;
-  analyticsState.customSelection = null;
-  analyticsState.selectionRange = { from: null, to: null };
-  updateRangeButtons();
-  updateRangeAnchorButtons();
-  requestAnalytics();
+  saveRange();
+  loadPreset();
 }
 
 function handleModeChange(mode) {
@@ -220,6 +306,12 @@ function handleChartExpand(chartKey) {
   }
 }
 
+function closeExpandedChartOnEscape(event) {
+  if (event.key !== "Escape" || !analyticsState.expandedChart) return;
+  event.stopPropagation();
+  handleChartExpand(analyticsState.expandedChart);
+}
+
 function handleChartSelection(range) {
   const normalized = normalizeSelection(range);
   if (!normalized) {
@@ -228,17 +320,16 @@ function handleChartSelection(range) {
 
   const sameAsCurrent =
     analyticsState.selectionRange.from === normalized.from && analyticsState.selectionRange.to === normalized.to;
+  if (sameAsCurrent) return;
 
   analyticsState.selectionRange = normalized;
+  analyticsState.shownRange = null;
   analyticsState.customSelection = { ...normalized };
   analyticsState.usingCustomRange = true;
-  analyticsState.currentRange = Math.max(0, Math.round((normalized.to - normalized.from) / MS_PER_DAY));
   updateRangeButtons();
   updateRangeAnchorButtons();
 
-  if (!sameAsCurrent) {
-    scheduleSelectionFetch(normalized);
-  }
+  scheduleSelectionFetch(normalized);
 }
 
 function teardownPanel() {
@@ -251,6 +342,8 @@ function teardownPanel() {
   resetStateForVideo();
   state.panelExpanded = false;
   state.isLoading = false;
+  state.requestPending = false;
+  state.result = null;
 
   if (state.panelElement) {
     state.panelElement.remove();
@@ -279,6 +372,8 @@ function teardownPremiumAnalytics() {
     window.removeEventListener("resize", resizeListener);
   }
   document.removeEventListener("yt-navigate-finish", handleNavigation);
+  document.removeEventListener("keydown", closeExpandedChartOnEscape);
+  document.removeEventListener("visibilitychange", loadPostponedAnalytics);
   analyticsState.initialized = false;
 }
 
@@ -302,19 +397,20 @@ function updatePremiumSession({ token, active, membershipTier }) {
     return;
   }
 
-  ensurePanel();
+  const panelReplaced = resolveVideoId() != null && restorePanel();
 
   const tokenChanged = analyticsState.sessionToken && analyticsState.sessionToken !== previousToken;
   const tierUpgraded = previousTier !== "premium" && analyticsState.membershipTier === "premium";
   const activated = (!wasActive && analyticsState.sessionActive) || tierUpgraded;
 
-  if ((tokenChanged || activated) && analyticsState.currentVideoId) {
-    requestAnalytics();
-    loadRawCounts(analyticsState.currentVideoId);
+  if ((tokenChanged || activated || panelReplaced) && analyticsState.currentVideoId) {
+    loadAnalytics();
+    loadVisibleRawCounts();
   }
 }
 
 function resolveVideoId() {
+  if (window.location.pathname.startsWith("/shorts")) return null;
   const videoId = getVideoId(window.location.href);
   if (!videoId || videoId.length !== 11) return null;
   return videoId;

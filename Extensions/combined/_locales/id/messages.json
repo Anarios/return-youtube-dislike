@@ -69,7 +69,7 @@
     "message": "Format angka:"
   },
   "patreonLoggedOutMessage": {
-    "message": "Fitur premium tersedia bagi pendukung di Patreon"
+    "message": "Anggota Commenter dapat mengirim komentar RYD. Anggota Premium juga mendapatkan analitik video."
   },
   "patreonLogin": {
     "message": "Masuk dengan Patreon"
@@ -300,7 +300,16 @@
     "message": "$1 tidak suka"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Tercatat $1 interaksi dari $2 negara ($3 IP unik)"
+    "message": "Tercatat $1 interaksi dari $2 negara"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Jumlah mentah mencakup semua suara dari pengguna ekstensi. Total ini hanya mencakup tanggal yang ditampilkan."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "Suara pada periode ini belum cukup untuk grafik atau peta."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Suara sebelum $1 tidak memiliki tanggal dan tidak ditampilkan."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Suara per jam"
@@ -338,14 +347,8 @@
   "premiumAnalytics_loading": {
     "message": "Memuat insight…"
   },
-  "premiumAnalytics_errorReauth": {
-    "message": "Otorisasi kembali Patreon untuk membuka analitik."
-  },
   "premiumAnalytics_errorInactive": {
-    "message": "Analitik premium tersedia untuk pendukung Patreon aktif."
-  },
-  "premiumAnalytics_errorSession": {
-    "message": "Sesi berakhir. Masuk lagi dengan Patreon."
+    "message": "Kami tidak menemukan keanggotaan Premium untuk akun ini. Baru saja bergabung atau naik tingkat? Periksa lagi keanggotaan Anda di popup ekstensi."
   },
   "premiumAnalytics_errorBackend": {
     "message": "Layanan analitik sedang tidak tersedia."
@@ -418,9 +421,6 @@
   },
   "premiumTeaser_statusError": {
     "message": "Data tidak suka tidak dapat dimuat saat ini. Coba muat ulang halaman."
-  },
-  "premiumTierNotice_message": {
-    "message": "Keanggotaan Patreon Anda belum mencakup tingkat Premium. Tingkatkan dukungan Anda untuk membuka analitik video lanjutan."
   },
   "changelog_cta_primary": {
     "message": "Tingkatkan di Patreon"
@@ -980,9 +980,6 @@
   "consent_voter_timing": {
     "message": "ID pemungutan suara Anda hanya dikirim saat Anda memberi suara atau reaksi. Reaksi Anda sendiri terhadap komentar diingat pada perangkat ini."
   },
-  "popup_saved_account_unverified": {
-    "message": "Kami tidak dapat memverifikasi akun yang tersimpan. Buka kembali popup untuk mencoba lagi."
-  },
   "popup_signin_next_click": {
     "message": "Perlu satu klik lagi: pilih tombol masuk di bawah untuk meninjau izin akun Firefox dan melanjutkan."
   },
@@ -1039,5 +1036,26 @@
   },
   "data_consent_scope": {
     "message": "RYD hanya berfungsi di YouTube. Mengizinkan ini tidak memberinya akses ke situs web lain mana pun."
+  },
+  "signInEnded_message": {
+    "message": "Sesi masuk Anda telah berakhir. Masuk lagi untuk melanjutkan."
+  },
+  "signInEnded_action": {
+    "message": "Masuk lagi"
+  },
+  "membershipRefresh_hint": {
+    "message": "Sudah bergabung atau naik tingkat?"
+  },
+  "membershipRefresh_action": {
+    "message": "Periksa lagi keanggotaan"
+  },
+  "memberships_link": {
+    "message": "Lihat keanggotaan"
+  },
+  "discussion_suspended": {
+    "message": "Akses komentar Anda ditangguhkan. Anda tetap dapat membaca dan memberi reaksi."
+  },
+  "discussion_hiddenByModerator": {
+    "message": "Disembunyikan oleh moderator"
   }
 }

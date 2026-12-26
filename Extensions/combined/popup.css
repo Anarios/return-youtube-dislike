@@ -267,7 +267,7 @@ button {
 }
 
 #signin-next-click,
-#patreon-suspended-status {
+#sign-in-ended-status {
   margin-bottom: 12px;
   padding: 8px 12px;
   border: 1px solid var(--ryd-accent-line);
@@ -295,8 +295,32 @@ button {
   width: 100%;
 }
 
-#patreon-suspended-actions {
-  margin-top: 8px;
+.account-action {
+  margin-top: 12px;
+}
+
+#membership-refresh-hint {
+  margin-bottom: 8px;
+  color: var(--ryd-text-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.memberships-link {
+  display: inline-block;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.memberships-link[hidden] {
+  display: none;
+}
+
+.account-lead + .memberships-link {
+  margin-bottom: 12px;
 }
 
 .button-icon {

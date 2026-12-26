@@ -1339,7 +1339,9 @@ describe("multilevel reply threads", () => {
         expect(refreshed.querySelector("[data-reaction='1']").textContent).toBe("1");
         expect(refreshed.querySelector("[data-reaction='1']").getAttribute("aria-pressed")).toBe("true");
       } else {
-        expect(refreshed.querySelector(".ryd-discussion-comment-text").textContent).toBe(discussionText("deleted"));
+        expect(refreshed.querySelector(".ryd-discussion-comment-text").textContent).toBe(
+          discussionText("hiddenByModerator"),
+        );
         expect(refreshed.querySelector("[data-reaction]")).toBeNull();
       }
     },
@@ -1853,4 +1855,111 @@ describe("YouTube-native control styling", () => {
       );
     }
   });
+});
+
+describe("members who cannot post right now", () => {
+  const anonymous = { authenticated: false, canPost: false, isModerator: false, membershipTier: "none", profile: null };
+  const ended = { ...anonymous, signInEnded: true };
+  const composer = (root) => root.querySelector(".ryd-discussion-composer");
+  const offers = (root) =>
+    root.querySelectorAll(".ryd-discussion-why, .ryd-discussion-composer a, a[href*='patreon.com']").length;
+  const action = (root) => composer(root).querySelector("[data-action='sign-in-again']");
+
+  afterEach(() => {
+    delete global.chrome;
+  });
+
+  test("an ended sign-in shows one button and no offer, also when replying", async () => {
+    const root = await mount({ session: ended });
+    expect(composer(root).textContent).toContain(english.signInEnded_message.message);
+    expect(action(root).textContent).toBe(english.signInEnded_action.message);
+    expect(offers(root)).toBe(0);
+    root.querySelector("[data-action='reply']").click();
+    const reply = root.querySelector(".ryd-discussion-inline-editor");
+    expect(reply.querySelector("[data-action='sign-in-again']")).not.toBeNull();
+    expect(reply.textContent).not.toContain(discussionText("tierRequired"));
+
+    const sendMessage = jest.fn((request, callback) => callback({ success: true }));
+    global.chrome = { runtime: { sendMessage } };
+    action(root).click();
+    await flush();
+    expect(sendMessage).toHaveBeenCalledWith({ message: "ryd_sign_in_again" }, expect.any(Function));
+  });
+
+  test("a root draft stays visible while the sign-in is ended and can be posted afterwards", async () => {
+    const root = await mount({ session });
+    typeIdentityDraft(identityForm(root, "root"), "Half-written thought");
+    panel.setSession({ ...anonymous, pending: true });
+    panel.setSession(ended);
+    await flush();
+    const form = identityForm(root, "root");
+    expect(form.querySelector("textarea").value).toBe("Half-written thought");
+    typeIdentityDraft(form, "Finished thought");
+    expect(form.querySelector("[type='submit']").disabled).toBe(true);
+    panel.setSession({ ...anonymous, pending: true });
+    await flush();
+    expect(offers(root)).toBe(0);
+    panel.setSession(session);
+    await flush();
+    expect(identityForm(root, "root").querySelector("textarea").value).toBe("Finished thought");
+    expect(identityForm(root, "root").querySelector("[type='submit']").disabled).toBe(false);
+  });
+
+  test.each(["reply", "edit"])("a %s draft returns after signing in again", async (kind) => {
+    const root = await mount({ session });
+    typeIdentityDraft(identityForm(root, kind), "Unsent words");
+    panel.setSession(ended);
+    await flush();
+    panel.setSession(session);
+    await flush();
+    expect(identityForm(root, kind).querySelector("textarea").value).toBe("Unsent words");
+  });
+
+  test("another account signing in never receives the interrupted draft", async () => {
+    const root = await mount({ session });
+    typeIdentityDraft(identityForm(root, "root"), "Private draft for first account");
+    panel.setSession(ended);
+    panel.setSession(otherSession);
+    await flush();
+    expect(identityForm(root, "root").querySelector("textarea").value).toBe("");
+  });
+
+  test("a suspended member sees the suspension instead of an offer", async () => {
+    const suspended = { ...session, canPost: false, profile: { ...session.profile, suspended: true } };
+    const root = await mount({ session: suspended });
+    expect(composer(root).textContent).toBe(discussionText("suspended"));
+    expect(offers(root)).toBe(0);
+    root.querySelector("[data-action='reply']").click();
+    expect(root.querySelector(".ryd-discussion-inline-editor").textContent).toBe(discussionText("suspended"));
+  });
+
+  test.each([
+    ["supporter", 0],
+    ["none", 2],
+  ])("a signed-in %s account can check its membership again and sees %i offer elements", async (tier, count) => {
+    const root = await mount({ session: { ...anonymous, authenticated: true, membershipTier: tier } });
+    expect(composer(root).textContent).toContain(english.membershipRefresh_hint.message);
+    expect(action(root).textContent).toBe(english.membershipRefresh_action.message);
+    expect(offers(root)).toBe(count);
+  });
+
+  test("nothing is offered before the account state is known", async () => {
+    const root = await mount({ session: { ...anonymous, pending: true } });
+    expect(composer(root).hidden).toBe(true);
+    expect(composer(root).childElementCount).toBe(0);
+    panel.setSession(anonymous);
+    expect(composer(root).hidden).toBe(false);
+    expect(offers(root)).toBe(2);
+    expect(action(root)).toBeNull();
+  });
+});
+
+test.each([
+  [{ hidden: true }, "hiddenByModerator"],
+  [{ deleted: true }, "deleted"],
+  [{ deleted: true, hidden: true }, "deleted"],
+])("a removed comment %j says who removed it", async (state, key) => {
+  const root = await mount({}, [comment({ ...state, text: "", author: null })]);
+  expect(root.querySelector(".ryd-discussion-comment-text").textContent).toBe(discussionText(key));
+  expect(root.querySelector(".ryd-discussion-author").textContent).toBe(discussionText(key));
 });

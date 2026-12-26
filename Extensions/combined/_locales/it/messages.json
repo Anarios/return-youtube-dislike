@@ -69,7 +69,7 @@
     "message": "Formato numeri:"
   },
   "patreonLoggedOutMessage": {
-    "message": "Funzionalità premium disponibili per i sostenitori su Patreon"
+    "message": "I membri Commenter possono pubblicare commenti RYD. I membri Premium hanno anche le analisi dei video."
   },
   "patreonLogin": {
     "message": "Accedi con Patreon"
@@ -300,7 +300,16 @@
     "message": "$1 Non mi piace"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Registrate $1 interazioni da $2 paesi ($3 IP univoche)"
+    "message": "Registrate $1 interazioni da $2 paesi"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "I conteggi grezzi comprendono tutti i voti degli utenti dell’estensione. Questi totali comprendono solo le date mostrate."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "Non ci sono abbastanza voti in questo periodo per un grafico o una mappa."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "I voti precedenti a questa data non hanno una data e non vengono mostrati: $1."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Voti per ora"
@@ -338,14 +347,8 @@
   "premiumAnalytics_loading": {
     "message": "Caricamento delle analisi…"
   },
-  "premiumAnalytics_errorReauth": {
-    "message": "Autorizza nuovamente Patreon per sbloccare le analisi."
-  },
   "premiumAnalytics_errorInactive": {
-    "message": "Le analisi premium sono disponibili per i sostenitori attivi su Patreon."
-  },
-  "premiumAnalytics_errorSession": {
-    "message": "Sessione scaduta. Accedi di nuovo con Patreon."
+    "message": "Non abbiamo trovato un abbonamento Premium per questo account. Ti sei appena abbonato o hai cambiato livello? Verifica di nuovo l’abbonamento nel popup dell’estensione."
   },
   "premiumAnalytics_errorBackend": {
     "message": "Il servizio di analisi non è al momento disponibile."
@@ -418,9 +421,6 @@
   },
   "premiumTeaser_statusError": {
     "message": "Non è stato possibile caricare i dati dei Non mi piace. Prova a ricaricare la pagina."
-  },
-  "premiumTierNotice_message": {
-    "message": "Il tuo abbonamento Patreon non include il livello Premium. Effettua un upgrade per sbloccare le analitiche video avanzate."
   },
   "changelog_cta_primary": {
     "message": "Esegui l’upgrade su Patreon"
@@ -980,9 +980,6 @@
   "consent_voter_timing": {
     "message": "Il tuo ID di voto viene inviato solo quando voti o reagisci. Le tue reazioni ai commenti sono ricordate su questo dispositivo."
   },
-  "popup_saved_account_unverified": {
-    "message": "Non siamo riusciti a verificare il tuo account salvato. Riapri il popup per riprovare."
-  },
   "popup_signin_next_click": {
     "message": "Serve un altro clic: seleziona il pulsante di accesso qui sotto per esaminare i permessi dell’account in Firefox e continuare."
   },
@@ -1039,5 +1036,26 @@
   },
   "data_consent_scope": {
     "message": "RYD funziona solo su YouTube. Consentirlo non gli dà accesso a nessun altro sito web."
+  },
+  "signInEnded_message": {
+    "message": "Il tuo accesso è scaduto. Accedi di nuovo per continuare."
+  },
+  "signInEnded_action": {
+    "message": "Accedi di nuovo"
+  },
+  "membershipRefresh_hint": {
+    "message": "Hai già un abbonamento o sei passato a un livello superiore?"
+  },
+  "membershipRefresh_action": {
+    "message": "Verifica di nuovo l’abbonamento"
+  },
+  "memberships_link": {
+    "message": "Vedi gli abbonamenti"
+  },
+  "discussion_suspended": {
+    "message": "La tua possibilità di commentare è sospesa. Puoi ancora leggere e reagire."
+  },
+  "discussion_hiddenByModerator": {
+    "message": "Nascosto da un moderatore"
   }
 }

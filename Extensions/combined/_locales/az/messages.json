@@ -69,7 +69,7 @@
     "message": "Sayı formatı:"
   },
   "patreonLoggedOutMessage": {
-    "message": "Premium xüsusiyyətlər Patreon dəstəkçiləri üçün mövcuddur"
+    "message": "Commenter üzvləri RYD şərhləri yaza bilər. Premium üzvləri video analitikasını da əldə edir."
   },
   "patreonLogin": {
     "message": "Patreon ilə daxil ol"
@@ -300,7 +300,16 @@
     "message": "$1 bəyənməmə"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "$2 ölkədən $3 unikal IP ilə $1 qarşılıqlı əlaqə qeydə alındı"
+    "message": "$2 ölkədən $1 qarşılıqlı əlaqə qeydə alındı"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Xam saylar uzantı istifadəçilərinin bütün səslərini əhatə edir. Bu cəmlər yalnız göstərilən tarixləri əhatə edir."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "Bu dövrdə qrafik və ya xəritə üçün kifayət qədər səs yoxdur."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Bu tarixdən əvvəlki səslərin tarixi yoxdur və onlar göstərilmir: $1."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Saatda səslər"
@@ -338,14 +347,8 @@
   "premiumAnalytics_loading": {
     "message": "Analitika yüklənir…"
   },
-  "premiumAnalytics_errorReauth": {
-    "message": "Analitikanı açmaq üçün Patreonu yenidən icazələndirin."
-  },
   "premiumAnalytics_errorInactive": {
-    "message": "Premium analitika aktiv Patreon dəstəkçiləri üçün əlçatandır."
-  },
-  "premiumAnalytics_errorSession": {
-    "message": "Sessiya bitdi. Yenidən Patreon ilə daxil olun."
+    "message": "Bu hesab üçün Premium üzvlüyü tapmadıq. İndicə qoşulmusunuz və ya səviyyəni artırmısınız? Üzvlüyünüzü genişləndirmənin pəncərəsində yenidən yoxlayın."
   },
   "premiumAnalytics_errorBackend": {
     "message": "Analitika serveri hazırda əlçatan deyil."
@@ -418,9 +421,6 @@
   },
   "premiumTeaser_statusError": {
     "message": "Hazırda bəyənməmə məlumatı yüklənmədi. Səhifəni yenidən yükləyin."
-  },
-  "premiumTierNotice_message": {
-    "message": "Patreon üzvlüyünüzdə Premium səviyyə yoxdur. Təkmil video analitikasını açmaq üçün dəstəyinizi yüksəldin."
   },
   "changelog_cta_primary": {
     "message": "Patreonda yüksəlt"
@@ -980,9 +980,6 @@
   "consent_voter_timing": {
     "message": "Səsvermə identifikatorunuz yalnız səs və ya reaksiya verdikdə göndərilir. Şərhlərə öz reaksiyalarınız bu cihazda yadda saxlanılır."
   },
-  "popup_saved_account_unverified": {
-    "message": "Yadda saxlanmış hesabınızı təsdiqləyə bilmədik. Yenidən cəhd etmək üçün açılan pəncərəni təkrar açın."
-  },
   "popup_signin_next_click": {
     "message": "Daha bir klik lazımdır: Firefox-un hesab icazələrini nəzərdən keçirib davam etmək üçün aşağıdakı giriş düymənizi seçin."
   },
@@ -1039,5 +1036,26 @@
   },
   "data_consent_scope": {
     "message": "RYD yalnız YouTube-da işləyir. Bu icazə ona başqa heç bir veb-sayta giriş vermir."
+  },
+  "signInEnded_message": {
+    "message": "Girişinizin müddəti bitib. Davam etmək üçün yenidən daxil olun."
+  },
+  "signInEnded_action": {
+    "message": "Yenidən daxil ol"
+  },
+  "membershipRefresh_hint": {
+    "message": "Artıq qoşulmusunuz və ya səviyyəni artırmısınız?"
+  },
+  "membershipRefresh_action": {
+    "message": "Üzvlüyü yenidən yoxla"
+  },
+  "memberships_link": {
+    "message": "Üzvlüklərə bax"
+  },
+  "discussion_suspended": {
+    "message": "Şərh yazmaq imkanınız dayandırılıb. Yenə də oxuya və reaksiya verə bilərsiniz."
+  },
+  "discussion_hiddenByModerator": {
+    "message": "Moderator tərəfindən gizlədilib"
   }
 }
