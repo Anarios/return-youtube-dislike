@@ -912,7 +912,7 @@
     "message": "Profiliniz, bildirimler ve Premium analizler dahil hesap özelliklerini kullanmak için giriş yapın."
   },
   "consent_next_step": {
-    "message": "İzinleri incelemek için Firefox’ta İzin ver’i seçin. Reddedebilirsiniz."
+    "message": "Bu izinleri etkinleştirmek için “Firefox’ta izin ver”i, reddetmek için “Şimdi değil”i seçin. Firefox onaylamanızı isteyebilir."
   },
   "consent_allow": {
     "message": "Firefox’ta izin ver"
@@ -954,7 +954,7 @@
     "message": "Web sitesi etkinliği"
   },
   "consent_activity_body": {
-    "message": "YouTube’daki beğenileriniz, beğenmemeleriniz ve RYD yorumlarına tepkileriniz, sayılmaları için. Google veya YouTube hesabınızla bağlantılı olmayan rastgele bir kimlikle gönderilir."
+    "message": "YouTube’daki beğenileriniz, beğenmemeleriniz ve RYD yorumlarına tepkileriniz, sayılmaları için. Tıkladığınız andaki video zamanı, RYD sürümünüz ve Google veya YouTube hesabınızla bağlantılı olmayan rastgele bir kimlikle gönderilir."
   },
   "consent_identity_label": {
     "message": "Kişisel kimlik bilgileri"

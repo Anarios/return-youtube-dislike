@@ -912,7 +912,7 @@
     "message": "ログインすると、プロフィール、通知、Premium 分析などのアカウント機能を利用できます。"
   },
   "consent_next_step": {
-    "message": "Firefox で「許可」を選択し、権限を確認してください。拒否することもできます。"
+    "message": "これらの権限を有効にするには「Firefox で許可」を、拒否するには「今はしない」を選択してください。Firefox が確認を求める場合があります。"
   },
   "consent_allow": {
     "message": "Firefox で許可"
@@ -954,7 +954,7 @@
     "message": "ウェブサイトアクティビティ"
   },
   "consent_activity_body": {
-    "message": "YouTube でのあなたの高評価、低評価、RYD コメントへのリアクションで、カウントに反映するためのものです。Google や YouTube のアカウントとは紐付かないランダムな ID とともに送信します。"
+    "message": "YouTube でのあなたの高評価、低評価、RYD コメントへのリアクションで、カウントに反映するためのものです。クリックした時点の動画の再生位置、RYD のバージョン、Google や YouTube のアカウントとは紐付かないランダムな ID とともに送信します。"
   },
   "consent_identity_label": {
     "message": "個人を特定可能な情報"
