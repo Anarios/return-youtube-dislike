@@ -203,6 +203,12 @@
   "tooltipPercentageModeHover": {
     "message": "Siçan üzərinə gətirərkən xüsusi faiz görünümünü istifadə et."
   },
+  "tooltipEstimate": {
+    "message": "$1 (təxmini)"
+  },
+  "tooltipArchivedCount": {
+    "message": "2022-ci ilin əvvəlindəki həqiqi say: $1 bəyənmə, $2 bəyənməmə"
+  },
   "version30installed": {
     "message": "Versiya __RYD_VERSION__ yükləndi"
   },

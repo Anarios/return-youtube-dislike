@@ -224,6 +224,12 @@
   "tooltipPercentageModeHover": {
     "message": "Выкарыстоўваць уласнае адлюстраванне працэнтаў пры навядзенні."
   },
+  "tooltipEstimate": {
+    "message": "$1 (ацэнка)"
+  },
+  "tooltipArchivedCount": {
+    "message": "Сапраўдная колькасць на пачатак 2022 года: падабайкі – $1, непадабайкі – $2"
+  },
   "version30installed": {
     "message": "Версія __RYD_VERSION__ усталявана"
   },

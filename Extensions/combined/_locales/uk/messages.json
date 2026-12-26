@@ -203,6 +203,12 @@
   "tooltipPercentageModeHover": {
     "message": "Використовувати власне відображення відсотків при наведенні."
   },
+  "tooltipEstimate": {
+    "message": "$1 (оцінка)"
+  },
+  "tooltipArchivedCount": {
+    "message": "Справжня кількість на початок 2022 року: вподобання – $1, дизлайки – $2"
+  },
   "version30installed": {
     "message": "Версію __RYD_VERSION__ встановлено"
   },

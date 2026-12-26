@@ -203,6 +203,12 @@
   "tooltipPercentageModeHover": {
     "message": "Použít vlastní zobrazení procent po najetí myší."
   },
+  "tooltipEstimate": {
+    "message": "$1 (odhad)"
+  },
+  "tooltipArchivedCount": {
+    "message": "Skutečný počet ze začátku roku 2022: lajky $1, dislajky $2"
+  },
   "version30installed": {
     "message": "Verze __RYD_VERSION__ nainstalována"
   },

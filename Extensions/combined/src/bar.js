@@ -1,7 +1,16 @@
 import { logger } from "./logging";
 import { getButtons, getDislikeButton, getLikeButton } from "./buttons";
-import { extConfig, isMobile, isLikesDisabled, isNewDesign, isRoundedDesign, isShorts, isVideoLiked } from "./state";
-import { getColorFromTheme, getElementWidth, getVideoId, isInViewport, querySelector } from "./utils";
+import {
+  extConfig,
+  isMobile,
+  isLikesDisabled,
+  isNewDesign,
+  isRoundedDesign,
+  isShorts,
+  isVideoLiked,
+  storedData,
+} from "./state";
+import { getColorFromTheme, getElementWidth, getVideoId, isInViewport, localize, querySelector } from "./utils";
 
 function closestConfigured(element, selectors) {
   for (const selector of Array.isArray(selectors) ? selectors : [selectors]) {
@@ -82,6 +91,11 @@ function removeRateBarParts(buttons) {
   for (const owner of owners) owner?.remove();
 }
 
+function addArchivedCount(estimateHTML, { likes, dislikes }) {
+  const archivedCount = localize("tooltipArchivedCount", [likes.toLocaleString(), dislikes.toLocaleString()]);
+  return `<div class="ryd-tooltip-lines" dir="auto"><div>${localize("tooltipEstimate", [estimateHTML])}</div><div>${archivedCount}</div></div>`;
+}
+
 function createRateBar(likes, dislikes) {
   const buttons = getButtons();
   const videoId = getVideoId(window.location.href);
@@ -131,6 +145,9 @@ function createRateBar(likes, dislikes) {
     } else {
       tooltipInnerHTML = `${likes.toLocaleString()}&nbsp;/&nbsp;${dislikes.toLocaleString()}`;
     }
+    // Two lines above the bar would cover the counts on the buttons.
+    const tooltipPosition = storedData.archivedCount ? "bottom" : "top";
+    if (storedData.archivedCount) tooltipInnerHTML = addArchivedCount(tooltipInnerHTML, storedData.archivedCount);
 
     if (!isShorts()) {
       if (!rateBar) {
@@ -157,7 +174,7 @@ function createRateBar(likes, dislikes) {
                       ></div>
                 </div>
               </div>
-              <tp-yt-paper-tooltip position="top" id="ryd-dislike-tooltip" class="style-scope ytd-sentiment-bar-renderer" role="tooltip" tabindex="-1">
+              <tp-yt-paper-tooltip position="${tooltipPosition}" id="ryd-dislike-tooltip" class="style-scope ytd-sentiment-bar-renderer" role="tooltip" tabindex="-1">
                 <!--css-build:shady-->${tooltipInnerHTML}
               </tp-yt-paper-tooltip>
               </div>
@@ -183,6 +200,7 @@ function createRateBar(likes, dislikes) {
         const tooltipHost = buttons.querySelector("#ryd-dislike-tooltip");
         const tooltip = tooltipHost?.querySelector("#tooltip") ?? tooltipHost;
         if (tooltip) tooltip.innerHTML = tooltipInnerHTML;
+        tooltipHost?.setAttribute("position", tooltipPosition);
         if (extConfig.coloredBar) {
           currentParts.rateBar.style.backgroundColor = getColorFromTheme(false);
           currentParts.fill.style.backgroundColor = getColorFromTheme(true);

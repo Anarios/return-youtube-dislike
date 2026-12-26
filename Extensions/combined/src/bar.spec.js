@@ -30,6 +30,7 @@ jest.mock("./state", () => ({
   isRoundedDesign: jest.fn(() => true),
   isShorts: jest.fn(() => false),
   isVideoLiked: jest.fn(() => false),
+  storedData: { archivedCount: null },
 }));
 
 jest.mock("./utils", () => ({
@@ -37,6 +38,11 @@ jest.mock("./utils", () => ({
   getElementWidth: jest.fn(() => 96),
   getVideoId: jest.fn(() => "BBBBBBBBBBB"),
   isInViewport: jest.fn(() => true),
+  localize: (key, substitutions) =>
+    require("../_locales/en/messages.json")[key].message.replace(
+      /\$(\d)/g,
+      (_match, index) => substitutions[index - 1],
+    ),
   querySelector: jest.fn((selectors, element) => {
     const scope = element ?? globalThis.document;
     for (const selector of Array.isArray(selectors) ? selectors : [selectors]) {
@@ -49,7 +55,16 @@ jest.mock("./utils", () => ({
 
 const { getButtons, getDislikeButton, getLikeButton } = require("./buttons");
 const { createRateBar, hasUsableRateBar } = require("./bar");
-const { isLikesDisabled, isMobile, isNewDesign, isRoundedDesign, isShorts, isVideoLiked } = require("./state");
+const {
+  extConfig,
+  isLikesDisabled,
+  isMobile,
+  isNewDesign,
+  isRoundedDesign,
+  isShorts,
+  isVideoLiked,
+  storedData,
+} = require("./state");
 const { getVideoId, isInViewport } = require("./utils");
 
 describe("rate-bar stylesheet contrast", () => {
@@ -182,6 +197,62 @@ describe("rate-bar visual ownership", () => {
     expect(normalizedTooltip).toBe("20 / 80");
     expect(currentButtons.querySelector("#ryd-bar").style.width).toBe("20%");
     expect(currentButtons.querySelectorAll(".ryd-tooltip")).toHaveLength(1);
+  });
+
+  describe("count from early 2022", () => {
+    const tooltipLines = () =>
+      [...document.querySelectorAll("#ryd-dislike-tooltip .ryd-tooltip-lines > div")].map((line) =>
+        line.textContent.replace(/\s+/g, " ").trim(),
+      );
+    const secondLine = `Real count from early 2022: ${(9800).toLocaleString()} likes, 120 dislikes`;
+    const now = `${(12400).toLocaleString()} / 310`;
+    const likeShare = `${(97.6).toLocaleString()}%`;
+    const dislikeShare = `${(2.4).toLocaleString()}%`;
+
+    beforeEach(() => {
+      for (const selector of ["like-button-view-model", "dislike-button-view-model"])
+        document.querySelector(`[data-watch-buttons="BBBBBBBBBBB"] ${selector}`).style.width = "96px";
+      storedData.archivedCount = { likes: 9800, dislikes: 120 };
+    });
+
+    afterEach(() => {
+      storedData.archivedCount = null;
+      Object.assign(extConfig, { showTooltipPercentage: false, tooltipPercentageMode: "dash_like" });
+    });
+
+    test.each([
+      [false, "dash_like", now],
+      [true, "dash_like", `${now} - ${likeShare}`],
+      [true, "dash_dislike", `${now} - ${dislikeShare}`],
+      [true, "both", `${likeShare} / ${dislikeShare}`],
+      [true, "only_like", likeShare],
+      [true, "only_dislike", dislikeShare],
+    ])("is a second line below the estimate (percentage %s, mode %s)", (showTooltipPercentage, mode, firstLine) => {
+      Object.assign(extConfig, { showTooltipPercentage, tooltipPercentageMode: mode });
+
+      createRateBar(12400, 310);
+
+      expect(tooltipLines()).toEqual([`${firstLine} (estimate)`, secondLine]);
+      expect(document.querySelector("#ryd-dislike-tooltip").getAttribute("position")).toBe("bottom");
+    });
+
+    test("disappears from a reused bar when the next video has none, and returns", () => {
+      isInViewport.mockReturnValue(true);
+      createRateBar(12400, 310);
+      const wrapper = document.querySelector(".ryd-tooltip");
+      storedData.archivedCount = null;
+      createRateBar(12400, 310);
+
+      const tooltip = document.querySelector("#ryd-dislike-tooltip");
+      expect(wrapper.isConnected).toBe(true);
+      expect(tooltip.innerHTML).toBe(`${(12400).toLocaleString()}&nbsp;/&nbsp;310`);
+      expect(tooltip.getAttribute("position")).toBe("top");
+
+      storedData.archivedCount = { likes: 0, dislikes: 0 };
+      createRateBar(12400, 310);
+      expect(tooltipLines()[1]).toBe("Real count from early 2022: 0 likes, 0 dislikes");
+      expect(tooltip.getAttribute("position")).toBe("bottom");
+    });
   });
 
   test("replaces a stale owned bar when reused controls keep the same compact dislike text", () => {

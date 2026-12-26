@@ -203,6 +203,12 @@
   "tooltipPercentageModeHover": {
     "message": "Usar exibição personalizada de porcentagem ao passar o mouse."
   },
+  "tooltipEstimate": {
+    "message": "$1 (estimativa)"
+  },
+  "tooltipArchivedCount": {
+    "message": "Contagem real do início de 2022: $1 curtidas, $2 dislikes"
+  },
   "version30installed": {
     "message": "Versão __RYD_VERSION__ instalada"
   },

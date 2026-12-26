@@ -92,7 +92,13 @@ const SHORTS_HYDRATION_REQUEST_EVENT = "ryd-shorts-action-bar-hydration-request"
 
 function clearPrivateVoteState() {
   clearVoteDataRequestCache();
-  Object.assign(storedData, { likes: 0, dislikes: 0, previousState: NEUTRAL_STATE, videoId: null });
+  Object.assign(storedData, {
+    likes: 0,
+    dislikes: 0,
+    archivedCount: null,
+    previousState: NEUTRAL_STATE,
+    videoId: null,
+  });
 }
 
 if (privateBrowsingContext) {

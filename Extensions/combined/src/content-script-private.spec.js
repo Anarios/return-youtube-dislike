@@ -71,7 +71,7 @@ function harness(
     nativeLikeButton,
     ready: !shortsNoDislike,
   };
-  const storedData = { likes: 0, dislikes: 0, videoId: null, previousState: "NEUTRAL_STATE" };
+  const storedData = { likes: 0, dislikes: 0, archivedCount: null, videoId: null, previousState: "NEUTRAL_STATE" };
   const storage = { onChanged: { addListener: jest.fn() } };
   const state = {
     NEUTRAL_STATE: "NEUTRAL_STATE",
@@ -85,7 +85,12 @@ function harness(
     isShorts: () => shorts,
     restoreCurrentState: jest.fn(() => true),
     setInitialState: jest.fn(async () => {
-      Object.assign(storedData, { likes: 100, dislikes: 10, videoId: "abcdefghijk" });
+      Object.assign(storedData, {
+        likes: 100,
+        dislikes: 10,
+        archivedCount: { likes: 90, dislikes: 5 },
+        videoId: "abcdefghijk",
+      });
       return true;
     }),
   };
@@ -228,7 +233,13 @@ test.each(["pagehide", "yt-navigate-start"])("clears private document count stat
   requests.clearVoteDataRequestCache.mockClear();
   (eventName === "pagehide" ? context.pageWindow : context.page).dispatchEvent(new Event(eventName));
   expect(requests.clearVoteDataRequestCache).toHaveBeenCalled();
-  expect(context.state.storedData).toEqual({ likes: 0, dislikes: 0, previousState: "NEUTRAL_STATE", videoId: null });
+  expect(context.state.storedData).toEqual({
+    likes: 0,
+    dislikes: 0,
+    archivedCount: null,
+    previousState: "NEUTRAL_STATE",
+    videoId: null,
+  });
   expect(context.state.clearRenderedVoteState).toHaveBeenCalled();
 });
 
@@ -399,7 +410,13 @@ test.each([false, true])(
     context.permissionsChanged({ added: [], removed: ["browsingActivity"] });
     await flush();
     expect(context.state.clearRenderedVoteState).toHaveBeenCalled();
-    expect(context.state.storedData).toEqual({ likes: 0, dislikes: 0, previousState: "NEUTRAL_STATE", videoId: null });
+    expect(context.state.storedData).toEqual({
+      likes: 0,
+      dislikes: 0,
+      archivedCount: null,
+      previousState: "NEUTRAL_STATE",
+      videoId: null,
+    });
     expect(context.dependencies["./src/events"].setCountPermissionAvailable).toHaveBeenLastCalledWith(false);
     jest.advanceTimersByTime(5000);
     await flush();

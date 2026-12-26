@@ -203,6 +203,12 @@
   "tooltipPercentageModeHover": {
     "message": "Использовать кастомный показ процентов при наведении."
   },
+  "tooltipEstimate": {
+    "message": "$1 (оценка)"
+  },
+  "tooltipArchivedCount": {
+    "message": "Настоящее число на начало 2022 года: лайки – $1, дизлайки – $2"
+  },
   "version30installed": {
     "message": "Версия __RYD_VERSION__ установлена"
   },

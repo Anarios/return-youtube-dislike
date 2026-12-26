@@ -1294,6 +1294,13 @@ html[dark] .ryd-discussion-toast {
   top: -6px;
 }
 
+@media (min-width: 720px) {
+  .ryd-tooltip-lines {
+    width: max-content;
+    max-width: 420px;
+  }
+}
+
 /* required to make the ratio bar visible in the new design */
 ytd-menu-renderer.ytd-watch-metadata {
   overflow-y: visible !important;

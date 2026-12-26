@@ -224,6 +224,12 @@
   "tooltipPercentageModeHover": {
     "message": "Zmienia rodzaj wyświetlania statystyki procentowej po najechaniu na pasek pod łapkami."
   },
+  "tooltipEstimate": {
+    "message": "$1 (szacunek)"
+  },
+  "tooltipArchivedCount": {
+    "message": "Prawdziwa liczba z początku 2022 roku: łapki w górę $1, łapki w dół $2"
+  },
   "version30installed": {
     "message": "Zainstalowana wersja __RYD_VERSION__"
   },
