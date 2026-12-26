@@ -1,0 +1,123 @@
+/**
+ * @jest-environment jsdom
+ * @jest-environment-options {"url":"https://www.youtube.com/watch?v=AAAAAAAAAAA"}
+ */
+
+jest.mock("./patreon", () => ({ initPatreonFeatures: jest.fn() }));
+jest.mock("./discussion", () => ({ initDiscussion: jest.fn() }));
+
+import { runContentScript } from "./content-script-fixture";
+import * as messages from "../_locales/en/messages.json";
+import * as bar from "./bar";
+import * as buttons from "./buttons";
+import * as coreDataConsent from "./core-data-consent";
+import * as dataConsentPrompt from "./data-consent-prompt";
+import * as discussion from "./discussion";
+import * as events from "./events";
+import * as initializationCycle from "./initialization-cycle";
+import * as patreon from "./patreon";
+import * as privateBrowsing from "./private-browsing";
+import * as state from "./state";
+import * as utils from "./utils";
+import * as voteDataRequest from "./vote-data-request";
+import * as shortsControlReadiness from "../../common/shorts-control-readiness";
+
+const dependencies = {
+  "./src/bar": bar,
+  "./src/buttons": buttons,
+  "./src/core-data-consent": coreDataConsent,
+  "./src/data-consent-prompt": dataConsentPrompt,
+  "./src/discussion": discussion,
+  "./src/events": events,
+  "./src/initialization-cycle": initializationCycle,
+  "./src/patreon": patreon,
+  "./src/private-browsing": privateBrowsing,
+  "./src/state": state,
+  "./src/utils": utils,
+  "./src/vote-data-request": voteDataRequest,
+  "../common/shorts-control-readiness": shortsControlReadiness,
+};
+const archivedLine = "Real count from early 2022";
+const innerTextDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "innerText");
+
+const flush = () => jest.advanceTimersByTimeAsync(50);
+const tooltipText = () => document.querySelector("#ryd-dislike-tooltip")?.textContent ?? "";
+const dislikeText = () => document.querySelector("dislike-button-view-model").textContent;
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  Object.defineProperty(HTMLElement.prototype, "innerText", {
+    configurable: true,
+    get() {
+      return this.textContent;
+    },
+    set(value) {
+      this.textContent = value;
+    },
+  });
+  const read = (_keys, callback) => {
+    callback?.({});
+    return Promise.resolve({});
+  };
+  const area = { get: read, set: () => Promise.resolve() };
+  const changes = { addListener: () => undefined, removeListener: () => undefined };
+  globalThis.chrome = {
+    i18n: {
+      getMessage: (key, values = []) =>
+        (messages[key]?.message ?? "").replace(/\$(\d)/g, (_match, index) => values[index - 1]),
+    },
+    runtime: { getURL: (path) => path, onMessage: changes, sendMessage: () => undefined },
+    storage: { local: area, sync: area, onChanged: changes },
+  };
+  jest
+    .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+    .mockReturnValue({ x: 0, y: 0, top: 0, left: 0, bottom: 40, right: 100, width: 100, height: 40 });
+  const append = document.head.appendChild.bind(document.head);
+  jest.spyOn(document.head, "appendChild").mockImplementation((element) => {
+    append(element);
+    element.onload?.();
+    return element;
+  });
+  document.body.innerHTML = `
+    <ytd-watch-flexy video-id="AAAAAAAAAAA"><ytd-watch-metadata><div id="actions-inner">
+      <div id="top-level-buttons-computed"><segmented-like-dislike-button-view-model><yt-smartimation>
+        <like-button-view-model><button aria-pressed="false" aria-label="like this video along with 730 other people">
+          <div class="ytSpecButtonShapeNextButtonTextContent">730</div></button></like-button-view-model>
+        <dislike-button-view-model><button aria-pressed="false" aria-label="Dislike this video">
+          <div class="ytSpecButtonShapeNextButtonTextContent"></div></button></dislike-button-view-model>
+      </yt-smartimation></segmented-like-dislike-button-view-model></div>
+    </div></ytd-watch-metadata></ytd-watch-flexy>`;
+});
+
+afterEach(() => {
+  jest.clearAllTimers();
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+  delete globalThis.chrome;
+  delete globalThis.fetch;
+  if (innerTextDescriptor) Object.defineProperty(HTMLElement.prototype, "innerText", innerTextDescriptor);
+  else delete HTMLElement.prototype.innerText;
+});
+
+test("a failed next video never keeps the previous video's count from early 2022", async () => {
+  globalThis.fetch = jest.fn(async (url) => {
+    if (!String(url).includes("/votes")) return { ok: false, status: 404, json: async () => ({}) };
+    if (String(url).includes("BBBBBBBBBBB")) throw new Error("offline");
+    return { ok: true, json: async () => ({ likes: 730, dislikes: 31, archivedLikes: 9800, archivedDislikes: 120 }) };
+  });
+  void runContentScript(dependencies, window, document, setInterval, clearInterval, setTimeout, clearTimeout, false);
+  await flush();
+  expect(tooltipText()).toContain(archivedLine);
+
+  document.dispatchEvent(new Event("yt-navigate-start"));
+  await flush();
+  expect(tooltipText()).not.toContain(archivedLine);
+
+  window.history.pushState(null, "", "/watch?v=BBBBBBBBBBB");
+  document.querySelector("ytd-watch-flexy").setAttribute("video-id", "BBBBBBBBBBB");
+  document.dispatchEvent(new Event("yt-navigate-finish"));
+  await flush();
+
+  expect(dislikeText()).toContain(messages.textTempUnavailable.message);
+  expect(tooltipText()).not.toContain(archivedLine);
+});

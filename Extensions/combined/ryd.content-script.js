@@ -523,6 +523,7 @@ async function setEventListeners() {
 document.addEventListener("yt-navigate-start", function () {
   dataConsentPrompt?.hidePageOffer();
   clearVoteDataRequestCache();
+  storedData.archivedCount = null;
   if (privateBrowsingContext) clearPrivateVoteState();
   shortsRouteEpoch += 1;
   pendingShortsMutationSurface = null;

@@ -449,8 +449,12 @@ test.each([
 });
 
 test.each([
-  ["both counts", { archivedLikes: 9800, archivedDislikes: 120 }, { likes: 9800, dislikes: 120 }],
-  ["real zeros", { archivedLikes: 0, archivedDislikes: 0 }, { likes: 0, dislikes: 0 }],
+  [
+    "both counts",
+    { archivedLikes: 9800, archivedDislikes: 120 },
+    { likes: 9800, dislikes: 120, videoId: "abcdefghijk" },
+  ],
+  ["real zeros", { archivedLikes: 0, archivedDislikes: 0 }, { likes: 0, dislikes: 0, videoId: "abcdefghijk" }],
   ["no counts", {}, null],
   ["only likes", { archivedLikes: 9800 }, null],
   ["only dislikes", { archivedDislikes: 120 }, null],

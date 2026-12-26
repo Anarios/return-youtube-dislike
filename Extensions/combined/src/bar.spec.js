@@ -212,7 +212,7 @@ describe("rate-bar visual ownership", () => {
     beforeEach(() => {
       for (const selector of ["like-button-view-model", "dislike-button-view-model"])
         document.querySelector(`[data-watch-buttons="BBBBBBBBBBB"] ${selector}`).style.width = "96px";
-      storedData.archivedCount = { likes: 9800, dislikes: 120 };
+      storedData.archivedCount = { likes: 9800, dislikes: 120, videoId: "BBBBBBBBBBB" };
     });
 
     afterEach(() => {
@@ -236,6 +236,15 @@ describe("rate-bar visual ownership", () => {
       expect(document.querySelector("#ryd-dislike-tooltip").getAttribute("position")).toBe("bottom");
     });
 
+    test("is not drawn for another video", () => {
+      storedData.archivedCount.videoId = "AAAAAAAAAAA";
+
+      createRateBar(12400, 310);
+
+      expect(tooltipLines()).toEqual([]);
+      expect(document.querySelector("#ryd-dislike-tooltip").textContent.trim()).toBe(now.replaceAll(" ", "\u00a0"));
+    });
+
     test("disappears from a reused bar when the next video has none, and returns", () => {
       isInViewport.mockReturnValue(true);
       createRateBar(12400, 310);
@@ -248,7 +257,7 @@ describe("rate-bar visual ownership", () => {
       expect(tooltip.innerHTML).toBe(`${(12400).toLocaleString()}&nbsp;/&nbsp;310`);
       expect(tooltip.getAttribute("position")).toBe("top");
 
-      storedData.archivedCount = { likes: 0, dislikes: 0 };
+      storedData.archivedCount = { likes: 0, dislikes: 0, videoId: "BBBBBBBBBBB" };
       createRateBar(12400, 310);
       expect(tooltipLines()[1]).toBe("Real count from early 2022: 0 likes, 0 dislikes");
       expect(tooltip.getAttribute("position")).toBe("bottom");

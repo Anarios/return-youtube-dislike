@@ -146,8 +146,9 @@ function createRateBar(likes, dislikes) {
       tooltipInnerHTML = `${likes.toLocaleString()}&nbsp;/&nbsp;${dislikes.toLocaleString()}`;
     }
     // Two lines above the bar would cover the counts on the buttons.
-    const tooltipPosition = storedData.archivedCount ? "bottom" : "top";
-    if (storedData.archivedCount) tooltipInnerHTML = addArchivedCount(tooltipInnerHTML, storedData.archivedCount);
+    const hasArchivedCount = storedData.archivedCount?.videoId === videoId;
+    const tooltipPosition = hasArchivedCount ? "bottom" : "top";
+    if (hasArchivedCount) tooltipInnerHTML = addArchivedCount(tooltipInnerHTML, storedData.archivedCount);
 
     if (!isShorts()) {
       if (!rateBar) {
