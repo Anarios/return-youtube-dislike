@@ -21,6 +21,7 @@ import {
   isVideoLiked,
   refreshReactionPresentation,
   restoreCurrentState,
+  hasMissingDislikeText,
   hasStaleDisabledText,
   setDislikes,
   setLikes,
@@ -427,6 +428,18 @@ test("mobile boolean reaction labels still determine the current native vote", (
   } finally {
     buttonsRewire.__ResetDependency__("isMobile");
     stateRewire.__ResetDependency__("isMobile");
+  }
+});
+
+test("a count that a redrawn button no longer shows is missing until it is written again", () => {
+  const controls = mount();
+  setDislikes("13");
+  expect(hasMissingDislikeText(controls)).toBe(false);
+  for (const redrawn of ["", "Dislike"]) {
+    controls.dislikeTextContainer.textContent = redrawn;
+    expect(hasMissingDislikeText(controls)).toBe(true);
+    setDislikes("13");
+    expect(hasMissingDislikeText(controls)).toBe(false);
   }
 });
 

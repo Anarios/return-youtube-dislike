@@ -79,6 +79,7 @@ function harness(
     clearRenderedVoteState: jest.fn(),
     ensureRemoteSelectors: jest.fn(async () => true),
     remoteSelectorsSettled: jest.fn(async () => undefined),
+    hasMissingDislikeText: jest.fn(() => false),
     hasStaleDisabledText: jest.fn(() => false),
     hasLoadedStateForVideo: (videoId) => storedData.videoId === videoId,
     initExtConfig: jest.fn(async () => undefined),
@@ -512,6 +513,31 @@ describe("watch page polling", () => {
     });
     await advance(5_000);
     expect(context.state.restoreCurrentState).toHaveBeenCalledTimes(1);
+  });
+
+  test("restores a count that the mobile site dropped", async () => {
+    const context = watchHarness();
+    context.state.isMobile = () => true;
+    context.state.restoreCurrentState.mockImplementation(() => {
+      context.state.hasMissingDislikeText.mockReturnValue(false);
+      return true;
+    });
+    await context.run();
+    await advance(5_000);
+    expect(context.state.restoreCurrentState).not.toHaveBeenCalled();
+
+    context.state.hasMissingDislikeText.mockReturnValue(true);
+    await advance(600);
+    expect(context.state.restoreCurrentState).toHaveBeenCalledTimes(1);
+  });
+
+  test("slows down when the mobile site drops every restored count", async () => {
+    const context = watchHarness();
+    context.state.isMobile = () => true;
+    context.state.hasMissingDislikeText.mockReturnValue(true);
+    await context.run();
+    await advance(60_000);
+    expect(context.state.restoreCurrentState.mock.calls.length).toBeLessThanOrEqual(12);
   });
 
   test("searches the page rarely while the known controls are intact", async () => {
