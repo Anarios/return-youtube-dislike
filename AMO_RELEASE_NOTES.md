@@ -12,9 +12,9 @@
 - "Share" in YouTube's three-dot menu works again with "Hide clutter buttons" on.
 - RYD comments show replies as threads you can collapse.
 - The tooltip of the like and dislike bar shows the real count from early 2022, when there is one.
-- Screen readers now announce the dislike count.
+- Screen readers now announce the dislike count on desktop.
 - The extension is now available in Arabic and Slovak. Swedish now also works in the popup.
 
-Votes and RYD comment reactions now also send the time in the video when you clicked (if available), your RYD version and browser type. The privacy policy has the details.
+Votes and RYD comment reactions now also send the time in the video when you clicked (if available), your RYD version and browser type. The updated privacy policy has the details, including that the service stores your IP address with votes and reactions.
 
 Requires Firefox 140 or newer.
