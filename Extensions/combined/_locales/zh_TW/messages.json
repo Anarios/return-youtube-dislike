@@ -918,7 +918,7 @@
     "message": "登入以使用個人檔案、通知和 Premium 分析等帳號功能。"
   },
   "consent_next_step": {
-    "message": "在 Firefox 中選取「允許」以檢視權限。您可以拒絕。"
+    "message": "選取「在 Firefox 中允許」以啟用這些權限，或選取「暫時不要」以拒絕。Firefox 可能會要求您確認。"
   },
   "consent_allow": {
     "message": "在 Firefox 中允許"
@@ -960,7 +960,7 @@
     "message": "網站活動"
   },
   "consent_activity_body": {
-    "message": "您在 YouTube 上的喜歡、不喜歡和 RYD 留言反應，以便計入。連同一個未與您的 Google 或 YouTube 帳號連結的隨機 ID 一起傳送。"
+    "message": "您在 YouTube 上的喜歡、不喜歡和 RYD 留言反應，以便計入。連同您點擊時的影片播放時間、您的 RYD 版本，以及一個未與您的 Google 或 YouTube 帳號連結的隨機 ID 一起傳送。"
   },
   "consent_identity_label": {
     "message": "個人識別資訊"
@@ -988,6 +988,9 @@
   },
   "popup_signin_next_click": {
     "message": "還需要點擊一次：請選擇下方的登入按鈕，檢視 Firefox 的帳號權限並繼續。"
+  },
+  "popup_signin_permissions_enabled": {
+    "message": "權限已啟用。請再次選擇登入按鈕以繼續。"
   },
   "changelog_firefox_intro_title": {
     "message": "Firefox 的新隱私規則"

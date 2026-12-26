@@ -2,7 +2,7 @@
 // @name         Return YouTube Dislike
 // @namespace    https://www.returnyoutubedislike.com/
 // @homepage     https://www.returnyoutubedislike.com/
-// @version      3.2.2
+// @version      3.2.4
 // @encoding     utf-8
 // @description  Return of the YouTube Dislike, Based off https://www.returnyoutubedislike.com/
 // @icon         https://github.com/Anarios/return-youtube-dislike/raw/main/Icons/Return%20Youtube%20Dislike%20-%20Transparent.png
@@ -354,6 +354,13 @@ const DEFAULT_API_BASE_URL = "https://returnyoutubedislikeapi.com";
 const USER_ID_CHARSET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 const VALID_VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 const VALID_VOTE_VALUES = new Set([-1, 0, 1]);
+// One attempt in 2^difficulty succeeds, so missing this many expected solutions
+// in a row has a chance of about 1 in 10^27.
+const EXPECTED_SOLUTIONS_BEFORE_GIVING_UP = 64;
+const MIN_PUZZLE_DIFFICULTY = 0;
+const MAX_PUZZLE_DIFFICULTY = 22;
+const SOLVER_TIME_LIMIT_MS = 30000;
+const SOLVER_SLICE_MS = 8;
 
 class VoteClientError extends Error {
   constructor(message, options = {}) {
@@ -422,9 +429,29 @@ function encodeBase64(bytes) {
   return btoa(String.fromCharCode(...bytes));
 }
 
-async function solvePuzzle(puzzle, cryptoImpl = globalThis.crypto, maxAttempts) {
+// Awaiting a digest does not let the page handle input or draw. A message does,
+// and unlike a timer it is not slowed down in background tabs.
+function createPageYield() {
+  if (typeof MessageChannel !== "function") {
+    return { wait: () => new Promise((resolve) => setTimeout(resolve, 0)), close() {} };
+  }
+  const { port1, port2 } = new MessageChannel();
+  return {
+    wait: () =>
+      new Promise((resolve) => {
+        port1.onmessage = () => resolve();
+        port2.postMessage(null);
+      }),
+    close: () => port1.close(),
+  };
+}
+
+async function searchPuzzleSolution(puzzle, cryptoImpl, { firstCounter = 0, maxAttempts } = {}) {
   if (!puzzle || typeof puzzle.challenge !== "string" || !Number.isInteger(puzzle.difficulty)) {
     throw new VoteClientError("The API returned an invalid puzzle");
+  }
+  if (puzzle.difficulty < MIN_PUZZLE_DIFFICULTY || puzzle.difficulty > MAX_PUZZLE_DIFFICULTY) {
+    throw new VoteClientError("The API returned a puzzle with an unsupported difficulty");
   }
   if (!cryptoImpl?.subtle?.digest) {
     throw new VoteClientError("Web Crypto hashing is unavailable");
@@ -435,7 +462,7 @@ async function solvePuzzle(puzzle, cryptoImpl = globalThis.crypto, maxAttempts) 
     throw new VoteClientError("The API returned an invalid puzzle challenge");
   }
 
-  const attempts = maxAttempts ?? Math.pow(2, puzzle.difficulty) * 3;
+  const attempts = maxAttempts ?? 2 ** puzzle.difficulty * EXPECTED_SOLUTIONS_BEFORE_GIVING_UP;
   if (!Number.isSafeInteger(attempts) || attempts <= 0) {
     throw new VoteClientError("The puzzle attempt limit is invalid");
   }
@@ -445,15 +472,31 @@ async function solvePuzzle(puzzle, cryptoImpl = globalThis.crypto, maxAttempts) 
   const integerView = new Uint32Array(buffer);
   byteView.set(challenge, 4);
 
-  for (let counter = 0; counter < attempts; counter++) {
-    integerView[0] = counter;
-    const hash = await cryptoImpl.subtle.digest("SHA-512", buffer);
-    if (countLeadingZeroes(new Uint8Array(hash), puzzle.difficulty) >= puzzle.difficulty) {
-      return { solution: encodeBase64(byteView.slice(0, 4)) };
+  const pageYield = createPageYield();
+  try {
+    const solveStart = performance.now();
+    let sliceStart = solveStart;
+    const endCounter = firstCounter + attempts;
+    for (let counter = firstCounter; counter < endCounter; counter++) {
+      integerView[0] = counter;
+      const hash = await cryptoImpl.subtle.digest("SHA-512", buffer);
+      if (countLeadingZeroes(new Uint8Array(hash), puzzle.difficulty) >= puzzle.difficulty) {
+        return { solvedPuzzle: { solution: encodeBase64(byteView.slice(0, 4)) } };
+      }
+      if (performance.now() - sliceStart >= SOLVER_SLICE_MS) {
+        await pageYield.wait();
+        sliceStart = performance.now();
+        if (sliceStart - solveStart >= SOLVER_TIME_LIMIT_MS) return { solvedPuzzle: null, nextCounter: counter + 1 };
+      }
     }
+    return { solvedPuzzle: null, nextCounter: endCounter };
+  } finally {
+    pageYield.close();
   }
+}
 
-  return null;
+async function solvePuzzle(puzzle, cryptoImpl = globalThis.crypto, maxAttempts) {
+  return (await searchPuzzleSolution(puzzle, cryptoImpl, { maxAttempts })).solvedPuzzle;
 }
 
 function isConfirmedCredential(value) {
@@ -527,6 +570,8 @@ function createVoteClient({
 
   async function registerNewCredential() {
     const userId = generateUserId(cryptoImpl);
+    let previousChallenge = null;
+    let nextCounter = 0;
 
     for (let attempt = 0; attempt < puzzleAttempts; attempt++) {
       const path = `/puzzle/registration?userId=${encodeURIComponent(userId)}`;
@@ -540,8 +585,15 @@ function createVoteClient({
       }
 
       const puzzle = await readJson(puzzleResponse, "Registration puzzle");
-      const solvedPuzzle = await solvePuzzle(puzzle, cryptoImpl);
-      if (!solvedPuzzle) continue;
+      // The API repeats a pending puzzle for the same user, so carry on where the last try stopped.
+      const firstCounter = puzzle?.challenge === previousChallenge ? nextCounter : 0;
+      const search = await searchPuzzleSolution(puzzle, cryptoImpl, { firstCounter });
+      const { solvedPuzzle } = search;
+      if (!solvedPuzzle) {
+        previousChallenge = puzzle.challenge;
+        nextCounter = search.nextCounter;
+        continue;
+      }
 
       const confirmResponse = await postJson(path, solvedPuzzle, "Registration confirmation");
       if (!isSuccessful(confirmResponse)) {
@@ -1017,7 +1069,7 @@ function createGmSyntheticDislikeStore() {
 
 
 ;// ./Extensions/UserScript/userscript-version.json
-const userscript_version_namespaceObject = "3.2.2";
+const userscript_version_namespaceObject = "3.2.4";
 ;// ./Extensions/UserScript/src/userscript-entry.js
 
 
@@ -1097,10 +1149,6 @@ let countStateLoaded = false;
 let countStateEpoch = 0;
 let shortsSubmittedStateVideoId = null;
 let shortsSubmittedState = NEUTRAL_STATE;
-let watchRateBarObserver = null;
-let watchRateBarObserverTarget = null;
-let watchRateBarObserverVideoId = null;
-let watchRateBarRepairTimer = null;
 const SYNTHETIC_SHORTS_DISLIKE_SELECTOR = "[data-ryd-synthetic-shorts-dislike]";
 const SHORTS_DISLIKE_ICON_PATH =
   "m8.482 1.5.294.005a9.01 9.01 0 013.918 1.04l.257.143.203.116c.17.097.357.16.55.185l.194.012h1.477l.115.006c.53.054.95.475 1.004 1.005l.006.114v4.499c0 .621-.504 1.125-1.125 1.125h-1.343a.75.75 0 00-.66.395l-.048.107-2.24 6.402a.75.75 0 01-.832.491l-.78-.13a3 3 0 01-2.439-3.587L7.5 11.25H4.454a2.749 2.749 0 01-2.683-2.151 2.762 2.762 0 01.479-2.237l-.016-.065A2.862 2.862 0 013 4.125v-.032c0-.227.037-.453.108-.668l.08-.211A2.816 2.816 0 015.78 1.5h2.703ZM5.78 3c-.566 0-1.069.362-1.248.9a.613.613 0 00-.031.193v.654l-.44.44c-.333.332-.47.813-.364 1.271l.015.065.157.675-.413.557a1.248 1.248 0 00.999 1.995H7.5a1.501 1.501 0 011.467 1.815L8.5 13.742a1.5 1.5 0 001.22 1.794l.157.027 2.031-5.806a2.25 2.25 0 012.124-1.507H15V4.501h-1.102a3.001 3.001 0 01-1.489-.396l-.202-.116A7.504 7.504 0 008.482 3H5.78Z";
@@ -1667,7 +1715,8 @@ function getButtons() {
   if (isMobile) {
     return (
       document.querySelector(".slim-video-action-bar-actions .segmented-buttons") ??
-      document.querySelector(".slim-video-action-bar-actions")
+      document.querySelector(".slim-video-action-bar-actions") ??
+      document.querySelector(".ytCompactifyVideoActionBarViewModelActionButtons")
     );
   }
   return selectCurrentWatchButtons(getDesktopWatchButtonCandidates());
@@ -2037,6 +2086,11 @@ function setDislikes(dislikesCount) {
 function renderMobileDislikes() {
   const dislikeButton = getDislikeButton();
   if (!dislikeButton) return;
+  if (!countStateLoaded || countStateVideoId !== getVideoId()) {
+    const outgoingCount = dislikeButton.querySelector(".button-renderer-text, #text");
+    if (outgoingCount) setCountText(outgoingCount, "");
+    return;
+  }
   const container = dislikeButton.querySelector(".button-renderer-text") ?? getDislikeTextContainer();
   if (container) setCountText(container, mobileDislikes);
 }
@@ -2093,6 +2147,11 @@ function getLikeCountFromButton() {
       background: var(--yt-sys-color-baseline--text-primary, var(--yt-spec-text-primary, #f1f1f1));
       border-radius: 2px;
       transition: all 0.15s ease-in-out;
+    }
+
+    .ytCompactifyVideoActionBarViewModelActionButtons dislike-button-view-model .ytSpecButtonShapeNextIconLeading {
+      font-size: 14px;
+      padding-inline: 12px;
     }
 
     .ryd-synthetic-shorts-dislike svg {
@@ -2327,31 +2386,6 @@ function createRateBar(likes, dislikes) {
   }
 }
 
-function elementTouchesWatchRateBar(element) {
-  return Boolean(
-    element?.matches?.(
-      ".ryd-tooltip, .ryd-tooltip-bar-container, .ryd-tooltip-label, #return-youtube-dislike-bar-container, #return-youtube-dislike-bar, #ryd-dislike-tooltip",
-    ) ||
-      element?.matches?.('[data-ryd-rate-bar-wrapper="true"]') ||
-      element?.closest?.(".ryd-tooltip, .ryd-tooltip-bar-container, #return-youtube-dislike-bar-container") ||
-      element?.querySelector?.(
-        ".ryd-tooltip, .ryd-tooltip-bar-container, .ryd-tooltip-label, #return-youtube-dislike-bar-container, #return-youtube-dislike-bar, #ryd-dislike-tooltip",
-      ),
-  );
-}
-
-function mutationTouchesWatchRateBar(mutation) {
-  if (mutation.type === "attributes") {
-    return elementTouchesWatchRateBar(mutation.target);
-  }
-  return (
-    mutation.type === "childList" &&
-    [...mutation.addedNodes, ...mutation.removedNodes].some(
-      (node) => node.nodeType === Node.ELEMENT_NODE && elementTouchesWatchRateBar(node),
-    )
-  );
-}
-
 function watchRateBarIsHealthy(buttons, videoId) {
   if (!buttons || !videoId) {
     return false;
@@ -2458,59 +2492,13 @@ function canRepairWatchRateBar(buttons, videoId) {
   );
 }
 
-function repairWatchRateBar(buttons = getButtons(), videoId = getVideoId()) {
+function repairWatchRateBar() {
+  const buttons = getButtons();
+  const videoId = getVideoId();
   if (canRepairWatchRateBar(buttons, videoId)) {
     removeWatchRateBarArtifacts(buttons);
     createRateBar(likesvalue, dislikesvalue);
   }
-}
-
-function scheduleWatchRateBarRepair() {
-  if (watchRateBarRepairTimer !== null) {
-    return;
-  }
-  watchRateBarRepairTimer = setTimeout(() => {
-    watchRateBarRepairTimer = null;
-    repairWatchRateBar(watchRateBarObserverTarget, watchRateBarObserverVideoId);
-  }, 0);
-}
-
-function disconnectWatchRateBarObserver() {
-  watchRateBarObserver?.disconnect();
-  watchRateBarObserver = null;
-  watchRateBarObserverTarget = null;
-  watchRateBarObserverVideoId = null;
-  if (watchRateBarRepairTimer !== null) {
-    clearTimeout(watchRateBarRepairTimer);
-    watchRateBarRepairTimer = null;
-  }
-}
-
-function observeWatchRateBar(buttons, videoId) {
-  if (isMobile || isShorts() || !extConfig.rateBarEnabled || !buttons) {
-    disconnectWatchRateBarObserver();
-    return;
-  }
-
-  if (watchRateBarObserverTarget === buttons) {
-    watchRateBarObserverVideoId = videoId;
-    return;
-  }
-
-  disconnectWatchRateBarObserver();
-  watchRateBarObserverTarget = buttons;
-  watchRateBarObserverVideoId = videoId;
-  watchRateBarObserver = new MutationObserver((mutations) => {
-    if (mutations.some(mutationTouchesWatchRateBar)) {
-      scheduleWatchRateBarRepair();
-    }
-  });
-  watchRateBarObserver.observe(buttons, {
-    attributeFilter: ["aria-hidden", "class", "hidden", "inert", "style"],
-    attributes: true,
-    childList: true,
-    subtree: true,
-  });
 }
 
 function setState() {
@@ -2543,7 +2531,7 @@ function setState() {
       if (getVideoId() !== videoId || activeCountRequest !== countRequest) {
         return;
       }
-      if (json && !("traceId" in json)) {
+      if (json && !("traceId" in json) && Number.isFinite(json.likes) && Number.isFinite(json.dislikes)) {
         const { dislikes, likes } = json;
         cLog(`Received count: ${dislikes}`);
         likesvalue = Math.max(0, likes + countRequest.likesDelta);
@@ -3356,7 +3344,6 @@ async function initializeCurrentButtons(generation) {
   }
 
   observeShortsLifecycle(buttons);
-  observeWatchRateBar(buttons, videoId);
   const stateNeedsInitialization =
     initializedVideoId !== videoId ||
     initializedButtons !== buttons ||
@@ -3539,7 +3526,6 @@ function checkPageLifecycle() {
 
 function handleNavigateStart() {
   pendingShortsMutationSurface = null;
-  disconnectWatchRateBarObserver();
   if (smartimationObserver) {
     smartimationObserver.takeRecords();
     smartimationObserver.disconnect();
@@ -3572,6 +3558,7 @@ function handleNavigateStart() {
     return;
   }
 
+  const countWasLoaded = countStateLoaded;
   activeCountRequest = null;
   countStateLoaded = false;
   countStateEpoch += 1;
@@ -3580,6 +3567,7 @@ function handleNavigateStart() {
   const boundary = {
     buttons,
     completedVideoId: null,
+    countWasLoaded,
     dislike: {
       activationTarget: dislikeActivationTarget,
       host: dislikeButton,
@@ -3616,6 +3604,9 @@ function handleNavigateFinish(event) {
     const videoId = getVideoId();
     if (pendingWatchNavigationBoundary && videoId !== pendingWatchNavigationBoundary.sourceVideoId) {
       pendingWatchNavigationBoundary.completedVideoId = videoId;
+    } else if (pendingWatchNavigationBoundary) {
+      countStateLoaded = countStateLoaded || pendingWatchNavigationBoundary.countWasLoaded;
+      initializedVideoId = null;
     }
     if (!getVideoId()) {
       clearPendingWatchControlObservers();

@@ -918,7 +918,7 @@
     "message": "Prihláste sa a používajte funkcie účtu vrátane profilu, oznámení a prémiových štatistík."
   },
   "consent_next_step": {
-    "message": "Výberom možnosti „Povoliť vo Firefoxe“ si môžete prezrieť oprávnenia. Môžete ich odmietnuť."
+    "message": "Vyberte „Povoliť vo Firefoxe“, ak chcete tieto oprávnenia zapnúť, alebo „Teraz nie“, ak ich chcete odmietnuť. Firefox vás môže požiadať o potvrdenie."
   },
   "consent_allow": {
     "message": "Povoliť vo Firefoxe"
@@ -960,7 +960,7 @@
     "message": "Aktivita na webových stránkach"
   },
   "consent_activity_body": {
-    "message": "Vaše lajky, dislajky a reakcie na komentáre RYD na YouTube, aby sa započítali. Odosielajú sa s náhodným ID, ktoré nie je prepojené s vaším účtom Google ani YouTube."
+    "message": "Vaše lajky, dislajky a reakcie na komentáre RYD na YouTube, aby sa započítali. Odosielajú sa s časom vo videu v okamihu kliknutia, vašou verziou RYD a náhodným ID, ktoré nie je prepojené s vaším účtom Google ani YouTube."
   },
   "consent_identity_label": {
     "message": "Osobné identifikačné údaje"
@@ -988,6 +988,9 @@
   },
   "popup_signin_next_click": {
     "message": "Je potrebné ešte jedno kliknutie: nižšie zvoľte prihlasovacie tlačidlo, skontrolujte oprávnenia účtu vo Firefoxe a pokračujte."
+  },
+  "popup_signin_permissions_enabled": {
+    "message": "Oprávnenia sú povolené. Ak chcete pokračovať, znova zvoľte prihlasovacie tlačidlo."
   },
   "changelog_firefox_intro_title": {
     "message": "Nové pravidlá súkromia vo Firefoxe"

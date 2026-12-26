@@ -234,3 +234,30 @@ test("in-memory disabled option omits the ratio bar", async ({ context, page }) 
   expect(backend.blockedRequests).toEqual([]);
   expect(pageErrors).toEqual([]);
 });
+
+test("a hidden ratio bar is not rebuilt again and again, and returns when it is shown", async ({ context, page }) => {
+  const { backend, pageErrors } = await launchRateBarFixture({ context, page });
+  await expect(page.locator(".ryd-tooltip")).toBeVisible();
+  const style = await page.addStyleTag({ content: ".ryd-tooltip { display: none !important; }" });
+  const rebuilds = await page.evaluate(async () => {
+    let added = 0;
+    const observer = new MutationObserver((mutations) => {
+      for (const { addedNodes } of mutations) {
+        for (const node of addedNodes) if (node instanceof Element && node.matches(".ryd-tooltip")) added += 1;
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    document.querySelector(".ryd-tooltip").classList.add("touched");
+    await new Promise((resolve) => setTimeout(resolve, 2_000));
+    observer.disconnect();
+    return added;
+  });
+  expect(rebuilds).toBeLessThanOrEqual(5);
+
+  await style.evaluate((element) => element.remove());
+  await expect(page.locator(".ryd-tooltip")).toBeVisible();
+  await expect(page.locator(".ryd-tooltip")).toHaveCount(1);
+  await expect(page.locator("#ryd-dislike-tooltip")).toContainText("300 / 100");
+  expect(backend.requestsFor("GET", "/votes")).toHaveLength(1);
+  expect(pageErrors).toEqual([]);
+});

@@ -918,7 +918,7 @@
     "message": "Prijavite se za uporabo funkcij računa, vključno s profilom, obvestili in analitiko Premium."
   },
   "consent_next_step": {
-    "message": "V Firefoxu izberite Dovoli, da pregledate dovoljenja. Lahko jih zavrnete."
+    "message": "Izberite »Dovoli v Firefoxu«, da vklopite ta dovoljenja, ali »Ne zdaj«, da jih zavrnete. Firefox vas lahko prosi za potrditev."
   },
   "consent_allow": {
     "message": "Dovoli v Firefoxu"
@@ -960,7 +960,7 @@
     "message": "Dejavnost na spletnih mestih"
   },
   "consent_activity_body": {
-    "message": "Vaši všečki, nevšečki in odzivi na komentarje RYD na YouTubu, da se štejejo. Poslani z naključnim ID-jem, ki ni povezan z vašim računom Google ali YouTube."
+    "message": "Vaši všečki, nevšečki in odzivi na komentarje RYD na YouTubu, da se štejejo. Poslani s časom v videoposnetku ob kliku, vašo različico RYD in naključnim ID-jem, ki ni povezan z vašim računom Google ali YouTube."
   },
   "consent_identity_label": {
     "message": "Osebni identifikacijski podatki"
@@ -988,6 +988,9 @@
   },
   "popup_signin_next_click": {
     "message": "Potreben je še en klik: spodaj izberite gumb za prijavo, da pregledate dovoljenja računa v Firefoxu in nadaljujete."
+  },
+  "popup_signin_permissions_enabled": {
+    "message": "Dovoljenja so omogočena. Za nadaljevanje znova izberite gumb za prijavo."
   },
   "changelog_firefox_intro_title": {
     "message": "Nova pravila zasebnosti v Firefoxu"

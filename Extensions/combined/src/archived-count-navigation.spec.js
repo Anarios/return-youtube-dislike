@@ -121,3 +121,126 @@ test("a failed next video never keeps the previous video's count from early 2022
   expect(dislikeText()).toContain(messages.textTempUnavailable.message);
   expect(tooltipText()).not.toContain(archivedLine);
 });
+
+describe("the count from early 2022", () => {
+  const start = async () => {
+    globalThis.fetch = jest.fn(async (url) => {
+      if (!String(url).includes("/votes")) return { ok: false, status: 404, json: async () => ({}) };
+      const archived = String(url).includes("AAAAAAAAAAA") ? { archivedLikes: 9800, archivedDislikes: 120 } : {};
+      return { ok: true, json: async () => ({ likes: 730, dislikes: 31, ...archived }) };
+    });
+    void runContentScript(dependencies, window, document, setInterval, clearInterval, setTimeout, clearTimeout, false);
+    await flush();
+    expect(tooltipText()).toContain(archivedLine);
+  };
+  const navigate = async (videoId) => {
+    document.dispatchEvent(new Event("yt-navigate-start"));
+    window.history.pushState(null, "", videoId ? `/watch?v=${videoId}` : "/");
+    if (videoId) document.querySelector("ytd-watch-flexy").setAttribute("video-id", videoId);
+    document.dispatchEvent(new Event("yt-navigate-finish"));
+    await jest.advanceTimersByTimeAsync(3000);
+  };
+
+  beforeEach(() => {
+    window.history.replaceState(null, "", "/watch?v=AAAAAAAAAAA");
+    Object.assign(state.storedData, { videoId: null, archivedCount: null });
+  });
+
+  test("stays in the tooltip when the bar is rebuilt or the buttons are replaced", async () => {
+    await start();
+    document.querySelector("[data-ryd-ratebar-wrapper]").remove();
+    await jest.advanceTimersByTimeAsync(3000);
+    expect(tooltipText()).toContain(archivedLine);
+
+    const buttons = document.querySelector("#top-level-buttons-computed");
+    const replacement = buttons.cloneNode(true);
+    replacement.querySelector("[data-ryd-ratebar-wrapper]")?.remove();
+    buttons.replaceWith(replacement);
+    await jest.advanceTimersByTimeAsync(6000);
+    expect(tooltipText()).toContain(archivedLine);
+  });
+
+  test("follows the video when moving to another one and back", async () => {
+    await start();
+    await navigate("BBBBBBBBBBB");
+    expect(dislikeText()).toContain("31");
+    expect(tooltipText()).not.toContain(archivedLine);
+    await navigate("AAAAAAAAAAA");
+    expect(tooltipText()).toContain(archivedLine);
+  });
+
+  test("returns with the video after a page without one", async () => {
+    await start();
+    await navigate(null);
+    await navigate("AAAAAAAAAAA");
+    expect(tooltipText()).toContain(archivedLine);
+  });
+});
+
+test.each([
+  ["cannot be reached", () => Promise.reject(new Error("offline"))],
+  ["answers with an error", async () => ({ ok: false, status: 503, json: async () => ({}) })],
+  ["answers with a trace ID", async () => ({ ok: true, json: async () => ({ traceId: "failed" }) })],
+])("votes are still sent when the count request %s", async (_name, answer) => {
+  window.history.replaceState(null, "", "/watch?v=CCCCCCCCCCC");
+  document.querySelector("ytd-watch-flexy").setAttribute("video-id", "CCCCCCCCCCC");
+  document.querySelector("dislike-button-view-model button").setAttribute("aria-pressed", "true");
+  Object.assign(state.storedData, { likes: 730, dislikes: 31, videoId: "AAAAAAAAAAA", archivedCount: null });
+  chrome.runtime.sendMessage = jest.fn();
+  globalThis.fetch = jest.fn((url) =>
+    String(url).includes("/votes") ? answer() : Promise.resolve({ ok: false, status: 404, json: async () => ({}) }),
+  );
+  void runContentScript(dependencies, window, document, setInterval, clearInterval, setTimeout, clearTimeout, false);
+  await flush();
+  expect(dislikeText()).toContain(messages.textTempUnavailable.message);
+
+  for (const role of ["dislike", "like"]) document.querySelector(`${role}-button-view-model button`).click();
+  const votes = chrome.runtime.sendMessage.mock.calls
+    .map(([request]) => request)
+    .filter((r) => r.message === "send_vote");
+  expect(votes.map(({ videoId, vote }) => [videoId, vote])).toEqual([
+    ["CCCCCCCCCCC", 0],
+    ["CCCCCCCCCCC", 1],
+  ]);
+  expect(state.storedData).toMatchObject({ likes: 730, dislikes: 31, videoId: null });
+  expect(dislikeText()).toContain(messages.textTempUnavailable.message);
+});
+
+test("a failed count is forgotten as soon as another video starts loading", async () => {
+  window.history.replaceState(null, "", "/watch?v=DDDDDDDDDDD");
+  document.querySelector("ytd-watch-flexy").setAttribute("video-id", "DDDDDDDDDDD");
+  Object.assign(state.storedData, { videoId: null, failedVideoId: "CCCCCCCCCCC" });
+  globalThis.fetch = jest.fn(() => new Promise(() => {}));
+  void state.setInitialState();
+  await flush();
+  expect(state.storedData.failedVideoId).toBeNull();
+});
+
+test.each([
+  ["dislike", "dislike", 0],
+  ["dislike", "like", 1],
+  ["like", "like", 0],
+  ["like", "dislike", -1],
+])(
+  "a %s that YouTube shows only after the count failed is respected when clicking %s",
+  async (shown, clicked, vote) => {
+    const button = (role) => document.querySelector(`${role}-button-view-model button`);
+    window.history.replaceState(null, "", "/watch?v=EEEEEEEEEEE");
+    document.querySelector("ytd-watch-flexy").setAttribute("video-id", "EEEEEEEEEEE");
+    for (const role of ["like", "dislike"]) button(role).setAttribute("aria-pressed", "false");
+    chrome.runtime.sendMessage = jest.fn();
+    globalThis.fetch = jest.fn(() => Promise.reject(new Error("offline")));
+    await state.setInitialState();
+
+    button(shown).setAttribute("aria-pressed", "true");
+    button(clicked).click();
+    button(clicked).setAttribute("aria-pressed", String(vote !== 0));
+    if (shown !== clicked) button(shown).setAttribute("aria-pressed", "false");
+    button(clicked).click();
+    const votes = chrome.runtime.sendMessage.mock.calls
+      .map(([request]) => request)
+      .filter((r) => r.message === "send_vote");
+    const second = vote === 0 ? (clicked === "like" ? 1 : -1) : 0;
+    expect(votes.map((request) => request.vote)).toEqual([vote, second]);
+  },
+);

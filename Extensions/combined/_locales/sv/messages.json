@@ -918,7 +918,7 @@
     "message": "Logga in för kontofunktioner, inklusive din profil, aviseringar och Premium-analys."
   },
   "consent_next_step": {
-    "message": "Välj Tillåt i Firefox för att granska behörigheterna. Du kan avböja."
+    "message": "Välj ”Tillåt i Firefox” för att aktivera behörigheterna eller ”Inte nu” för att avböja. Firefox kan be dig bekräfta."
   },
   "consent_allow": {
     "message": "Tillåt i Firefox"
@@ -960,7 +960,7 @@
     "message": "Webbplatsaktivitet"
   },
   "consent_activity_body": {
-    "message": "Dina gilla, ogilla och reaktioner på RYD-kommentarer på YouTube, så att de räknas. Skickas med ett slumpmässigt ID som inte är kopplat till ditt Google- eller YouTube-konto."
+    "message": "Dina gilla, ogilla och reaktioner på RYD-kommentarer på YouTube, så att de räknas. Skickas med tidpunkten i videon när du klickade, din RYD-version och ett slumpmässigt ID som inte är kopplat till ditt Google- eller YouTube-konto."
   },
   "consent_identity_label": {
     "message": "Personligt identifierbar information"
@@ -988,6 +988,9 @@
   },
   "popup_signin_next_click": {
     "message": "Ytterligare ett klick behövs: välj din inloggningsknapp nedan för att granska Firefox kontobehörigheter och fortsätta."
+  },
+  "popup_signin_permissions_enabled": {
+    "message": "Behörigheterna är aktiverade. Välj inloggningsknappen igen för att fortsätta."
   },
   "changelog_firefox_intro_title": {
     "message": "Firefox nya integritetsregler"

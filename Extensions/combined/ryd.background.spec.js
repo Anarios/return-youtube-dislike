@@ -2,7 +2,7 @@ jest.mock("../common/vote-client", () => ({ createVoteClient: jest.fn() }));
 jest.mock("./src/core-data-consent", () => ({
   ...jest.requireActual("./src/core-data-consent"),
   hasFeaturePermission: jest.fn(),
-  fetchWithFeatureConsent: (feature, ...args) => fetch(...args),
+  fetchWithFeatureConsent: (feature, input, options, fetchImpl = fetch) => fetchImpl(input, options),
   fetchWithCoreConsent: (...args) => fetch(...args),
   coreConsentError: () => new Error("Data consent required"),
 }));
@@ -10,6 +10,8 @@ jest.mock("./src/core-data-consent", () => ({
 const normalSender = { id: "extension-id", tab: { id: 1, incognito: false, windowId: 1 } };
 const popupSender = { ...normalSender, url: "moz-extension://fixture/popup.html" };
 const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
+const emitStorageChange = (...change) =>
+  chrome.storage.onChanged.addListener.mock.calls.forEach(([listener]) => listener(...change));
 const startData = () => {
   const loginUrl = fetch.mock.calls.filter(([url]) => url.includes("/github/login?")).at(-1)?.[0];
   const params = new URLSearchParams({
@@ -428,7 +430,7 @@ describe("background account consent lifecycle", () => {
   });
 
   test("the disable switch stops YouTube votes on Firefox even with the permission granted", async () => {
-    const storageListener = chrome.storage.onChanged.addListener.mock.calls[0][0];
+    const storageListener = emitStorageChange;
     storageListener({ disableVoteSubmission: { oldValue: false, newValue: true } }, "sync");
     const response = jest.fn();
     messageListener({ message: "send_vote", videoId: "video123456", vote: -1 }, normalSender, response);
@@ -437,6 +439,30 @@ describe("background account consent lifecycle", () => {
     expect(clients.flatMap((client) => client.submitVote.mock.calls)).toEqual([]);
     expect(response).toHaveBeenCalledWith({ success: false, error: "Vote submission is disabled." });
   });
+
+  test.each([true, false])(
+    "a waiting vote is not sent once vote sharing is switched off (Firefox: %s)",
+    async (firefox) => {
+      if (!firefox) chrome.runtime.getManifest = () => ({ manifest_version: 3, version: "4.1.0" });
+      const { fetchImpl } = require("../common/vote-client").createVoteClient.mock.calls[0][0];
+      const request = (path) => fetchImpl(`https://api.example${path}`, { method: "POST" });
+      global.fetch = jest.fn(async () => new Response("true"));
+
+      await request("/interact/vote");
+      expect(fetch).toHaveBeenCalledTimes(1);
+
+      const waitingVote = firefox ? request("/interact/vote") : null;
+      emitStorageChange({ disableVoteSubmission: { oldValue: false, newValue: true } }, "sync");
+      if (waitingVote) await expect(waitingVote).rejects.toThrow("Vote submission is disabled.");
+      for (const path of ["/interact/vote", "/interact/confirmVote"]) {
+        await expect(request(path)).rejects.toThrow("Vote submission is disabled.");
+      }
+      expect(fetch).toHaveBeenCalledTimes(1);
+
+      await request("/puzzle/registration?userId=voter");
+      expect(fetch).toHaveBeenCalledTimes(2);
+    },
+  );
 
   test("a switch saved before startup stops YouTube votes and shows the paused icon", async () => {
     chrome.storage.sync.get.mockImplementation((keys, callback) => callback({ disableVoteSubmission: true }));
@@ -458,7 +484,7 @@ describe("background account consent lifecycle", () => {
     chrome.runtime.getManifest = () => ({ manifest_version: 3, version: "4.1.0" });
     chrome.action = { setIcon: jest.fn(), setTitle: jest.fn() };
     consent = false;
-    const storageListener = chrome.storage.onChanged.addListener.mock.calls[0][0];
+    const storageListener = emitStorageChange;
     const submitted = () =>
       require("../common/vote-client").createVoteClient.mock.results.flatMap(
         ({ value }) => value.submitVote.mock.calls,
@@ -705,7 +731,7 @@ describe("background account consent lifecycle", () => {
 
     test("changing the switch by hand clears the intent", async () => {
       await sendIntent();
-      const storageListener = chrome.storage.onChanged.addListener.mock.calls[0][0];
+      const storageListener = emitStorageChange;
       storageListener({ disableVoteSubmission: { oldValue: true, newValue: false } }, "sync");
       await grantVoting();
       expect(switchWrites()).toEqual([]);

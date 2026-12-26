@@ -918,7 +918,7 @@
     "message": "로그인하면 프로필, 알림, Premium 분석 등 계정 기능을 사용할 수 있습니다."
   },
   "consent_next_step": {
-    "message": "Firefox에서 허용을 선택하여 권한을 검토하세요. 거부할 수 있습니다."
+    "message": "이 권한을 활성화하려면 “Firefox에서 허용”을, 거부하려면 “나중에”를 선택하세요. Firefox에서 확인을 요청할 수 있습니다."
   },
   "consent_allow": {
     "message": "Firefox에서 허용"
@@ -960,7 +960,7 @@
     "message": "웹사이트 활동"
   },
   "consent_activity_body": {
-    "message": "YouTube에서 남긴 내 좋아요, 싫어요, RYD 댓글 반응으로, 집계에 반영하기 위한 것입니다. Google 또는 YouTube 계정과 연결되지 않은 무작위 ID와 함께 전송됩니다."
+    "message": "YouTube에서 남긴 내 좋아요, 싫어요, RYD 댓글 반응으로, 집계에 반영하기 위한 것입니다. 클릭한 시점의 동영상 재생 위치, RYD 버전, 그리고 Google 또는 YouTube 계정과 연결되지 않은 무작위 ID와 함께 전송됩니다."
   },
   "consent_identity_label": {
     "message": "개인 식별 정보"
@@ -988,6 +988,9 @@
   },
   "popup_signin_next_click": {
     "message": "한 번 더 클릭해야 합니다. 아래의 로그인 버튼을 선택하여 Firefox 계정 권한을 확인하고 계속하세요."
+  },
+  "popup_signin_permissions_enabled": {
+    "message": "권한이 활성화되었습니다. 계속하려면 로그인 버튼을 다시 선택하세요."
   },
   "changelog_firefox_intro_title": {
     "message": "Firefox의 새로운 개인정보 보호 규칙"

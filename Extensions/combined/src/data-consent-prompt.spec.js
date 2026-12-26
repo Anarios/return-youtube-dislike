@@ -15,10 +15,7 @@ jest.mock("./core-data-consent", () => ({
 }));
 jest.mock("./private-browsing", () => ({ isPrivateBrowsingContext: jest.fn() }));
 jest.mock("./utils", () => ({
-  getVideoId: (url) => {
-    const parsed = new URL(url);
-    return parsed.pathname.startsWith("/shorts/") ? parsed.pathname.slice(8) : parsed.searchParams.get("v");
-  },
+  getVideoId: (url) => jest.requireActual("./utils").getVideoId(url),
 }));
 
 import { getButtonControls } from "./buttons";
@@ -735,3 +732,17 @@ describe("vote-click mode", () => {
     expect(api.storage.local.set).not.toHaveBeenCalled();
   });
 });
+
+test.each(["/watch?v=abcdefghijk", "/shorts/abcdefghijk", "/live/abcdefghijk", "/clip/UgkxClipSlug"])(
+  "accepts a vote on %s until the page changes",
+  (url) => {
+    document.head.innerHTML = '<meta itemprop="videoId" content="abcdefghijk">';
+    history.replaceState({}, "", url);
+    const context = prompt.capturePageContext("abcdefghijk");
+    expect(prompt.isCurrent(context)).toBe(true);
+    history.replaceState({}, "", "/results?search_query=video");
+    expect(prompt.isCurrent(context)).toBe(false);
+    expect(prompt.isCurrent(prompt.capturePageContext(null))).toBe(false);
+    document.head.replaceChildren();
+  },
+);

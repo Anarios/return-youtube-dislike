@@ -918,7 +918,7 @@
     "message": "Meld je aan voor accountfuncties, zoals je profiel, meldingen en Premium-analyses."
   },
   "consent_next_step": {
-    "message": "Selecteer Toestaan in Firefox om de machtigingen te bekijken. Je kunt weigeren."
+    "message": "Kies “Toestaan in Firefox” om deze machtigingen in te schakelen, of “Niet nu” om te weigeren. Firefox kan je om bevestiging vragen."
   },
   "consent_allow": {
     "message": "Toestaan in Firefox"
@@ -960,7 +960,7 @@
     "message": "Websiteactiviteit"
   },
   "consent_activity_body": {
-    "message": "Je likes, dislikes en waarderingen van RYD-reacties op YouTube, zodat ze meetellen. Verstuurd met een willekeurige ID die niet gekoppeld is aan je Google- of YouTube-account."
+    "message": "Je likes, dislikes en waarderingen van RYD-reacties op YouTube, zodat ze meetellen. Verstuurd met het tijdstip in de video waarop je klikte, je RYD-versie en een willekeurige ID die niet gekoppeld is aan je Google- of YouTube-account."
   },
   "consent_identity_label": {
     "message": "Persoonlijk identificeerbare informatie"
@@ -988,6 +988,9 @@
   },
   "popup_signin_next_click": {
     "message": "Nog één klik nodig: kies hieronder je aanmeldknop om de accountmachtigingen van Firefox te bekijken en door te gaan."
+  },
+  "popup_signin_permissions_enabled": {
+    "message": "De machtigingen zijn ingeschakeld. Kies de aanmeldknop opnieuw om door te gaan."
   },
   "changelog_firefox_intro_title": {
     "message": "De nieuwe privacyregels van Firefox"
