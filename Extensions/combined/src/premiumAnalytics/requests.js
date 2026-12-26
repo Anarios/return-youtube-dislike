@@ -10,7 +10,7 @@ import { localize } from "../utils";
 import { hasAuthenticationDataPermission, usesFirefoxDataCollectionConsent } from "../data-collection-permissions";
 
 import { MS_PER_DAY } from "./constants";
-import { renderAnalytics } from "./render";
+import { clearFailedAnalytics, renderAnalytics } from "./render";
 
 const HOURLY_THRESHOLD_DAYS = 7;
 const HOURLY_THRESHOLD_MS = HOURLY_THRESHOLD_DAYS * MS_PER_DAY;
@@ -26,6 +26,7 @@ function cancelAnalyticsRequests() {
   currentRequest = null;
   clearTimeout(request?.timer);
   request?.controller?.abort();
+  return request != null && !request.finished;
 }
 
 function requestAnalytics({ selection } = {}, delay = 0) {
@@ -41,6 +42,7 @@ function requestAnalytics({ selection } = {}, delay = 0) {
     sessionToken,
     controller: null,
     timer: null,
+    finished: false,
   };
   currentRequest = request;
   const isCurrentRequest = () =>
@@ -175,7 +177,7 @@ async function fetchAnalytics(url, request, isCurrentRequest, logAttempt, retryO
   } catch (error) {
     if (!isCurrentRequest() || error?.name === "AbortError") return;
     if (error instanceof DataConsentError) {
-      setFooterMessage("");
+      showFailure("");
     } else {
       console.error("Premium analytics failed", error);
       handleError(0, "network_error");
@@ -183,7 +185,8 @@ async function fetchAnalytics(url, request, isCurrentRequest, logAttempt, retryO
   } finally {
     if (request.controller === controller) {
       request.controller = null;
-      if (request.timer === null && isCurrentRequest()) {
+      request.finished = request.timer === null;
+      if (request.finished && isCurrentRequest()) {
         setLoadingState(false);
       }
     }
@@ -255,8 +258,13 @@ function handleError(status, code) {
     message = localize("premiumAnalytics_errorGeneric");
   }
 
-  setFooterMessage(message);
+  showFailure(message);
   setLoadingState(false);
+}
+
+function showFailure(message) {
+  clearFailedAnalytics();
+  setFooterMessage(message);
 }
 
 export { cancelAnalyticsRequests, requestAnalytics, scheduleSelectionFetch, normalizeSelection };

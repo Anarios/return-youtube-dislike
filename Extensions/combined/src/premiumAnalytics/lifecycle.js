@@ -50,18 +50,24 @@ function isPanelOpen() {
   return analyticsState.panelView === "full" && !analyticsState.panelDismissed;
 }
 
+function hasNoAnswer() {
+  return analyticsState.result === null && !analyticsState.isLoading;
+}
+
 function applyPanelPreferences(view, dismissed) {
+  const wasOpen = isPanelOpen();
   analyticsState.panelView = normalizePanelView(view);
   analyticsState.panelDismissed = dismissed === true;
   if (!isPanelOpen()) {
     analyticsState.expandedChart = null;
     setPanelExpanded(false);
     applyChartExpansionState();
+    if (cancelAnalyticsRequests()) postponeAnalytics();
   }
   applyPanelView();
   if (isPanelOpen()) {
     resizeCharts();
-    if (analyticsState.requestPending) loadAnalytics();
+    if (analyticsState.requestPending || (!wasOpen && hasNoAnswer())) loadAnalytics();
   }
 }
 
@@ -74,13 +80,22 @@ function applySavedRange(range, anchor) {
 }
 
 function loadAnalytics() {
-  analyticsState.requestPending = !analyticsState.preferencesLoaded || !isPanelOpen();
-  if (analyticsState.requestPending) {
+  if (!analyticsState.preferencesLoaded || !isPanelOpen() || document.hidden) {
     cancelAnalyticsRequests();
-    setLoadingState(false);
+    postponeAnalytics();
     return;
   }
+  analyticsState.requestPending = false;
   requestAnalytics();
+}
+
+function postponeAnalytics() {
+  analyticsState.requestPending = true;
+  setLoadingState(false);
+}
+
+function loadPostponedAnalytics() {
+  if (!document.hidden && analyticsState.requestPending) loadAnalytics();
 }
 
 function savePanelPreferences(preferences) {
@@ -90,6 +105,14 @@ function savePanelPreferences(preferences) {
   } catch {
     // The display choice still applies when storage is unavailable.
   }
+}
+
+function saveRange() {
+  rangeRevision++;
+  savePanelPreferences({
+    premiumAnalyticsRange: analyticsState.rangePreset,
+    premiumAnalyticsRangeAnchor: analyticsState.rangeAnchor,
+  });
 }
 
 function handlePanelViewChange(value) {
@@ -166,6 +189,7 @@ function initPremiumAnalytics() {
 
   document.addEventListener("yt-navigate-finish", handleNavigation, { passive: true });
   document.addEventListener("keydown", closeExpandedChartOnEscape);
+  document.addEventListener("visibilitychange", loadPostponedAnalytics);
   resizeListener = resizeListener || debounce(resizeCharts, 200);
   window.addEventListener("resize", resizeListener);
 
@@ -201,13 +225,11 @@ function handleRangePreset(rangeDays) {
   const state = analyticsState;
   const samePreset = !state.usingCustomRange && rangeDays === state.currentRange;
   if (samePreset) {
-    const failed = state.result === null && !state.isLoading;
-    if (failed) loadPreset();
+    if (hasNoAnswer()) loadPreset();
     return;
   }
   state.rangePreset = rangeDays;
-  rangeRevision++;
-  savePanelPreferences({ premiumAnalyticsRange: rangeDays });
+  saveRange();
   loadPreset();
 }
 
@@ -216,7 +238,6 @@ function loadPreset() {
   state.usingCustomRange = false;
   state.customSelection = null;
   state.selectionRange = { from: null, to: null };
-  state.shownRange = null;
   state.currentRange = state.rangePreset;
   clearAnalytics();
   updateRangeButtons();
@@ -230,8 +251,7 @@ function handleRangeAnchorChange(anchor) {
     return;
   }
   analyticsState.rangeAnchor = normalized;
-  rangeRevision++;
-  savePanelPreferences({ premiumAnalyticsRangeAnchor: normalized });
+  saveRange();
   loadPreset();
 }
 
@@ -285,17 +305,16 @@ function handleChartSelection(range) {
 
   const sameAsCurrent =
     analyticsState.selectionRange.from === normalized.from && analyticsState.selectionRange.to === normalized.to;
+  if (sameAsCurrent) return;
 
   analyticsState.selectionRange = normalized;
-  analyticsState.shownRange = normalized;
+  analyticsState.shownRange = null;
   analyticsState.customSelection = { ...normalized };
   analyticsState.usingCustomRange = true;
   updateRangeButtons();
   updateRangeAnchorButtons();
 
-  if (!sameAsCurrent) {
-    scheduleSelectionFetch(normalized);
-  }
+  scheduleSelectionFetch(normalized);
 }
 
 function teardownPanel() {
@@ -339,6 +358,7 @@ function teardownPremiumAnalytics() {
   }
   document.removeEventListener("yt-navigate-finish", handleNavigation);
   document.removeEventListener("keydown", closeExpandedChartOnEscape);
+  document.removeEventListener("visibilitychange", loadPostponedAnalytics);
   analyticsState.initialized = false;
 }
 

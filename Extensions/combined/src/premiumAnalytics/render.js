@@ -51,8 +51,7 @@ function renderAnalytics(data, isCurrentRequest) {
   updateRangeAnchorButtons();
 
   if (analyticsState.result === "few") {
-    analyticsState.expandedChart = null;
-    applyChartExpansionState();
+    collapseExpandedChart();
     disposeCharts();
     return;
   }
@@ -112,11 +111,23 @@ function disposeCharts() {
   disposeMapChart();
 }
 
+function collapseExpandedChart() {
+  analyticsState.expandedChart = null;
+  applyChartExpansionState();
+}
+
 function clearAnalytics() {
   analyticsState.result = null;
+  analyticsState.shownRange = null;
   disposeCharts();
   clearPanelContent();
   applyResultState();
+  updateRangeAnchorButtons();
 }
 
-export { clearAnalytics, renderAnalytics };
+function clearFailedAnalytics() {
+  collapseExpandedChart();
+  clearAnalytics();
+}
+
+export { clearAnalytics, clearFailedAnalytics, renderAnalytics };
