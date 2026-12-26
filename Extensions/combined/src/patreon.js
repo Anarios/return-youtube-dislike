@@ -6,7 +6,7 @@ import {
   TEASER_SUPPRESSION_REASON_PREMIUM,
 } from "./premiumAnalytics/teaser";
 import { hideSignInNotice, showSignInNotice } from "./premiumAnalytics/sign-in-notice";
-import { ACCOUNT_SESSION_KEYS, isSignInEnded } from "./account-session";
+import { ACCOUNT_SESSION_KEYS, isAccountChange, isSignInEnded } from "./account-session";
 import { isPrivateBrowsingContext } from "./private-browsing";
 import { getBrowser } from "./utils";
 import { hasFeaturePermission, onDataPermissionsChanged } from "./core-data-consent";
@@ -71,7 +71,7 @@ function initPatreonFeatures() {
   restoreSession();
 
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "sync" && ACCOUNT_SESSION_KEYS.some((key) => key in changes)) restoreSession();
+    if (isAccountChange(changes, area)) restoreSession();
   });
 
   chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {

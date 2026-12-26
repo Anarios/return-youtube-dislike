@@ -1122,8 +1122,8 @@ export function createDiscussionBackground({
       const authentication = changes.patreonAuthenticated;
       const credential = changes.patreonSessionToken;
       const signInEnded = savedAccount && authentication?.newValue === false;
-      const signedOut = (authentication && authentication.newValue !== true) || (credential && !credential.newValue);
-      clearSession({ signInEnded, pending: !settings.testMode && !signedOut });
+      const signedOut = (authentication && authentication.newValue == null) || (credential && !credential.newValue);
+      clearSession({ signInEnded, pending: !settings.testMode && !signInEnded && !signedOut });
       if (!settings.testMode && authentication?.oldValue === false && authentication.newValue === true)
         clearRejectedAccount();
       refreshSession().catch(() => {});

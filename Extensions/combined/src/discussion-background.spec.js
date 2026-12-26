@@ -2062,6 +2062,30 @@ describe("discussion worker boundary", () => {
       h.client.stop();
     });
 
+    test.each([
+      ["ended", { patreonAuthenticated: false }, ENDED_SESSION],
+      ["removed", undefined, ANONYMOUS_SESSION],
+    ])(
+      "reaches a sleeping worker from another browser as %s only after reading storage",
+      async (name, change, expected) => {
+        const h = harness({ sync: storageArea(change ? savedAccount(change) : {}) });
+        h.client.initialize();
+        h.client.onStorageChanged(
+          { patreonAuthenticated: { oldValue: true, newValue: change ? false : undefined } },
+          "sync",
+        );
+        await flush();
+        await flush();
+        const sessions = tabEvents(h, "session");
+        expect(sessions.at(-1)).toEqual(expected);
+        for (const session of sessions)
+          expect([{ ...ANONYMOUS_SESSION, pending: true }, expected]).toContainEqual(session);
+        expect((await h.send("session")).data).toEqual(expected);
+        expect(h.calls.filter((call) => call.path === "/me")).toEqual([]);
+        h.client.stop();
+      },
+    );
+
     test("is forgotten after logging out", async () => {
       const h = harness({ sync: storageArea(savedAccount({ patreonAuthenticated: false })) });
       await h.send("session");

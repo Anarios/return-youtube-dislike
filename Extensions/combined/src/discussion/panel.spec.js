@@ -1889,6 +1889,7 @@ describe("members who cannot post right now", () => {
   test("a root draft stays visible while the sign-in is ended and can be posted afterwards", async () => {
     const root = await mount({ session });
     typeIdentityDraft(identityForm(root, "root"), "Half-written thought");
+    panel.setSession({ ...anonymous, pending: true });
     panel.setSession(ended);
     await flush();
     const form = identityForm(root, "root");
