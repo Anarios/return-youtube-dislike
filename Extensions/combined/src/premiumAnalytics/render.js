@@ -1,5 +1,7 @@
 import { analyticsState } from "./state";
 import {
+  applyResultState,
+  clearPanelContent,
   ensurePanel,
   renderSummary,
   updateRangeButtons,
@@ -7,12 +9,12 @@ import {
   updateModeButtons,
   applyChartExpansionState,
 } from "./panel";
-import { renderActivityChart, resizeActivityChart } from "./activity";
-import { ensureMapChart, renderMap, resizeMapChart } from "./map";
-import { toEpoch } from "./utils";
+import { disposeActivityChart, renderActivityChart, resizeActivityChart } from "./activity";
+import { disposeMapChart, renderMap, resizeMapChart } from "./map";
+import { sanitizeCount, toEpoch } from "./utils";
 import { updateCountryList } from "./lists";
 
-import { MS_PER_DAY } from "./constants";
+import { BUCKET_SIZES_MS, MIN_VOTES_FOR_CHARTS } from "./constants";
 
 function renderAnalytics(data, isCurrentRequest) {
   if (!isCurrentRequest()) return;
@@ -22,7 +24,6 @@ function renderAnalytics(data, isCurrentRequest) {
     return;
   }
 
-  const previousRangeDays = analyticsState.currentRange;
   const wasUsingCustomRange = analyticsState.usingCustomRange;
 
   analyticsState.availableRange = {
@@ -39,15 +40,21 @@ function renderAnalytics(data, isCurrentRequest) {
   analyticsState.usingCustomRange = analyticsState.customSelection != null;
   analyticsState.pendingSelection = null;
 
-  if (analyticsState.selectionRange.from != null && analyticsState.selectionRange.to != null) {
-    if (analyticsState.usingCustomRange) {
-      analyticsState.currentRange = Math.max(
-        0,
-        Math.round((analyticsState.selectionRange.to - analyticsState.selectionRange.from) / MS_PER_DAY),
-      );
-    } else {
-      analyticsState.currentRange = previousRangeDays;
-    }
+  analyticsState.latestBucketMs = BUCKET_SIZES_MS[data?.timeSeries?.bucket] ?? analyticsState.latestBucketMs;
+  const votes = sanitizeCount(data?.summary?.totalLikes) + sanitizeCount(data?.summary?.totalDislikes);
+  analyticsState.shownRange = resolveShownRange(analyticsState.selectionRange, votes);
+  analyticsState.result = resolveResult(votes, analyticsState.usingCustomRange);
+  applyResultState();
+
+  renderSummary(data?.summary);
+  updateRangeButtons();
+  updateRangeAnchorButtons();
+
+  if (analyticsState.result === "few") {
+    analyticsState.expandedChart = null;
+    applyChartExpansionState();
+    disposeCharts();
+    return;
   }
 
   analyticsState.suppressZoomEvents = true;
@@ -75,12 +82,8 @@ function renderAnalytics(data, isCurrentRequest) {
   updateCountryList(panel.querySelector("#ryd-analytics-top-likes"), data?.geo?.topLikes ?? [], "likes");
   updateCountryList(panel.querySelector("#ryd-analytics-top-dislikes"), data?.geo?.topDislikes ?? [], "dislikes");
 
-  renderSummary(data?.summary);
-  updateRangeButtons();
-  updateRangeAnchorButtons();
   updateModeButtons();
 
-  ensureMapChart();
   renderMap();
 
   if (analyticsState.expandedChart === "activity") {
@@ -94,4 +97,26 @@ function renderAnalytics(data, isCurrentRequest) {
   }
 }
 
-export { renderAnalytics };
+// Without votes the server reports the current moment as the window.
+function resolveShownRange({ from, to }, votes) {
+  if (from == null || to == null || (votes === 0 && from === to)) return null;
+  return { from, to };
+}
+
+function resolveResult(votes, zoomed) {
+  return votes < MIN_VOTES_FOR_CHARTS && !zoomed ? "few" : "charts";
+}
+
+function disposeCharts() {
+  disposeActivityChart();
+  disposeMapChart();
+}
+
+function clearAnalytics() {
+  analyticsState.result = null;
+  disposeCharts();
+  clearPanelContent();
+  applyResultState();
+}
+
+export { clearAnalytics, renderAnalytics };

@@ -30,6 +30,8 @@ jest.mock("./panel", () => ({
   applyPanelView: jest.fn(),
   setPanelExpanded: jest.fn(),
   cancelPanelRetry: jest.fn(),
+  applyResultState: jest.fn(),
+  clearPanelContent: jest.fn(),
 }));
 
 jest.mock("./rawCounts", () => ({
@@ -105,6 +107,7 @@ const {
 } = panelMocks;
 
 const { updateCountryList: mockUpdateCountryList } = listsMocks;
+const { loadRawCounts: mockLoadRawCounts } = jest.requireMock("./rawCounts");
 
 const {
   renderActivityChart: mockRenderActivityChart,
@@ -190,8 +193,13 @@ describe("premiumAnalytics", () => {
     jest.clearAllMocks();
     random = jest.spyOn(Math, "random").mockReturnValue(0);
     mockGetApiEndpoint.mockImplementation((path) => `https://api.example${path}`);
+    mockToEpoch.mockImplementation(jest.requireActual("./utils").toEpoch);
     mockHasAuthenticationDataPermission.mockResolvedValue(true);
     mockUsesFirefoxDataCollectionConsent.mockReturnValue(false);
+    analyticsState.rangePreset = 0;
+    analyticsState.preferencesLoaded = true;
+    analyticsState.requestPending = false;
+    analyticsState.result = null;
     resetStateForVideo();
     resetSessionState();
     analyticsState.sessionToken = "token";
@@ -251,24 +259,242 @@ describe("premiumAnalytics", () => {
     delete global.chrome;
   });
 
-  it.each([`/watch?v=${WATCH_VIDEO_ID}`, `/shorts/${WATCH_VIDEO_ID}`])(
-    "starts analytics immediately when navigating to %s",
-    async (path) => {
-      const originalUrl = window.location.href;
-      window.history.replaceState(null, "", path);
-      mockGetVideoId.mockImplementation(jest.requireActual("../utils").getVideoId);
-      try {
-        initPremiumAnalytics();
+  it("starts analytics immediately on a watch page and sends nothing for Shorts", async () => {
+    const originalUrl = window.location.href;
+    window.history.replaceState(null, "", `/watch?v=${WATCH_VIDEO_ID}`);
+    mockGetVideoId.mockImplementation(jest.requireActual("../utils").getVideoId);
+    try {
+      initPremiumAnalytics();
 
-        expect(fetch).toHaveBeenCalledTimes(1);
-        expect(new URL(fetch.mock.calls[0][0]).pathname).toContain(WATCH_VIDEO_ID);
-        await flushPromises();
-        expect(mockRenderSummary).toHaveBeenCalledTimes(1);
-      } finally {
-        window.history.replaceState(null, "", originalUrl);
-      }
-    },
-  );
+      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(new URL(fetch.mock.calls[0][0]).pathname).toContain(WATCH_VIDEO_ID);
+      expect(new URL(fetch.mock.calls[0][0]).searchParams.get("rangeDays")).toBe("0");
+      await flushPromises();
+      expect(mockRenderSummary).toHaveBeenCalledTimes(1);
+
+      mockEnsurePanel.mockClear();
+      mockLoadRawCounts.mockClear();
+      window.history.replaceState(null, "", "/shorts/zyxwvutsrqp");
+      document.dispatchEvent(new Event("yt-navigate-finish"));
+      updatePremiumSession({ token: "renewed", active: true, membershipTier: "premium" });
+      await flushPromises();
+      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(mockEnsurePanel).not.toHaveBeenCalled();
+      expect(mockLoadRawCounts).not.toHaveBeenCalled();
+      expect(mockDisposeActivityChart).toHaveBeenCalled();
+    } finally {
+      window.history.replaceState(null, "", originalUrl);
+    }
+  });
+
+  function useStorage(saved = {}) {
+    const storage = { read: null, listener: null, set: jest.fn() };
+    chrome.storage = {
+      sync: {
+        get: jest.fn((_keys, callback) => {
+          storage.read = () => callback(saved);
+        }),
+        set: storage.set,
+      },
+      onChanged: {
+        addListener: jest.fn((listener) => {
+          storage.listener = listener;
+        }),
+        removeListener: jest.fn(),
+      },
+    };
+    return storage;
+  }
+
+  function requestedParams(call = -1) {
+    return Object.fromEntries(new URL(fetch.mock.calls.at(call)[0]).searchParams);
+  }
+
+  function openVideo(videoId) {
+    mockGetVideoId.mockReturnValue(videoId);
+    document.dispatchEvent(new Event("yt-navigate-finish"));
+  }
+
+  it.each([
+    [{}, { rangeDays: "0", rangeAnchor: "first" }],
+    [
+      { premiumAnalyticsRange: 90, premiumAnalyticsRangeAnchor: "last" },
+      { rangeDays: "90", rangeAnchor: "last" },
+    ],
+    [
+      { premiumAnalyticsRange: 13, premiumAnalyticsRangeAnchor: "middle" },
+      { rangeDays: "0", rangeAnchor: "first" },
+    ],
+  ])("sends one request with the remembered range %j", async (saved, expected) => {
+    mockGetVideoId.mockReturnValue(WATCH_VIDEO_ID);
+    const storage = useStorage(saved);
+    initPremiumAnalytics();
+    expect(fetch).not.toHaveBeenCalled();
+    storage.read();
+    await flushPromises();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(requestedParams()).toMatchObject(expected);
+  });
+
+  it("remembers a range chosen before the saved one was read", async () => {
+    mockGetVideoId.mockReturnValue(WATCH_VIDEO_ID);
+    const storage = useStorage({ premiumAnalyticsRange: 90 });
+    initPremiumAnalytics();
+    const { onRangePreset, onRangeAnchorChange } = mockConfigurePanelCallbacks.mock.calls.at(-1)[0];
+    onRangePreset(30);
+    expect(storage.set).toHaveBeenLastCalledWith({ premiumAnalyticsRange: 30 });
+    storage.read();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(requestedParams().rangeDays).toBe("30");
+    onRangeAnchorChange("last");
+    expect(storage.set).toHaveBeenLastCalledWith({ premiumAnalyticsRangeAnchor: "last" });
+    openVideo("video123456");
+    expect(requestedParams()).toMatchObject({ rangeDays: "30", rangeAnchor: "last" });
+  });
+
+  it.each([
+    [{ premiumAnalyticsView: "raw" }, { premiumAnalyticsView: { newValue: "full" } }],
+    [{ premiumAnalyticsView: "hidden" }, { premiumAnalyticsView: { newValue: "full" } }],
+    [{ hidePremiumTeaser: true }, { hidePremiumTeaser: { newValue: false } }],
+  ])("requests analytics for a panel saved as %j only when it opens", async (saved, opened) => {
+    mockGetVideoId.mockReturnValue(WATCH_VIDEO_ID);
+    const storage = useStorage(saved);
+    initPremiumAnalytics();
+    storage.read();
+    openVideo("video123456");
+    updatePremiumSession({ token: "renewed", active: true, membershipTier: "premium" });
+    await flushPromises();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(mockLoadRawCounts).toHaveBeenLastCalledWith("video123456");
+
+    storage.listener(opened, "sync");
+    storage.listener(opened, "sync");
+    await flushPromises();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch.mock.calls[0][0]).toContain("video123456");
+  });
+
+  it("cancels a running request when the next video opens behind a collapsed panel", () => {
+    initOnWatchPage();
+    fetch.mockReturnValue(new Promise(() => {}));
+    requestAnalytics();
+    const { signal } = fetch.mock.calls[0][1];
+    const { onPanelViewChange } = mockConfigurePanelCallbacks.mock.calls.at(-1)[0];
+    onPanelViewChange("raw");
+    openVideo(WATCH_VIDEO_ID);
+    expect(signal.aborted).toBe(true);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(mockSetLoadingState).toHaveBeenLastCalledWith(false);
+  });
+
+  it.each(["video change", "latest days"])("drops a zoom after %s and returns to the chosen range", async (next) => {
+    jest.useFakeTimers();
+    try {
+      initOnWatchPage();
+      const { onRangePreset, onRangeAnchorChange } = mockConfigurePanelCallbacks.mock.calls.at(-1)[0];
+      onRangePreset(90);
+      const onSelection = mockRegisterZoomSelectionListener.mock.calls.at(-1)[0];
+      onSelection({ from: Date.UTC(2025, 0, 2), to: Date.UTC(2025, 0, 15) });
+      await jest.advanceTimersByTimeAsync(400);
+      expect(requestedParams()).toHaveProperty("selectedRangeStartUtc");
+
+      if (next === "video change") openVideo(WATCH_VIDEO_ID);
+      else onRangeAnchorChange("last");
+
+      expect(requestedParams().rangeDays).toBe("90");
+      expect(analyticsState.currentRange).toBe(90);
+      expect(analyticsState.usingCustomRange).toBe(false);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it.each(["running", "failed"])("shows nothing of the previous video while the next request is %s", async (status) => {
+    initOnWatchPage();
+    requestAnalytics();
+    await flushPromises();
+    expect(analyticsState.result).toBe("charts");
+    expect(analyticsState.shownRange).not.toBeNull();
+    [mockDisposeActivityChart, mockDisposeMapChart, panelMocks.clearPanelContent].forEach((mock) => mock.mockClear());
+    mockRenderActivityChart.mockClear();
+    if (status === "running") fetch.mockReturnValueOnce(new Promise(() => {}));
+    else fetch.mockResolvedValueOnce(errorResponse(503, "analytics_timeout"));
+
+    openVideo(WATCH_VIDEO_ID);
+    await flushPromises();
+
+    expect(mockDisposeActivityChart).toHaveBeenCalled();
+    expect(mockDisposeMapChart).toHaveBeenCalled();
+    expect(panelMocks.clearPanelContent).toHaveBeenCalled();
+    expect(mockRenderActivityChart).not.toHaveBeenCalled();
+    expect(analyticsState.result).toBeNull();
+    expect(analyticsState.shownRange).toBeNull();
+  });
+
+  function respondWithVotes(totalLikes, totalDislikes) {
+    const range = { from: "2026-12-01T10:00:00Z", to: "2026-12-05T10:00:00Z" };
+    fetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        timeSeries: {
+          bucket: "hour",
+          points: [],
+          totalRangeStartUtc: range.from,
+          totalRangeEndUtc: range.to,
+          selectedRangeStartUtc: range.from,
+          selectedRangeEndUtc: range.to,
+        },
+        geo: { topLikes: [], topDislikes: [], countries: [] },
+        summary: { totalLikes, totalDislikes },
+      }),
+    });
+  }
+
+  it.each([
+    [0, 0, "few"],
+    [6, 3, "few"],
+    [6, 4, "charts"],
+  ])("shows the totals of %i likes and %i dislikes with the result %s", async (likes, dislikes, result) => {
+    respondWithVotes(likes, dislikes);
+    requestAnalytics();
+    await flushPromises();
+
+    expect(analyticsState.result).toBe(result);
+    expect(mockRenderSummary).toHaveBeenCalledWith({ totalLikes: likes, totalDislikes: dislikes });
+    const charts = Number(result === "charts");
+    expect(mockRenderActivityChart).toHaveBeenCalledTimes(charts);
+    expect(mockRenderMap).toHaveBeenCalledTimes(charts);
+  });
+
+  it("keeps the chart of a zoom with few votes so that it can be zoomed out", async () => {
+    respondWithVotes(2, 0);
+    requestAnalytics({ selection: { from: Date.UTC(2026, 11, 1), to: Date.UTC(2026, 11, 2) } });
+    await flushPromises();
+    expect(analyticsState.result).toBe("charts");
+    expect(mockRenderActivityChart).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows no dates for a video without dated votes", async () => {
+    const now = "2026-12-26T10:00:00Z";
+    fetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({ timeSeries: { bucket: "hour", selectedRangeStartUtc: now, selectedRangeEndUtc: now } }),
+    });
+    requestAnalytics();
+    await flushPromises();
+    expect(analyticsState.result).toBe("few");
+    expect(analyticsState.shownRange).toBeNull();
+  });
+
+  it("closes an expanded chart with Escape", () => {
+    initPremiumAnalytics();
+    const { onChartExpand } = mockConfigurePanelCallbacks.mock.calls.at(-1)[0];
+    onChartExpand("map");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "a" }));
+    expect(analyticsState.expandedChart).toBe("map");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(analyticsState.expandedChart).toBeNull();
+  });
 
   it("persists display changes, closes enlarged charts, and resizes on reopening", () => {
     const set = jest.fn();

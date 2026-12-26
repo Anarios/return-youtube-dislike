@@ -1,13 +1,19 @@
-import * as echarts from "echarts";
 import { feature } from "topojson-client";
 import countryCodeLookup from "country-code-lookup";
 import worldData from "world-atlas/countries-110m.json";
 import usStatesData from "us-atlas/states-10m.json";
 
 import { analyticsState } from "../state";
-import { getCountryDisplayName, sanitizeCount } from "../utils";
+import { createChart, disposeChart } from "../chartHost";
+import { MIN_VOTES_FOR_RATIO } from "../constants";
+import { registerMap } from "../echarts";
+import { describeChart } from "../panel";
+import { getCountryDisplayName, getEnglishCountryName, sanitizeCount } from "../utils";
 import { localize } from "../../utils";
 import { getMutedTextColor, getBorderColor, getSurfaceColor, getHoverFillColor } from "../theme";
+
+const TOO_FEW_VOTES_COLOR = "#9ca3af";
+const MAX_DESCRIBED_REGIONS = 5;
 
 let mapTranslator = (key, substitutions) => localize(key, substitutions);
 
@@ -35,11 +41,11 @@ function translateMessage(key, substitutions) {
 const worldFeatures = feature(worldData, worldData.objects.countries).features ?? [];
 const NORMALIZED_WORLD_FEATURES = normalizeWorldFeatures(worldFeatures);
 const WORLD_FEATURE_COLLECTION = { type: "FeatureCollection", features: NORMALIZED_WORLD_FEATURES };
-echarts.registerMap("world", WORLD_FEATURE_COLLECTION);
+registerMap("world", WORLD_FEATURE_COLLECTION);
 const usStateFeatures = feature(usStatesData, usStatesData.objects.states).features ?? [];
 const NORMALIZED_US_STATE_FEATURES = normalizeWorldFeatures(usStateFeatures);
 const US_STATE_FEATURE_COLLECTION = { type: "FeatureCollection", features: NORMALIZED_US_STATE_FEATURES };
-echarts.registerMap("usa-states", US_STATE_FEATURE_COLLECTION);
+registerMap("usa-states", US_STATE_FEATURE_COLLECTION);
 const US_STATE_NAME_BY_CODE = {
   AL: "Alabama",
   AK: "Alaska",
@@ -121,6 +127,7 @@ const CANONICAL_SYNONYM_GROUPS = [
 const CANONICAL_SYNONYM_LOOKUP = buildSynonymLookup(CANONICAL_SYNONYM_GROUPS);
 const FEATURE_NAME_BY_CANONICAL = buildFeatureCanonicalMap(NORMALIZED_WORLD_FEATURES);
 const ISO_TO_FEATURE_NAME = buildIsoToFeatureNameMap(FEATURE_NAME_BY_CANONICAL);
+const ISO_BY_FEATURE_NAME = new Map([...ISO_TO_FEATURE_NAME].map(([iso, name]) => [name, iso]));
 const US_STATE_FEATURE_CANONICAL_MAP = buildStateCanonicalMap(NORMALIZED_US_STATE_FEATURES);
 
 export function ensureMapChart() {
@@ -129,7 +136,7 @@ export function ensureMapChart() {
   if (!state.mapChart) {
     const container = state.panelElement.querySelector("#ryd-analytics-map");
     if (!container) return null;
-    state.mapChart = echarts.init(container);
+    state.mapChart = createChart(container);
   }
   initializeMapInteractions(state.mapChart);
   return state.mapChart;
@@ -149,9 +156,10 @@ export function renderMap(countries) {
   const showLegend = state.expandedChart === "map";
 
   const mapData = context.entries.map((entry) => {
+    const tooFewForRatio = entry.total < MIN_VOTES_FOR_RATIO;
     let value;
     if (mode === "ratio") {
-      value = entry.ratio ?? null;
+      value = tooFewForRatio ? null : entry.ratio;
     } else if (mode === "likes") {
       value = entry.likes;
     } else {
@@ -169,7 +177,8 @@ export function renderMap(countries) {
       value,
       likes: entry.likes,
       dislikes: entry.dislikes,
-      ratio: entry.ratio,
+      ratio: tooFewForRatio ? null : entry.ratio,
+      ...(mode === "ratio" && tooFewForRatio ? { visualMap: false, itemStyle: { color: TOO_FEW_VOTES_COLOR } } : {}),
     };
   });
 
@@ -209,7 +218,7 @@ export function renderMap(countries) {
       },
       geo: {
         map: context.mapKey,
-        roam: true,
+        roam: state.expandedChart === "map" ? true : "move",
         nameProperty: "name",
         itemStyle: {
           borderColor: getBorderColor(0.4),
@@ -236,6 +245,24 @@ export function renderMap(countries) {
   );
 
   updateMapResetButtonVisibility();
+  describeChart("#ryd-analytics-map", describeMap(mapData, mode));
+}
+
+function describeMap(regions, mode) {
+  const modeLabels = {
+    likes: "premiumAnalytics_modeLikes",
+    dislikes: "premiumAnalytics_modeDislikes",
+    ratio: "premiumAnalytics_likeRatio",
+  };
+  const formatValue = (value) => (mode === "ratio" ? `${Math.round(value * 100)}%` : value.toLocaleString());
+  const top = regions
+    .filter(({ value }) => value > 0)
+    .sort((a, b) => b.value - a.value)
+    .slice(0, MAX_DESCRIBED_REGIONS)
+    .map(({ displayName, value }) => `${displayName} ${formatValue(value)}`);
+  return [translateMessage("premiumAnalytics_mapTitle"), translateMessage(modeLabels[mode]), top.join(", ")]
+    .filter(Boolean)
+    .join(". ");
 }
 
 export function refreshMapTheme() {
@@ -294,7 +321,7 @@ function buildCountryEntries(entries) {
     const countryCode = typeof entry.countryCode === "string" ? entry.countryCode.toUpperCase() : "";
     const fallbackName = translateMessage("premiumAnalytics_unknownRegion");
     const displayName = getCountryDisplayName(countryCode, entry.countryName) || countryCode || fallbackName;
-    const mapName = resolveMapRegionName(countryCode, displayName);
+    const mapName = resolveMapRegionName(countryCode, getEnglishCountryName(countryCode, entry.countryName));
 
     return {
       displayName,
@@ -448,7 +475,7 @@ function updateMapResetButtonVisibility() {
 export function disposeMapChart() {
   const state = analyticsState;
   if (state.mapChart) {
-    state.mapChart.dispose();
+    disposeChart(state.mapChart);
     state.mapChart = null;
   }
   updateMapResetButtonVisibility();
@@ -518,19 +545,21 @@ function escapeTooltipText(value) {
 function formatMapTooltip(params) {
   const data = params.data;
   if (!data) {
-    return escapeTooltipText(params.name);
+    return escapeTooltipText(getCountryDisplayName(ISO_BY_FEATURE_NAME.get(params.name), params.name));
   }
 
   const name = data.displayName || params.name;
   const code = data.code ? ` (${data.code})` : "";
   const likes = Number.isFinite(data.likes) ? data.likes : 0;
   const dislikes = Number.isFinite(data.dislikes) ? data.dislikes : 0;
-  const percent = data.ratio != null ? (data.ratio * 100).toFixed(1) : "0.0";
   const likesText = translateMessage("premiumAnalytics_tooltipLikes", [likes.toLocaleString()]);
   const dislikesText = translateMessage("premiumAnalytics_tooltipDislikes", [dislikes.toLocaleString()]);
-  const ratioText = translateMessage("premiumAnalytics_tooltipRatio", [`${percent}%`]);
+  const lines = [`${name}${code}`, likesText, dislikesText];
+  if (data.ratio != null) {
+    lines.push(translateMessage("premiumAnalytics_tooltipRatio", [`${(data.ratio * 100).toFixed(1)}%`]));
+  }
 
-  return [`${name}${code}`, likesText, dislikesText, ratioText].map(escapeTooltipText).join("<br/>");
+  return lines.map(escapeTooltipText).join("<br/>");
 }
 
 function resolveMapRegionName(countryCode, fallbackName) {

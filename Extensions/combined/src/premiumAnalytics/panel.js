@@ -1,7 +1,9 @@
-import { analyticsState, RANGE_OPTIONS, RANGE_ANCHORS } from "./state";
+import { ALL_TIME, analyticsState, RANGE_OPTIONS, RANGE_ANCHORS } from "./state";
 import { createRetryTimer, sanitizeCount } from "./utils";
 import { localize } from "../utils";
 import { renderRawCounts } from "./rawCounts";
+import { formatDateRange, formatVoteDatesStart, startsWhereVoteDatesStart } from "./dates";
+import { panelText } from "./texts";
 
 const PANEL_RETRY_DELAY_MS = 500;
 
@@ -25,6 +27,7 @@ export function ensurePanel() {
     renderRawCounts();
     applyExpansionState();
     applyLoadingState();
+    applyResultState();
     updateRangeAnchorButtons();
     return analyticsState.panelElement;
   }
@@ -48,6 +51,7 @@ export function ensurePanel() {
   updateModeButtons();
   applyExpansionState();
   applyLoadingState();
+  applyResultState();
   applyChartExpansionState();
   applyPanelView();
   renderRawCounts();
@@ -66,8 +70,7 @@ export function updateRangeButtons() {
   panel.querySelectorAll(".ryd-range").forEach((btn) => {
     const value = btn.dataset.range;
     const numeric = parseInt(value ?? "", 10);
-    const shouldHighlight = !analyticsState.usingCustomRange;
-    btn.classList.toggle("is-active", shouldHighlight && numeric === analyticsState.currentRange);
+    setPressed(btn, !analyticsState.usingCustomRange && numeric === analyticsState.currentRange);
   });
 }
 
@@ -77,13 +80,14 @@ export function updateRangeAnchorButtons() {
 
   const resolvedAnchor = resolveRangeAnchor();
   panel.querySelectorAll(".ryd-range-anchor").forEach((btn) => {
-    btn.classList.toggle("is-active", btn.dataset.anchor === resolvedAnchor);
+    setPressed(btn, btn.dataset.anchor === resolvedAnchor);
   });
+  panel.querySelector(".ryd-analytics__window-toggle").hidden = analyticsState.rangePreset === ALL_TIME;
 
-  const descriptor = panel.querySelector("#ryd-analytics-range-window");
-  if (descriptor) {
-    descriptor.textContent = formatRangeWindowLabel(resolvedAnchor);
-  }
+  const label = formatRangeWindowLabel(resolvedAnchor);
+  const dates = formatShownDates();
+  panel.querySelector("#ryd-analytics-range-window").textContent = dates ? `${label} · ${dates}` : label;
+  panel.querySelector("#ryd-analytics-undated-votes").hidden = !startsWhereVoteDatesStart(analyticsState.shownRange);
 }
 
 export function updateModeButtons() {
@@ -91,8 +95,13 @@ export function updateModeButtons() {
   if (!panel) return;
 
   panel.querySelectorAll(".ryd-mode").forEach((btn) => {
-    btn.classList.toggle("is-active", btn.dataset.mode === analyticsState.currentMode);
+    setPressed(btn, btn.dataset.mode === analyticsState.currentMode);
   });
+}
+
+function setPressed(button, pressed) {
+  button.classList.toggle("is-active", pressed);
+  button.setAttribute("aria-pressed", `${pressed}`);
 }
 
 export function setListsLoading() {
@@ -120,6 +129,34 @@ export function togglePanelExpanded() {
 export function setLoadingState(isLoading) {
   analyticsState.isLoading = isLoading;
   applyLoadingState();
+  applyResultState();
+}
+
+export function applyResultState() {
+  const panel = analyticsState.panelElement;
+  if (!panel) return;
+  const { result, isLoading } = analyticsState;
+  const hasCharts = result === "charts" || (result === null && isLoading);
+  panel.querySelectorAll(".ryd-analytics__section").forEach((section) => {
+    section.hidden = !hasCharts;
+  });
+  panel.querySelector("#ryd-analytics-too-few-votes").hidden = result !== "few";
+}
+
+export function clearPanelContent() {
+  const panel = analyticsState.panelElement;
+  if (!panel) return;
+  panel.querySelectorAll(".ryd-analytics__list-items").forEach((list) => list.replaceChildren());
+  panel.querySelectorAll("[role=img]").forEach((chart) => chart.removeAttribute("aria-label"));
+  setActivityBucketLabel("");
+  setFooterMessage("");
+}
+
+export function describeChart(selector, description) {
+  const container = analyticsState.panelElement?.querySelector(selector);
+  if (!container) return;
+  container.setAttribute("role", "img");
+  container.setAttribute("aria-label", description);
 }
 
 export function setActivityBucketLabel(text) {
@@ -144,13 +181,13 @@ export function renderSummary(summary) {
   const dislikes = sanitizeCount(summary.totalDislikes);
   const totalInteractions = likes + dislikes;
   const countries = sanitizeCount(summary.countriesRepresented);
-  const uniqueIps = sanitizeCount(summary.uniqueIps);
-  const periodLabel = formatSelectedPeriod();
+  const voters = sanitizeCount(summary.uniqueIps);
+  const periodLabel = formatShownDates() || formatRangeWindowLabel(resolveRangeAnchor());
   const formattedLikes = likes.toLocaleString();
   const formattedDislikes = dislikes.toLocaleString();
   const formattedInteractions = totalInteractions.toLocaleString();
   const formattedCountries = countries.toLocaleString();
-  const formattedIps = uniqueIps.toLocaleString();
+  const formattedVoters = voters.toLocaleString();
 
   const periodMarkup = periodLabel
     ? `<span class="ryd-analytics__period-label">${localize("premiumAnalytics_selectedPeriod", [periodLabel])}</span>`
@@ -169,21 +206,18 @@ export function renderSummary(summary) {
       </div>
     </div>
     <div class="ryd-analytics__summary-meta">
-      ${localize("premiumAnalytics_summaryMeta", [formattedInteractions, formattedCountries, formattedIps])}
+      ${panelText("premiumAnalytics_summaryVoters", [formattedInteractions, formattedCountries, formattedVoters])}
     </div>
+    <div class="ryd-analytics__counts-help">${panelText("premiumAnalytics_countsHelp")}</div>
   `;
 }
 
 function bindUiControls(container) {
-  container
-    .querySelectorAll(".ryd-analytics__disclosure, .ryd-analytics__hide, .ryd-analytics__dismiss")
-    .forEach((button) => {
-      for (const type of ["keydown", "keyup"]) {
-        button.addEventListener(type, (event) => {
-          if (event.key === " " || event.key === "Enter") event.stopPropagation();
-        });
-      }
+  for (const type of ["keydown", "keyup"]) {
+    container.addEventListener(type, (event) => {
+      if ((event.key === " " || event.key === "Enter") && event.target.closest("button")) event.stopPropagation();
     });
+  }
   container.querySelector(".ryd-analytics__hide").addEventListener("click", () => {
     callbacks.onPanelViewChange("hidden");
   });
@@ -232,8 +266,7 @@ function bindUiControls(container) {
 function createPanelMarkup() {
   const rangeControls = RANGE_OPTIONS.map((days) => {
     const label = formatRangeLabel(days);
-    const isActive = days === analyticsState.currentRange;
-    return `<button class="ryd-range${isActive ? " is-active" : ""}" data-range="${days}">${label}</button>`;
+    return `<button class="ryd-range" type="button" data-range="${days}">${label}</button>`;
   }).join("");
   const anchorControls = createRangeAnchorControls();
   const modeControls = createModeControls();
@@ -269,8 +302,15 @@ function createPanelMarkup() {
       <div class="ryd-analytics__controls ryd-analytics__detail-controls">
         <div class="ryd-analytics__ranges">${rangeControls}</div>
         ${anchorControls}
+        <p class="ryd-analytics__window-hint" id="ryd-analytics-undated-votes" hidden>${panelText(
+          "premiumAnalytics_undatedVotes",
+          [formatVoteDatesStart()],
+        )}</p>
       </div>
     <div class="ryd-analytics__body">
+      <p class="ryd-analytics__window-hint" id="ryd-analytics-too-few-votes" hidden>${panelText(
+        "premiumAnalytics_tooFewVotes",
+      )}</p>
       <section class="ryd-analytics__section" data-chart="activity">
         <div class="ryd-analytics__section-header">
           <h3 class="ryd-analytics__section-title">${localize("premiumAnalytics_activityTitle")}</h3>
@@ -310,7 +350,7 @@ function createPanelMarkup() {
           <div class="ryd-analytics__map-block">
             <div class="ryd-analytics__map-controls">
               <span class="ryd-analytics__map-label">${localize("premiumAnalytics_mapMetricLabel")}</span>
-              <div class="ryd-analytics__modes" role="tablist">${modeControls}</div>
+              <div class="ryd-analytics__modes" role="group" aria-label="${localize("premiumAnalytics_mapMetricLabel")}">${modeControls}</div>
               <button class="ryd-analytics__map-reset" type="button" id="ryd-analytics-map-reset" hidden>${localize(
                 "premiumAnalytics_mapReset",
               )}</button>
@@ -349,30 +389,27 @@ function createModeControls() {
 
   return modes
     .map(({ key, label }) => {
-      const isActive = analyticsState.currentMode === key;
-      return `<button class="ryd-mode${isActive ? " is-active" : ""}" data-mode="${key}">${label}</button>`;
+      return `<button class="ryd-mode" type="button" data-mode="${key}">${label}</button>`;
     })
     .join("");
 }
 
 function createRangeAnchorControls() {
-  const resolvedAnchor = resolveRangeAnchor();
   const buttons = RANGE_ANCHORS.map((anchor) => {
     const label =
       anchor === "last" ? localize("premiumAnalytics_windowLatest") : localize("premiumAnalytics_windowFirst");
-    const isActive = anchor === resolvedAnchor;
     const title =
       anchor === "last"
         ? localize("premiumAnalytics_windowLatestTitle")
         : localize("premiumAnalytics_windowFirstTitle");
-    return `<button class="ryd-range-anchor${isActive ? " is-active" : ""}" type="button" data-anchor="${anchor}" title="${title}">${label}</button>`;
+    return `<button class="ryd-range-anchor" type="button" data-anchor="${anchor}" title="${title}">${label}</button>`;
   }).join("");
 
   return `
     <div class="ryd-analytics__window" role="group" aria-label="${localize("premiumAnalytics_windowGroupLabel")}">
       <span class="ryd-analytics__window-label">${localize("premiumAnalytics_windowGroupLabel")}</span>
       <div class="ryd-analytics__window-toggle">${buttons}</div>
-      <span class="ryd-analytics__window-hint" id="ryd-analytics-range-window">${formatRangeWindowLabel(resolvedAnchor)}</span>
+      <span class="ryd-analytics__window-hint" id="ryd-analytics-range-window"></span>
     </div>
   `;
 }
@@ -526,25 +563,8 @@ function applyLoadingState() {
   panel.setAttribute("aria-busy", analyticsState.isLoading ? "true" : "false");
 }
 
-function formatSelectedPeriod() {
-  const { usingCustomRange, selectionRange, currentRange } = analyticsState;
-
-  if (usingCustomRange && selectionRange?.from && selectionRange?.to) {
-    const from = formatDate(selectionRange.from);
-    const to = formatDate(selectionRange.to);
-    if (from && to) {
-      return from === to ? from : `${from} – ${to}`;
-    }
-  }
-
-  return formatRangeWindowLabel(resolveRangeAnchor());
-}
-
-function formatDate(ms) {
-  if (!Number.isFinite(ms)) return null;
-  const date = new Date(ms);
-  if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+function formatShownDates() {
+  return formatDateRange(analyticsState.shownRange, analyticsState.latestBucketMs);
 }
 
 function resolveAnchorRect() {

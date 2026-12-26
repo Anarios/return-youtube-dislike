@@ -1,4 +1,5 @@
-export const RANGE_OPTIONS = [7, 30, 90, 0];
+export const ALL_TIME = 0;
+export const RANGE_OPTIONS = [7, 30, 90, ALL_TIME];
 export const RANGE_ANCHORS = ["first", "last"];
 export const COUNTRY_LIMIT = 12;
 
@@ -8,11 +9,15 @@ export const analyticsState = {
   panelExpanded: false,
   panelView: "full",
   panelDismissed: false,
+  preferencesLoaded: true,
+  requestPending: false,
   isLoading: false,
+  result: null,
   activityChart: null,
   mapChart: null,
   currentVideoId: null,
-  currentRange: 30,
+  rangePreset: ALL_TIME,
+  currentRange: ALL_TIME,
   rangeAnchor: "first",
   currentMode: "ratio",
   latestCountries: [],
@@ -28,6 +33,7 @@ export const analyticsState = {
   globalTimeBounds: { min: null, max: null },
   availableRange: { min: null, max: null },
   selectionRange: { from: null, to: null },
+  shownRange: null,
   customSelection: null,
   suppressZoomEvents: false,
   zoomListenerRegistered: false,
@@ -47,6 +53,8 @@ export function resetStateForVideo() {
   analyticsState.globalTimeBounds = { min: null, max: null };
   analyticsState.availableRange = { min: null, max: null };
   analyticsState.selectionRange = { from: null, to: null };
+  analyticsState.shownRange = null;
+  analyticsState.currentRange = analyticsState.rangePreset;
   analyticsState.customSelection = null;
   analyticsState.suppressZoomEvents = false;
   analyticsState.pendingSelection = null;
