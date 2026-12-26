@@ -1090,11 +1090,7 @@ describe("background account consent lifecycle", () => {
       hidePremiumTeaser: true,
     });
     expect(response).toHaveBeenCalledWith({ success: true });
-    expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(
-      1,
-      { message: "patreon_status_changed", authenticated: false, user: null, sessionToken: null },
-      expect.any(Function),
-    );
+    expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(1, endedStatus, expect.any(Function));
 
     messageListener({ message: "patreon_session_invalid", sessionToken: "old-token" }, popupSender, jest.fn());
     await flushPromises();
@@ -1143,18 +1139,16 @@ describe("background account consent lifecycle", () => {
     expect(stored).toEqual({ ...saved, patreonAuthenticated: false });
     expect(chrome.storage.sync.remove).not.toHaveBeenCalled();
     expect(response).toHaveBeenCalledWith({ success: true });
-    expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(1, endedStatus("premium"), expect.any(Function));
+    expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(1, endedStatus, expect.any(Function));
   });
 
-  function endedStatus(tier) {
-    return {
-      message: "patreon_status_changed",
-      authenticated: false,
-      user: null,
-      sessionToken: null,
-      ...(tier ? { endedMembershipTier: tier } : {}),
-    };
-  }
+  const endedStatus = {
+    message: "patreon_status_changed",
+    authenticated: false,
+    user: null,
+    sessionToken: null,
+    signInEnded: true,
+  };
 
   function statusBroadcasts() {
     return chrome.tabs.sendMessage.mock.calls
@@ -1176,28 +1170,25 @@ describe("background account consent lifecycle", () => {
   const member = { fullName: "Member", membershipTier: "premium", hasActiveMembership: true };
 
   test.each([
-    ["premium", true, "premium"],
-    ["commenter", true, "commenter"],
-    ["none", false, null],
-  ])(
-    "a YouTube page can report a rejected %s session, which ends only that sign-in",
-    async (tier, active, endedTier) => {
-      const user = { ...member, membershipTier: tier, hasActiveMembership: active };
-      const stored = storeAccount({ patreonAuthenticated: true, patreonUser: user, patreonSessionToken: "old-token" });
-      const response = jest.fn();
-      messageListener({ message: "patreon_session_rejected", sessionToken: "old-token" }, youTubeSender, response);
-      await flushPromises();
+    ["premium", true],
+    ["commenter", true],
+    ["none", false],
+  ])("a YouTube page can report a rejected %s session, which ends only that sign-in", async (tier, active) => {
+    const user = { ...member, membershipTier: tier, hasActiveMembership: active };
+    const stored = storeAccount({ patreonAuthenticated: true, patreonUser: user, patreonSessionToken: "old-token" });
+    const response = jest.fn();
+    messageListener({ message: "patreon_session_rejected", sessionToken: "old-token" }, youTubeSender, response);
+    await flushPromises();
 
-      expect(response).toHaveBeenCalledWith({ success: true });
-      expect(stored).toEqual({ patreonAuthenticated: false, patreonUser: user, patreonSessionToken: "old-token" });
-      expect(statusBroadcasts()).toEqual([endedStatus(endedTier)]);
+    expect(response).toHaveBeenCalledWith({ success: true });
+    expect(stored).toEqual({ patreonAuthenticated: false, patreonUser: user, patreonSessionToken: "old-token" });
+    expect(statusBroadcasts()).toEqual([endedStatus]);
 
-      messageListener({ message: "patreon_session_rejected", sessionToken: "old-token" }, youTubeSender, jest.fn());
-      await flushPromises();
-      expect(chrome.storage.sync.set).toHaveBeenCalledTimes(1);
-      expect(statusBroadcasts()).toEqual([endedStatus(endedTier), endedStatus(endedTier)]);
-    },
-  );
+    messageListener({ message: "patreon_session_rejected", sessionToken: "old-token" }, youTubeSender, jest.fn());
+    await flushPromises();
+    expect(chrome.storage.sync.set).toHaveBeenCalledTimes(1);
+    expect(statusBroadcasts()).toEqual([endedStatus, endedStatus]);
+  });
 
   test("a page holding an outdated token receives the current account instead of ending it", async () => {
     const stored = storeAccount({
@@ -1429,7 +1420,7 @@ describe("background account consent lifecycle", () => {
     expect(stored.patreonAuthenticated).toBe(false);
     expect(await requestSession()).toMatchObject({ ok: true, data: { authenticated: false, signInEnded: true } });
     expect(me).toHaveBeenCalledTimes(1);
-    expect(statusBroadcasts()).toEqual([endedStatus("supporter")]);
+    expect(statusBroadcasts()).toEqual([endedStatus]);
 
     expect(await completeVerification()).toEqual({ success: true });
     await flushPromises();

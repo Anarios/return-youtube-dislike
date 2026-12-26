@@ -479,14 +479,14 @@ describe("activity-driven notification recovery", () => {
     jest.useRealTimers();
   });
 
-  test("transient initial verification failures retry within the bounded activity budget", async () => {
+  test.each([429, 503])("initial verification failures with %i retry within the activity budget", async (status) => {
     let verifies = 0;
     const h = recoveryHarness({
       authenticated: true,
       fetchOverride: (path) =>
-        path === "/me" && verifies++ < 2 ? { ok: false, status: 503, json: async () => ({}) } : undefined,
+        path === "/me" && verifies++ < 2 ? { ok: false, status, json: async () => ({}) } : undefined,
     });
-    await expect(h.client.refreshSession()).rejects.toMatchObject({ status: 503 });
+    await expect(h.client.refreshSession()).rejects.toMatchObject({ status });
     expect(await h.send("session")).toMatchObject({ ok: false, error: { code: "session_unavailable" } });
     await jest.advanceTimersByTimeAsync(1000);
     expect(h.calls.filter((call) => call.path === "/me")).toHaveLength(2);
@@ -570,7 +570,7 @@ describe("activity-driven notification recovery", () => {
     await settle();
     expect(h.sockets).toHaveLength(1);
     expect(jest.getTimerCount()).toBe(1);
-    if (action === "logout") h.client.clearSession(true);
+    if (action === "logout") h.client.clearSession({ blockAccount: true });
     else if (action === "revoke") await h.client.onDataPermissionsChanged({ removed: ["authenticationInfo"] });
     else h.client.stop();
     await jest.advanceTimersByTimeAsync(60000);
@@ -806,7 +806,7 @@ describe("live notification eligibility", () => {
     await h.send("session");
     await settle();
     expect(h.sockets).toHaveLength(1);
-    h.client.clearSession(true);
+    h.client.clearSession({ blockAccount: true });
     delete h.sync.data.patreonAuthenticated;
     delete h.sync.data.patreonSessionToken;
     await h.client.resumeSession();
@@ -1259,7 +1259,7 @@ describe("discussion worker boundary", () => {
       await started.promise;
 
       if (change === "logout") {
-        h.client.clearSession(true);
+        h.client.clearSession({ blockAccount: true });
       } else if (change === "revoke consent") {
         consent = false;
         await h.client.onDataPermissionsChanged({ removed: ["personallyIdentifyingInfo"] });
@@ -1480,7 +1480,7 @@ describe("discussion worker boundary", () => {
     expect(
       h.calls.filter((call) => call.path.includes("/reaction/")).every((call) => !call.options.headers.Authorization),
     ).toBe(true);
-    h.client.clearSession(true);
+    h.client.clearSession({ blockAccount: true });
     expect((await h.send("comments", { videoId: VIDEO_ID })).data.items[0].myReaction).toBe(1);
     confirmed = 0;
     expect((await h.send("react", { id: ID, value: 0 })).ok).toBe(true);
@@ -1995,20 +1995,20 @@ describe("discussion worker boundary", () => {
         ? { ok: false, status: 401, json: async () => ({ code: "authentication_required" }) }
         : undefined;
 
-    test.each([
-      [true, ENDED_SESSION],
-      [false, ANONYMOUS_SESSION],
-    ])("reports the rejected credential and marks the session when membership=%s", async (active, expected) => {
-      const onAccountRejected = jest.fn();
-      const h = harness({
-        sync: storageArea(savedAccount({ patreonUser: { membershipTier: "none", hasActiveMembership: active } })),
-        fetchOverride: rejectAccount,
-        onAccountRejected,
-      });
-      expect((await h.send("session")).data).toEqual(expected);
-      expect(onAccountRejected.mock.calls).toEqual([["account-token"]]);
-      h.client.stop();
-    });
+    test.each([true, false])(
+      "reports the rejected credential and ends the sign-in with membership=%s",
+      async (active) => {
+        const onAccountRejected = jest.fn();
+        const h = harness({
+          sync: storageArea(savedAccount({ patreonUser: { membershipTier: "none", hasActiveMembership: active } })),
+          fetchOverride: rejectAccount,
+          onAccountRejected,
+        });
+        expect((await h.send("session")).data).toEqual(ENDED_SESSION);
+        expect(onAccountRejected.mock.calls).toEqual([["account-token"]]);
+        h.client.stop();
+      },
+    );
 
     test("is announced as ended, never as a plain sign-out, when a post is rejected", async () => {
       let rejected = false;
@@ -2034,8 +2034,9 @@ describe("discussion worker boundary", () => {
       h.client.stop();
     });
 
-    test("is restored from storage without contacting the account API", async () => {
-      const h = harness({ sync: storageArea(savedAccount({ patreonAuthenticated: false })) });
+    test.each([true, false])("is restored without the account API with membership=%s", async (hasActiveMembership) => {
+      const patreonUser = { membershipTier: "none", hasActiveMembership };
+      const h = harness({ sync: storageArea(savedAccount({ patreonAuthenticated: false, patreonUser })) });
       expect((await h.send("session")).data).toEqual(ENDED_SESSION);
       expect(h.calls.filter((call) => call.path === "/me")).toEqual([]);
       h.client.stop();
@@ -2093,7 +2094,7 @@ describe("discussion worker boundary", () => {
     await h.send("session");
     await flush();
     const oldSocket = h.sockets[0];
-    h.client.clearSession(true);
+    h.client.clearSession({ blockAccount: true });
     await flush();
     const count = h.calls.length;
     oldSocket.handlers.reconnected();

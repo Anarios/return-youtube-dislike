@@ -315,6 +315,10 @@ button {
   text-underline-offset: 3px;
 }
 
+.memberships-link[hidden] {
+  display: none;
+}
+
 .account-lead + .memberships-link {
   margin-bottom: 12px;
 }

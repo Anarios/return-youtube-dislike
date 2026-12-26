@@ -9,8 +9,8 @@ import {
   SIGN_IN_AGAIN_HASH,
   SIGN_IN_AGAIN_MESSAGE,
   accountProvider,
-  endedMembershipTier,
   isPremiumMember,
+  isSignInEnded,
 } from "./src/account-session";
 import { createDiscussionBackground } from "./src/discussion-background";
 import { fetchWithAccountConsent } from "./src/account-data-consent";
@@ -132,7 +132,7 @@ function broadcastPatreonStatus(
   authenticated,
   user,
   sessionToken,
-  { generation, verificationEpoch, endedTier = null } = {},
+  { generation, verificationEpoch, signInEnded = false } = {},
 ) {
   const revision = ++patreonStatusRevision;
   chrome.tabs.query({}, (tabs) => {
@@ -161,7 +161,7 @@ function broadcastPatreonStatus(
             authenticated,
             user: authenticated ? user : null,
             sessionToken: authenticated ? sessionToken : null,
-            ...(endedTier ? { endedMembershipTier: endedTier } : {}),
+            ...(signInEnded ? { signInEnded } : {}),
           },
           () => {
             if (chrome.runtime.lastError) {
@@ -265,7 +265,7 @@ function currentAccountStatus(stored) {
     authenticated,
     user: authenticated ? stored.patreonUser : null,
     token: authenticated ? stored.patreonSessionToken : null,
-    endedTier: endedMembershipTier(stored),
+    signInEnded: isSignInEnded(stored),
     broadcast: true,
   };
 }
@@ -327,7 +327,7 @@ function applyPatreonVerification({ message, sessionToken, active, membershipTie
     if (account.broadcast)
       broadcastPatreonStatus(account.authenticated, account.user, account.token, {
         verificationEpoch,
-        endedTier: account.endedTier,
+        signInEnded: account.signInEnded,
       });
     if (account.revalidateDiscussion) discussionBackground.revalidateVerifiedSession(account.token).catch(() => {});
   });
