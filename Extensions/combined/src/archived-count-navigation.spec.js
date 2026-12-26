@@ -215,3 +215,32 @@ test("a failed count is forgotten as soon as another video starts loading", asyn
   await flush();
   expect(state.storedData.failedVideoId).toBeNull();
 });
+
+test.each([
+  ["dislike", "dislike", 0],
+  ["dislike", "like", 1],
+  ["like", "like", 0],
+  ["like", "dislike", -1],
+])(
+  "a %s that YouTube shows only after the count failed is respected when clicking %s",
+  async (shown, clicked, vote) => {
+    const button = (role) => document.querySelector(`${role}-button-view-model button`);
+    window.history.replaceState(null, "", "/watch?v=EEEEEEEEEEE");
+    document.querySelector("ytd-watch-flexy").setAttribute("video-id", "EEEEEEEEEEE");
+    for (const role of ["like", "dislike"]) button(role).setAttribute("aria-pressed", "false");
+    chrome.runtime.sendMessage = jest.fn();
+    globalThis.fetch = jest.fn(() => Promise.reject(new Error("offline")));
+    await state.setInitialState();
+
+    button(shown).setAttribute("aria-pressed", "true");
+    button(clicked).click();
+    button(clicked).setAttribute("aria-pressed", String(vote !== 0));
+    if (shown !== clicked) button(shown).setAttribute("aria-pressed", "false");
+    button(clicked).click();
+    const votes = chrome.runtime.sendMessage.mock.calls
+      .map(([request]) => request)
+      .filter((r) => r.message === "send_vote");
+    const second = vote === 0 ? (clicked === "like" ? 1 : -1) : 0;
+    expect(votes.map((request) => request.vote)).toEqual([vote, second]);
+  },
+);

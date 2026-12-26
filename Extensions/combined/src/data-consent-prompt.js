@@ -94,10 +94,6 @@ const PROMPT_STYLE = `
 
 let activePrompt = null;
 
-function isVideoPage() {
-  return location.pathname === "/watch" || location.pathname.startsWith("/shorts/");
-}
-
 function clamp(value, min, max) {
   return Math.max(min, Math.min(value, max));
 }
@@ -189,7 +185,6 @@ function createDataConsentPrompt() {
     return (
       !destroyed &&
       !isPrivateBrowsingContext() &&
-      isVideoPage() &&
       Boolean(context?.videoId) &&
       context.pageEpoch === pageEpoch &&
       context.url === location.href &&

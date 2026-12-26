@@ -127,7 +127,7 @@ function handleVoteAction(action) {
     const hasCounts = storedData.videoId === videoId;
     if (!videoId || (!hasCounts && storedData.failedVideoId !== videoId)) return;
 
-    const previousState = storedData.previousState;
+    const previousState = storedData.previousState ?? getState(storedData).current;
     const transition = resolveVoteTransition(previousState, action);
     const syntheticShortsDislike = isSyntheticShortsDislike(getDislikeButton());
     clearNativeLikeForSyntheticDislike(action, previousState, syntheticShortsDislike);
