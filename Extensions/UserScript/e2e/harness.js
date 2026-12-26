@@ -58,6 +58,7 @@ function createFakeBackend({ countsByVideo = {}, countDelayByVideo = {}, fixture
     nativeDislikeText: fixture.nativeDislikeText !== false,
     roleAttribute: fixture.roleAttribute || "data-ryd-role",
     signedIn: fixture.signedIn !== false,
+    compactMobileButtons: fixture.compactMobileButtons === true,
   };
 
   function enqueue(method, pathname, response) {
@@ -166,6 +167,7 @@ function createFakeBackend({ countsByVideo = {}, countDelayByVideo = {}, fixture
           "__SHORTS_RENDERER_TAG__",
           url.hostname === "m.youtube.com" ? "ytm-like-button-renderer" : "ytd-like-button-renderer",
         )
+        .replaceAll("__COMPACT_MOBILE_BUTTONS__", String(fixtureOptions.compactMobileButtons))
         .replaceAll("__SIGNED_IN__", String(fixtureOptions.signedIn))
         .replaceAll("__INITIAL_BUTTONS__", String(fixtureOptions.initialButtons))
         .replaceAll("__INITIAL_STATE__", fixtureOptions.initialState);

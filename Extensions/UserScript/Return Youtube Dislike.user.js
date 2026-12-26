@@ -2,7 +2,7 @@
 // @name         Return YouTube Dislike
 // @namespace    https://www.returnyoutubedislike.com/
 // @homepage     https://www.returnyoutubedislike.com/
-// @version      3.2.3
+// @version      3.2.4
 // @encoding     utf-8
 // @description  Return of the YouTube Dislike, Based off https://www.returnyoutubedislike.com/
 // @icon         https://github.com/Anarios/return-youtube-dislike/raw/main/Icons/Return%20Youtube%20Dislike%20-%20Transparent.png
@@ -1069,7 +1069,7 @@ function createGmSyntheticDislikeStore() {
 
 
 ;// ./Extensions/UserScript/userscript-version.json
-const userscript_version_namespaceObject = "3.2.3";
+const userscript_version_namespaceObject = "3.2.4";
 ;// ./Extensions/UserScript/src/userscript-entry.js
 
 
@@ -1719,7 +1719,8 @@ function getButtons() {
   if (isMobile) {
     return (
       document.querySelector(".slim-video-action-bar-actions .segmented-buttons") ??
-      document.querySelector(".slim-video-action-bar-actions")
+      document.querySelector(".slim-video-action-bar-actions") ??
+      document.querySelector(".ytCompactifyVideoActionBarViewModelActionButtons")
     );
   }
   return selectCurrentWatchButtons(getDesktopWatchButtonCandidates());
@@ -2089,6 +2090,11 @@ function setDislikes(dislikesCount) {
 function renderMobileDislikes() {
   const dislikeButton = getDislikeButton();
   if (!dislikeButton) return;
+  if (!countStateLoaded || countStateVideoId !== getVideoId()) {
+    const outgoingCount = dislikeButton.querySelector(".button-renderer-text, #text");
+    if (outgoingCount) setCountText(outgoingCount, "");
+    return;
+  }
   const container = dislikeButton.querySelector(".button-renderer-text") ?? getDislikeTextContainer();
   if (container) setCountText(container, mobileDislikes);
 }
@@ -2145,6 +2151,11 @@ function getLikeCountFromButton() {
       background: var(--yt-sys-color-baseline--text-primary, var(--yt-spec-text-primary, #f1f1f1));
       border-radius: 2px;
       transition: all 0.15s ease-in-out;
+    }
+
+    .ytCompactifyVideoActionBarViewModelActionButtons dislike-button-view-model .ytSpecButtonShapeNextIconLeading {
+      font-size: 14px;
+      padding-inline: 12px;
     }
 
     .ryd-synthetic-shorts-dislike svg {

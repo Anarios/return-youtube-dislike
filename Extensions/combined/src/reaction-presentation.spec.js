@@ -841,3 +841,126 @@ describe("live dislike number format", () => {
     },
   );
 });
+
+describe("compact mobile buttons", () => {
+  const NO_LIKES_LABELS = ["like this video", "Dieses Video liken", "إبداء الإعجاب بهذا الفيديو"];
+  const TWO_OTHERS_IN_ARABIC = "إبداء الإعجاب بهذا الفيديو إضافةً إلى شخصَين آخرَين";
+
+  function mountCompact({ likeLabel = "like this video along with 730 other people", likes = 730, pressed } = {}) {
+    const button = (role) => `
+      <${role}-button-view-model><toggle-button-view-model><button-view-model>
+        <button class="ytSpecButtonShapeNextHost ytSpecButtonShapeNextIconButton" aria-pressed="${pressed === role}">
+          <div class="ytSpecButtonShapeNextIcon"></div>
+        </button>
+      </button-view-model></toggle-button-view-model></${role}-button-view-model>`;
+    document.body.innerHTML = `<yt-compactify-video-action-bar-view-model>
+      <div class="ytCompactifyVideoActionBarViewModelActionButtons">${button("like")}${button("dislike")}
+        <button-view-model><button aria-label="Share"></button></button-view-model>
+      </div></yt-compactify-video-action-bar-view-model>`;
+    Object.assign(storedData, { videoId: "abcdefghijk", likes, dislikes: 12, previousState: NEUTRAL_STATE });
+    const controls = getButtonControls();
+    if (likeLabel !== null) controls.nativeLikeButton.setAttribute("aria-label", likeLabel);
+    controls.nativeDislikeButton.setAttribute("aria-label", "Dislike this video");
+    addLikeDislikeEventListener(controls.likeButton, controls.dislikeButton);
+    return controls;
+  }
+
+  const countText = () => getButtonControls().dislikeTextContainer?.textContent;
+
+  beforeEach(() => {
+    history.replaceState({}, "", "/watch?v=abcdefghijk");
+    buttonsRewire.__set__("isMobile", () => true);
+    stateRewire.__set__("isMobile", () => true);
+  });
+
+  afterEach(() => {
+    buttonsRewire.__ResetDependency__("isMobile");
+    stateRewire.__ResetDependency__("isMobile");
+    eventsRewire.__ResetDependency__("sendVote");
+  });
+
+  test.each(["like this video along with 730 other people", ...NO_LIKES_LABELS, TWO_OTHERS_IN_ARABIC])(
+    "shows the count next to the icon when YouTube labels the like button %j",
+    (likeLabel) => {
+      const controls = mountCompact({ likeLabel });
+      expect(controls.ready).toBe(true);
+      expect(setDislikes("13")).toBe(true);
+      expect(countText()).toBe("13");
+      expect(controls.nativeDislikeButton.classList.contains("ytSpecButtonShapeNextIconButton")).toBe(false);
+      expect(controls.nativeLikeButton.textContent.trim()).toBe("");
+    },
+  );
+
+  test("adds only one count when it is rendered again", () => {
+    const controls = mountCompact();
+    setDislikes("13");
+    setDislikes("14");
+    expect(controls.nativeDislikeButton.textContent.trim()).toBe("14");
+    expect(controls.nativeDislikeButton.querySelectorAll("[role='text']")).toHaveLength(1);
+  });
+
+  test("shows no text when the creator hides likes, and the count once a label arrives", () => {
+    const controls = mountCompact({ likeLabel: null });
+    setDislikes("13");
+    expect(countText()).toBe("");
+    expect(hasStaleDisabledText(getButtonControls())).toBe(false);
+
+    controls.nativeLikeButton.setAttribute("aria-label", "like this video");
+    expect(hasStaleDisabledText(getButtonControls())).toBe(true);
+    setDislikes("13");
+    expect(countText()).toBe("13");
+    expect(hasStaleDisabledText(getButtonControls())).toBe(false);
+  });
+
+  test("shows no text when the count could not be loaded", () => {
+    mountCompact();
+    stateRewire.__get__("displayError")(new Error("offline"), "abcdefghijk");
+    expect(countText()).toBe("");
+  });
+
+  test.each([
+    ["like", LIKED_STATE, { likes: 729, dislikes: 12 }],
+    ["dislike", DISLIKED_STATE, { likes: 730, dislikes: 11 }],
+  ])("recognizes an existing %s and removes it", (role, state, counts) => {
+    const controls = mountCompact({ pressed: role });
+    const votes = [];
+    eventsRewire.__set__("sendVote", (value) => votes.push(value));
+    expect(restoreCurrentState()).toBe(true);
+    expect(storedData.previousState).toBe(state);
+
+    (role === "like" ? controls.nativeLikeButton : controls.nativeDislikeButton).click();
+    expect(votes).toEqual([0]);
+    expect(storedData).toMatchObject({ previousState: NEUTRAL_STATE, ...counts });
+  });
+
+  test("keeps finding the buttons when the selectors from the API do not list them", () => {
+    const bundled = extConfig.selectors;
+    extConfig.selectors = stateRewire.__get__("mergeConfig")(stateRewire.__get__("DEFAULT_SELECTORS"), {
+      buttons: { regular: { mobile: [".slim-video-action-bar-actions"] } },
+    });
+    try {
+      expect(mountCompact().ready).toBe(true);
+    } finally {
+      extConfig.selectors = bundled;
+    }
+  });
+});
+
+test.each([
+  ["like", LIKED_STATE],
+  ["dislike", DISLIKED_STATE],
+])("a mobile repair keeps an existing %s that YouTube marks with aria-pressed", (role, state) => {
+  const controls = mount();
+  controls.buttons.classList.add("slim-video-action-bar-actions");
+  (role === "like" ? controls.nativeLikeButton : controls.nativeDislikeButton).setAttribute("aria-pressed", "true");
+  storedData.previousState = state;
+  buttonsRewire.__set__("isMobile", () => true);
+  stateRewire.__set__("isMobile", () => true);
+  try {
+    restoreCurrentState();
+    expect(storedData.previousState).toBe(state);
+  } finally {
+    buttonsRewire.__ResetDependency__("isMobile");
+    stateRewire.__ResetDependency__("isMobile");
+  }
+});
