@@ -507,6 +507,8 @@ function readArchivedCount({ archivedLikes, archivedDislikes }, videoId) {
 function handleCountFailure(storedData, error, videoId) {
   if (getVideoId(window.location.href) !== videoId) return;
   refreshPreviousState(storedData);
+  // YouTube may show an earlier reaction only later, so the first click reads it from the buttons.
+  storedData.previousState = null;
   storedData.failedVideoId = videoId;
   displayError(error, videoId);
 }

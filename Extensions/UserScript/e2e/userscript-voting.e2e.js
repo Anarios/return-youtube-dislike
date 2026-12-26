@@ -1181,3 +1181,63 @@ for (const hostname of ["www.youtube.com", "m.youtube.com"]) {
     await expectNoRuntimeFailures(harness);
   });
 }
+
+for (const [hostname, compactMobileButtons] of [
+  ["www.youtube.com", false],
+  ["m.youtube.com", false],
+  ["m.youtube.com", true],
+]) {
+  const layout = `${hostname}, compact buttons: ${compactMobileButtons}`;
+  const navigateToSameVideo = (page) =>
+    page.evaluate(() => {
+      for (const name of ["yt-navigate-start", "yt-navigate-finish"]) {
+        document.dispatchEvent(new CustomEvent(name, { bubbles: true }));
+      }
+    });
+  const launch = ({ context, page }, options = {}) =>
+    launchHarness(
+      { context, page },
+      {
+        backendOptions: { fixture: { compactMobileButtons }, ...options },
+        gmValues: { [CREDENTIAL_KEY]: EXISTING_CREDENTIALS },
+        hostname,
+      },
+    );
+
+  test(`keeps the count and the own vote after a navigation to the same video (${layout})`, async ({
+    context,
+    page,
+  }) => {
+    const harness = await launch({ context, page });
+    await waitForDislikeCount(page, 25);
+    await clickVoteAndWait(page, harness.backend, "dislike", 1);
+    await waitForDislikeCount(page, 26);
+
+    await navigateToSameVideo(page);
+    await page.waitForTimeout(1_500);
+    await waitForDislikeCount(page, 26);
+    expect(harness.backend.requestsFor("GET", "/votes")).toHaveLength(1);
+
+    await clickVoteAndWait(page, harness.backend, "dislike", 2);
+    expect(harness.backend.requestsFor("POST", "/interact/vote").map(({ body }) => body.value)).toEqual([-1, 0]);
+    await expectNoRuntimeFailures(harness);
+  });
+
+  test(`asks once more when a navigation to the same video interrupts the count (${layout})`, async ({
+    context,
+    page,
+  }) => {
+    const harness = await launch({ context, page }, { countDelayByVideo: { [VIDEO_A]: 700 } });
+    await expect.poll(() => harness.backend.requestsFor("GET", "/votes").length).toBe(1);
+    harness.backend.enqueue("GET", "/votes", { body: { traceId: "failed" } });
+    await navigateToSameVideo(page);
+    await page.waitForTimeout(2_500);
+    expect(harness.backend.requestsFor("GET", "/votes")).toHaveLength(2);
+    await expect(visibleVoteButton(page, "dislike")).toHaveText("");
+
+    await navigateToSameVideo(page);
+    await waitForDislikeCount(page, 25);
+    expect(harness.backend.requestsFor("GET", "/votes")).toHaveLength(3);
+    await expectNoRuntimeFailures(harness);
+  });
+}
