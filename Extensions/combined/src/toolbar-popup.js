@@ -18,4 +18,12 @@ function openConsentPageInTab(feature) {
   return browser.tabs.create({ url: `${browser.runtime.getURL("consent.html")}?feature=${feature}`, active: true });
 }
 
-export { closeToolbarPopup, isToolbarPopup, openConsentPageInTab, openPopupPageInTab };
+// Allow on the consent page leads back to the sign-in button that was used.
+function openSignInConsentPage(buttonId) {
+  const inToolbar = isToolbarPopup();
+  const returnTo = (!inToolbar && window.location.hash.slice(1)) || buttonId;
+  const url = `${browser.runtime.getURL("consent.html")}?feature=account&return=${encodeURIComponent(returnTo)}`;
+  return inToolbar ? browser.tabs.create({ url, active: true }) : browser.tabs.update({ url });
+}
+
+export { closeToolbarPopup, isToolbarPopup, openConsentPageInTab, openPopupPageInTab, openSignInConsentPage };

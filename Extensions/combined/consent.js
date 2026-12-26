@@ -23,7 +23,9 @@ const CONSENT_PAGES = Object.freeze({
   voteOptIn: Object.freeze({ permission: "voteOptIn", grantedBy: "voting", copy: "vote" }),
   account: Object.freeze({ permission: "account", copy: "account" }),
 });
-const requestedFeature = new URLSearchParams(window.location.search).get("feature");
+const pageParameters = new URLSearchParams(window.location.search);
+const requestedFeature = pageParameters.get("feature");
+const returnTo = requestedFeature === "account" ? pageParameters.get("return") : null;
 const page = Object.hasOwn(CONSENT_PAGES, requestedFeature) ? CONSENT_PAGES[requestedFeature] : CONSENT_PAGES.voteOptIn;
 const feature = page.permission;
 const grantedFeature = page.grantedBy ?? feature;
@@ -79,7 +81,9 @@ if (privateBrowsing) {
 async function finishRequest(request) {
   let deniedMessage = "consent_declined_status";
   try {
-    await request;
+    if ((await request) && returnTo) {
+      await browser.tabs.update({ url: `${browser.runtime.getURL("popup.html")}#${encodeURIComponent(returnTo)}` });
+    }
   } catch (_) {
     deniedMessage = "consent_error_status";
   } finally {

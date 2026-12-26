@@ -12,7 +12,7 @@ import { isPrivateBrowsingContext } from "./src/private-browsing";
 import { localizePage } from "./src/localize-page";
 import { initCountsConsentPopup } from "./src/counts-consent-popup";
 import { initVoteStatusPopup } from "./src/vote-status-popup";
-import { closeToolbarPopup, isToolbarPopup, openConsentPageInTab, openPopupPageInTab } from "./src/toolbar-popup";
+import { closeToolbarPopup, isToolbarPopup, openPopupPageInTab, openSignInConsentPage } from "./src/toolbar-popup";
 import { DEFAULT_CUSTOM_COLORS, getThemeColor, normalizeCustomColors } from "../common/color-themes";
 import {
   hasAuthenticationDataPermission,
@@ -452,7 +452,7 @@ function initPatreonAuth() {
           continueLogin(true);
           return;
         }
-        await (expectsNativeDataPrompt() ? openPopupPageInTab(buttonId) : openConsentPageInTab("account"));
+        await (expectsNativeDataPrompt() ? openPopupPageInTab(buttonId) : openSignInConsentPage(buttonId));
         if (generation === authenticationGeneration) closeToolbarPopup();
       })
       .catch(() => {

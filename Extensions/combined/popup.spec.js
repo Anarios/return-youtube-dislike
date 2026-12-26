@@ -542,11 +542,14 @@ describe("popup account consent lifecycle", () => {
   );
 
   test.each([
-    ["patreon", true],
-    ["patreon", false],
-    ["github", true],
-    ["github", false],
-  ])("%s sign-in names the data first when Firefox would not ask, toolbar %s", async (provider, toolbar) => {
+    ["patreon", true, null],
+    ["patreon", false, null],
+    ["github", true, null],
+    ["github", false, null],
+    ["patreon", false, "sign-in-again"],
+  ])("%s sign-in names the data first when Firefox would not ask, toolbar %s", async (provider, toolbar, page) => {
+    window.history.replaceState(null, "", page ? `/#${page}` : "/");
+    chrome.tabs.update = jest.fn(async () => ({}));
     const saved = {};
     chrome.storage.local = {
       ...chrome.storage.local,
@@ -560,9 +563,10 @@ describe("popup account consent lifecycle", () => {
     await require("./src/core-data-consent").hasFeaturePermission("account");
     document.getElementById(`${provider}-login-btn`).click();
     await flushPromises();
-    expect(chrome.tabs.create.mock.calls).toEqual([
-      [{ url: "moz-extension://fixture/consent.html?feature=account", active: true }],
-    ]);
+    const url = `moz-extension://fixture/consent.html?feature=account&return=${page ?? `${provider}-login-btn`}`;
+    expect(chrome.tabs.create.mock.calls).toEqual(toolbar ? [[{ url, active: true }]] : []);
+    expect(chrome.tabs.update.mock.calls).toEqual(toolbar ? [] : [[{ url }]]);
+    window.history.replaceState(null, "", "/");
     expect(chrome.permissions.request).not.toHaveBeenCalled();
     expect(chrome.storage.local.set).not.toHaveBeenCalled();
     expect(chrome.runtime.sendMessage).not.toHaveBeenCalled();

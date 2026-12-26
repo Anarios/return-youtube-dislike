@@ -50,6 +50,23 @@ describe("Firefox feature permission page", () => {
     delete global.browser;
   });
 
+  test.each([
+    ["account", "sign-in-again", true, "sign-in-again"],
+    ["account", "../consent.html?x=1", true, "..%2Fconsent.html%3Fx%3D1"],
+    ["account", "patreon-login-btn", false, null],
+    ["voteOptIn", "patreon-login-btn", true, null],
+  ])("the %s page returning to %s with granted=%s opens %s", async (feature, returnTo, granted, hash) => {
+    openExplainer({ feature: `${feature}&return=${encodeURIComponent(returnTo)}` });
+    browser.runtime.getURL = (file) => `moz-extension://fixture/${file}`;
+    browser.tabs = { update: jest.fn(async () => ({})) };
+    permission.requestFeaturePermission.mockResolvedValue(granted);
+    document.getElementById("consent-continue").click();
+    await flush();
+    expect(browser.tabs.update.mock.calls).toEqual(
+      hash ? [[{ url: `moz-extension://fixture/popup.html#${hash}` }]] : [],
+    );
+  });
+
   test("localizes the document, supports RTL and shows the explanations", () => {
     openExplainer({ direction: "rtl" });
     expect(document.documentElement.dir).toBe("rtl");
