@@ -1,6 +1,24 @@
 {
   "colorTheme": {
-    "message": "配色："
+    "message": "カラーテーマ："
+  },
+  "textColorThemeHibiscus": {
+    "message": "ハイビスカス"
+  },
+  "textColorThemeCustom": {
+    "message": "カスタム"
+  },
+  "colorThemeLight": {
+    "message": "YouTubeライトモード"
+  },
+  "colorThemeDark": {
+    "message": "YouTubeダークモード"
+  },
+  "colorThemeLike": {
+    "message": "高評価"
+  },
+  "colorThemeDislike": {
+    "message": "低評価"
   },
   "colorizeRatio": {
     "message": "比率バーに色を付ける"
@@ -9,31 +27,31 @@
     "message": "比率バーにカスタムカラーを使用します。"
   },
   "colorizeThumbs": {
-    "message": "ボタンに色を付ける"
+    "message": "親指アイコンに色を付ける"
   },
   "colorizeThumbsHover": {
-    "message": "高評価/低評価のアイコンにカスタムカラーを使用します。"
+    "message": "親指アイコンにカスタムカラーを使用します。"
   },
   "considerDonating": {
-    "message": "この拡張機能を支えているのは、皆様からの寄付だけです。プロジェクトへのご支援をご検討ください。"
+    "message": "この拡張機能を支えているのは、皆さまからのご寄付だけです。ぜひプロジェクトへのご支援をご検討ください。"
   },
   "customColors": {
-    "message": "低評価ボタンとバーの色のカスタマイズ"
+    "message": "低評価バーとボタンのカスタムカラー"
   },
   "customNumberFormats": {
-    "message": "評価数の表示形式のカスタマイズ"
+    "message": "数値形式のカスタマイズ"
   },
   "disableLoggingHover": {
-    "message": "コンソールでの API 応答のログ記録を無効にします。"
+    "message": "APIレスポンスのコンソールへのログ出力を無効にします。"
   },
   "developerSettings": {
     "message": "開発者向けオプション"
   },
   "disableLoggingLabel": {
-    "message": "コンソールへのログ出力を無効化"
+    "message": "コンソールへのログ出力を無効にする"
   },
   "extensionDesc": {
-    "message": "低評価を表示する機能を復元"
+    "message": "低評価を再び見られるようにします"
   },
   "extensionName": {
     "message": "Return YouTube Dislike"
@@ -45,7 +63,7 @@
     "message": "設定"
   },
   "linkChangelog": {
-    "message": "変更履歴"
+    "message": "更新履歴"
   },
   "linkDiscord": {
     "message": "Discord"
@@ -69,34 +87,55 @@
     "message": "数値形式："
   },
   "patreonLoggedOutMessage": {
-    "message": "Premium 機能は Patreon 支援者向けに提供されています。"
+    "message": "Patreonサポーター向けのPremium機能"
   },
   "patreonLogin": {
-    "message": "Patreon でログイン"
+    "message": "Patreonでログイン"
   },
   "patreonPrivacyNote": {
-    "message": "Patreon のメンバーシップ情報は、Premium 機能の利用資格を確認するために使用されます。カード情報や銀行口座情報は受け取りません。"
+    "message": "Patreonのメンバーシップ情報は、Premium機能の利用資格を確認するために使用されます。カード情報や銀行口座情報は受け取りません。"
   },
   "paidFeaturesWhy": {
-    "message": "低評価数はこれからも誰でも無料で確認できます。有料の追加機能の収益は、それを支えるサーバーの費用に充てられています。15 TB を超えるデータを保管し、1日約2,000万人のユーザーに対応するサーバーを、月数百ドルの予算で運営しています。"
+    "message": "低評価数の表示は、これからも誰でも無料で利用できます。有料の追加機能は、この仕組みを支えるサーバーの費用に充てられます。月数百ドルの予算で、15TB以上のデータと1日約2,000万人のユーザーに対応しています。"
   },
   "githubLoggedOutMessage": {
-    "message": "Premium 機能は GitHub 貢献者向けに提供されています。"
+    "message": "GitHubコントリビューター向けのPremium機能"
   },
   "githubLogin": {
-    "message": "GitHub でログイン（貢献者向け）"
+    "message": "GitHubでログイン（コントリビューター）"
   },
   "githubLoginStartFailed": {
-    "message": "GitHub ログインの開始に失敗しました。もう一度お試しください。"
+    "message": "GitHubへのログインを開始できませんでした。もう一度お試しください。"
   },
   "githubLoginCompleteFailed": {
-    "message": "GitHub ログインを完了できませんでした。もう一度お試しください。"
+    "message": "GitHubへのログインを完了できませんでした。もう一度お試しください。"
+  },
+  "githubLoginUnavailable": {
+    "message": "GitHubコントリビューター向けログインは現在利用できません。サービスの更新または設定変更が必要です。"
+  },
+  "githubLoginNotContributor": {
+    "message": "このGitHubアカウントはReturn YouTube Dislikeのコントリビューターとして登録されていません。コントリビューターのアカウントでログインしてください。最近の貢献が反映されるまで数時間かかる場合があります。"
+  },
+  "githubLoginBrowserUnavailable": {
+    "message": "このブラウザのコールバックアドレスにはGitHubログインが設定されていません。サポートまでお問い合わせください。"
+  },
+  "githubLoginExpired": {
+    "message": "このGitHubログインは有効期限が切れたか、確認できませんでした。新しくログインし直してください。"
+  },
+  "githubLoginUpdateRequired": {
+    "message": "GitHubコントリビューター向けログインを利用するには、拡張機能を更新してください。"
+  },
+  "githubLoginRateLimited": {
+    "message": "ログインの試行回数が多すぎます。1分ほど待ってからもう一度お試しください。"
+  },
+  "githubLoginDenied": {
+    "message": "GitHubの認証許可が拒否されました。コントリビューター向けログインには許可が必要です。"
   },
   "patreonLoginCompleteFailed": {
     "message": "ログインを完了できませんでした。もう一度お試しください。"
   },
   "patreonLoginStartFailed": {
-    "message": "Patreon ログインの開始に失敗しました。もう一度お試しください。"
+    "message": "Patreonへのログインを開始できませんでした。もう一度お試しください。"
   },
   "patreonLogout": {
     "message": "ログアウト"
@@ -105,55 +144,55 @@
     "message": "ログインには「identity」権限が必要です。続行するには許可してください。"
   },
   "patreonTierBasic": {
-    "message": "ベーシックプラン"
+    "message": "Basicティア"
   },
   "patreonTierChecking": {
     "message": "メンバーシップを確認中…"
   },
   "patreonTierNone": {
-    "message": "有効なメンバーシップはありません"
+    "message": "有効なメンバーシップなし"
   },
   "patreonTierPremium": {
-    "message": "Premium 支援者"
+    "message": "Premiumサポーター"
   },
   "patreonTierSupporter": {
-    "message": "支援者"
+    "message": "Supporter"
   },
   "patreonUserFallback": {
-    "message": "Patreon ユーザー"
+    "message": "Patreonユーザー"
   },
   "reformatLikes": {
-    "message": "高評価数の表示形式をそろえる"
+    "message": "高評価数の表示形式を統一する"
   },
   "reformatLikesHover": {
     "message": "高評価数と低評価数の表示形式を統一します。"
   },
   "hidePremiumTeaser": {
-    "message": "未加工の件数を非表示にする"
+    "message": "未加工の評価数を非表示にする"
   },
   "hidePremiumTeaserHover": {
-    "message": "YouTube の再生ページに未加工の件数パネルを表示しません。"
+    "message": "YouTubeの動画再生ページに未加工の評価数パネルを表示しません。"
   },
   "hideRydComments": {
-    "message": "RYD コメントを非表示にする"
+    "message": "RYDコメントを非表示にする"
   },
   "hideRydCommentsHover": {
-    "message": "YouTube のコメントがオフになっている動画で RYD コメントを表示しません。"
+    "message": "YouTubeのコメントがオフになっている動画で、RYDコメントを表示しません。"
   },
   "hidePremiumAnalytics": {
-    "message": "Premium 動画インサイトを非表示にする"
+    "message": "Premium動画インサイトを非表示にする"
   },
   "hidePremiumAnalyticsHover": {
-    "message": "YouTube の再生ページで Premium 動画インサイトのパネルを非表示にします。"
+    "message": "YouTubeの動画再生ページでPremium動画インサイトパネルを非表示にします。"
   },
   "shortsSupport": {
-    "message": "YouTube ショートのサポート"
+    "message": "YouTubeショートに対応"
   },
   "showTooltipPercentage": {
-    "message": "高評価/低評価バーのツールチップにパーセントを表示"
+    "message": "高評価・低評価バーのツールチップに割合を表示"
   },
   "showTooltipPercentageHover": {
-    "message": "高評価/低評価バーのツールチップにパーセントを表示します。"
+    "message": "高評価・低評価バーのツールチップに割合を表示します。"
   },
   "textColorTheme1": {
     "message": "クラシック"
@@ -164,68 +203,50 @@
   "textColorTheme3": {
     "message": "ネオン"
   },
-  "textColorThemeHibiscus": {
-    "message": "ハイビスカス"
-  },
-  "textColorThemeCustom": {
-    "message": "カスタム"
-  },
-  "colorThemeLight": {
-    "message": "YouTube のライトテーマ"
-  },
-  "colorThemeDark": {
-    "message": "YouTube のダークテーマ"
-  },
-  "colorThemeLike": {
-    "message": "高評価"
-  },
-  "colorThemeDislike": {
-    "message": "低評価"
-  },
   "textDeveloper": {
-    "message": "by Dmitry Selivanov & コミュニティ"
+    "message": "開発：Dmitry Selivanov & コミュニティ"
   },
   "textLikesDisabled": {
-    "message": "投稿者により無効化"
+    "message": "投稿者により無効"
   },
   "textSettings": {
-    "message": "高評価/低評価を送信しない"
+    "message": "高評価・低評価の送信を無効にする"
   },
   "textSettingsHover": {
-    "message": "あなたの高評価・低評価はカウントされず、低評価数にも反映されなくなります。"
+    "message": "あなたの高評価や低評価は集計されず、低評価数にも反映されません。"
   },
   "textTempUnavailable": {
     "message": "一時的に利用不可"
   },
   "tooltipPercentageMode": {
-    "message": "パーセント表示モード："
+    "message": "割合モード："
   },
   "tooltipPercentageModeHover": {
-    "message": "ホバー時にカスタムのパーセント表示を使用します。"
+    "message": "カーソルを合わせたときの割合表示をカスタマイズします。"
   },
   "version30installed": {
-    "message": "バージョン __RYD_VERSION__ がインストールされました。"
+    "message": "バージョン__RYD_VERSION__がインストールされました"
   },
   "whatsnew": {
-    "message": "新機能"
+    "message": "更新内容"
   },
   "premiumAnalytics_title": {
-    "message": "Premium 動画インサイト"
+    "message": "Premium動画インサイト"
   },
   "premiumAnalytics_activityTitle": {
-    "message": "時間別エンゲージメント"
+    "message": "エンゲージメントの推移"
   },
   "premiumAnalytics_listsTitle": {
     "message": "上位の国"
   },
   "premiumAnalytics_listLikesTitle": {
-    "message": "高評価が最も多い国"
+    "message": "高評価上位の国"
   },
   "premiumAnalytics_listDislikesTitle": {
-    "message": "低評価が最も多い国"
+    "message": "低評価上位の国"
   },
   "premiumAnalytics_mapTitle": {
-    "message": "地域"
+    "message": "地域分布"
   },
   "premiumAnalytics_expand": {
     "message": "展開"
@@ -234,7 +255,7 @@
     "message": "折りたたむ"
   },
   "premiumAnalytics_mapMetricLabel": {
-    "message": "マップ指標"
+    "message": "地図の指標"
   },
   "premiumAnalytics_mapReset": {
     "message": "世界地図に戻る"
@@ -249,19 +270,19 @@
     "message": "比率"
   },
   "premiumAnalytics_windowGroupLabel": {
-    "message": "データ期間"
+    "message": "集計期間"
   },
   "premiumAnalytics_windowLatest": {
-    "message": "直近の期間"
+    "message": "直近の日数"
   },
   "premiumAnalytics_windowFirst": {
-    "message": "最初の期間"
+    "message": "最初の日数"
   },
   "premiumAnalytics_windowLatestTitle": {
-    "message": "選択した期間内の直近の日を表示"
+    "message": "選択した期間内の直近の日数を表示します"
   },
   "premiumAnalytics_windowFirstTitle": {
-    "message": "選択した期間内の最初の日を表示"
+    "message": "選択した期間内の最初の日数を表示します"
   },
   "premiumAnalytics_windowSummaryCustom": {
     "message": "カスタム選択"
@@ -270,67 +291,67 @@
     "message": "全期間"
   },
   "premiumAnalytics_windowSummaryLast": {
-    "message": "直近 $1"
+    "message": "直近$1"
   },
   "premiumAnalytics_windowSummaryFirst": {
-    "message": "最初の $1"
+    "message": "最初の$1"
   },
   "premiumAnalytics_daysSingular": {
-    "message": "$1 日"
+    "message": "$1日"
   },
   "premiumAnalytics_daysPlural": {
-    "message": "$1 日"
+    "message": "$1日"
   },
   "premiumAnalytics_rangeLabelAllTime": {
     "message": "全期間"
   },
   "premiumAnalytics_rangeLabelDays": {
-    "message": "$1 日"
+    "message": "$1日"
   },
   "premiumAnalytics_selectedPeriod": {
-    "message": "選択期間: $1"
+    "message": "選択期間：$1"
   },
   "premiumAnalytics_totalsHeading": {
     "message": "拡張機能ユーザー"
   },
   "premiumAnalytics_totalsLikes": {
-    "message": "$1 件の高評価"
+    "message": "$1件の高評価"
   },
   "premiumAnalytics_totalsDislikes": {
-    "message": "$1 件の低評価"
+    "message": "$1件の低評価"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "$2 か国・$3 個のユニーク IP アドレスから $1 件のインタラクションを記録"
+    "message": "$2か国から$1件のインタラクションを記録（ユニークIP：$3）"
   },
   "premiumAnalytics_bucketHour": {
-    "message": "1 時間あたりの投票数"
+    "message": "1時間ごとの投票数"
   },
   "premiumAnalytics_bucketDay": {
-    "message": "1 日あたりの投票数"
+    "message": "1日ごとの投票数"
   },
   "premiumAnalytics_bucketWeek": {
-    "message": "1 週間あたりの投票数"
+    "message": "1週間ごとの投票数"
   },
   "premiumAnalytics_bucketHours": {
-    "message": "$1 時間ごとの投票数"
+    "message": "$1時間ごとの投票数"
   },
   "premiumAnalytics_bucketDays": {
-    "message": "$1 日ごとの投票数"
+    "message": "$1日ごとの投票数"
   },
   "premiumAnalytics_bucketMinutes": {
-    "message": "$1 分ごとの投票数"
+    "message": "$1分ごとの投票数"
   },
   "premiumAnalytics_bucketMinute": {
-    "message": "1 分あたりの投票数"
+    "message": "1分ごとの投票数"
   },
   "premiumAnalytics_bucketSeconds": {
-    "message": "$1 秒ごとの投票数"
+    "message": "$1秒ごとの投票数"
   },
   "premiumAnalytics_bucketSecond": {
-    "message": "1 秒あたりの投票数"
+    "message": "1秒ごとの投票数"
   },
   "premiumAnalytics_noData": {
-    "message": "データはまだありません"
+    "message": "まだデータがありません"
   },
   "premiumAnalytics_unknownRegion": {
     "message": "不明"
@@ -339,22 +360,22 @@
     "message": "インサイトを読み込み中…"
   },
   "premiumAnalytics_errorReauth": {
-    "message": "分析を有効にするには Patreon の認証を再実行してください。"
+    "message": "アナリティクスを利用するにはPatreonを再認証してください。"
   },
   "premiumAnalytics_errorInactive": {
-    "message": "Premium 分析はアクティブな Patreon 支援者が利用できます。"
+    "message": "Premiumアナリティクスは、メンバーシップが有効なPatreonサポーターが利用できます。"
   },
   "premiumAnalytics_errorSession": {
-    "message": "セッションの有効期限が切れました。Patreon で再ログインしてください。"
+    "message": "セッションの有効期限が切れました。Patreonで再度ログインしてください。"
   },
   "premiumAnalytics_errorBackend": {
-    "message": "分析バックエンドは現在利用できません。"
+    "message": "現在、アナリティクスサーバーを利用できません。"
   },
   "premiumAnalytics_errorNetwork": {
-    "message": "分析サービスに接続できません。"
+    "message": "アナリティクスサービスに接続できません。"
   },
   "premiumAnalytics_errorGeneric": {
-    "message": "Premium 分析を読み込めませんでした。"
+    "message": "Premiumアナリティクスを読み込めません。"
   },
   "premiumAnalytics_mapSeriesLabel": {
     "message": "アクティビティ"
@@ -381,31 +402,31 @@
     "message": "低評価が少ない"
   },
   "premiumAnalytics_visualHighGeneric": {
-    "message": "$1が多い"
+    "message": "$1（高）"
   },
   "premiumAnalytics_visualLowGeneric": {
-    "message": "$1が少ない"
+    "message": "$1（低）"
   },
   "premiumAnalytics_tooltipLikes": {
-    "message": "高評価: $1"
+    "message": "高評価：$1"
   },
   "premiumAnalytics_tooltipDislikes": {
-    "message": "低評価: $1"
+    "message": "低評価：$1"
   },
   "premiumAnalytics_tooltipRatio": {
-    "message": "高評価率: $1"
+    "message": "高評価率：$1"
   },
   "premiumTeaser_title": {
-    "message": "動画分析"
+    "message": "動画アナリティクス"
   },
   "premiumTeaser_subtitle": {
-    "message": "未加工の低評価は、この動画を視聴している拡張機能ユーザーからの直接報告です。"
+    "message": "未加工の低評価数は、この動画を視聴している拡張機能ユーザーからの直接の報告数です。"
   },
   "premiumTeaser_cta": {
-    "message": "Premium を有効化"
+    "message": "Premiumをアンロック"
   },
   "premiumTeaser_learn": {
-    "message": "すべての分析をプレビュー"
+    "message": "詳細アナリティクスをプレビュー"
   },
   "premiumTeaser_statRaw": {
     "message": "未加工の低評価数"
@@ -414,49 +435,49 @@
     "message": "未加工の高評価数"
   },
   "premiumTeaser_statusLoading": {
-    "message": "最新の低評価合計を取得中…"
+    "message": "最新の低評価の合計を取得中…"
   },
   "premiumTeaser_statusError": {
-    "message": "低評価データを読み込めませんでした。ページを更新してください。"
+    "message": "現在、低評価データを読み込めませんでした。ページを再読み込みしてみてください。"
   },
   "premiumTierNotice_message": {
-    "message": "ご利用中の Patreon メンバーシップには Premium プランが含まれていません。上位プランにアップグレードすると、高度な動画分析を利用できます。"
+    "message": "ご利用中のPatreonメンバーシップにはPremiumティアが含まれていません。支援プランをアップグレードすると、高度な動画アナリティクスを利用できます。"
   },
   "changelog_cta_primary": {
-    "message": "Patreon でアップグレードする"
+    "message": "Patreonでアップグレード"
   },
   "changelog_cta_secondary": {
     "message": "セットアップガイドを読む"
   },
   "changelog_section_highlights": {
-    "message": "新着情報"
+    "message": "更新内容"
   },
   "changelog_feature_timeline_title": {
-    "message": "ライブアクティビティのタイムライン"
+    "message": "リアルタイムのアクティビティタイムライン"
   },
   "changelog_feature_map_title": {
-    "message": "インタラクティブな世界と米国のヒートマップ"
+    "message": "操作できる世界・米国ヒートマップ"
   },
   "changelog_feature_quality_title": {
-    "message": "上位国のリーダーボード"
+    "message": "上位の国ランキング"
   },
   "changelog_screenshot_label_timeline": {
-    "message": "プレースホルダー: タイムラインの概要"
+    "message": "プレースホルダー：タイムラインの概要"
   },
   "changelog_screenshot_label_map": {
-    "message": "プレースホルダー: グローバル アクティビティ マップ"
+    "message": "プレースホルダー：世界のアクティビティマップ"
   },
   "changelog_screenshot_label_teaser": {
-    "message": "プレースホルダー: 各国のリーダーボード"
+    "message": "プレースホルダー：国別ランキング"
   },
   "changelog_upgrade_step1": {
-    "message": "Return YouTube Dislike のポップアップを開き、Patreon でログインします。"
+    "message": "Return YouTube Dislikeのポップアップを開き、Patreonでログインします。"
   },
   "changelog_support_heading": {
     "message": "お困りですか？"
   },
   "changelog_support_description": {
-    "message": "問題が発生した場合は、サポートドキュメントを確認するか、コミュニティでお気軽に質問してください。"
+    "message": "お困りのことがあればいつでもご相談ください。疑問点はサポートドキュメントやコミュニティでお気軽にお尋ねください。"
   },
   "changelog_support_contact": {
     "message": "コミュニティに質問する"
@@ -468,49 +489,25 @@
     "message": "変更前と変更後の例を表示"
   },
   "hideClutterButtonsDescription": {
-    "message": "高評価と低評価のボタンだけを表示します。共有、保存、Thanks などのボタンは、YouTube の⋯（その他の操作）メニューから引き続き利用できます。"
+    "message": "「高評価」と「低評価」のみを表示します。「共有」「保存」「Thanks」などのボタンは、YouTubeの「その他の操作」（⋯）メニューから引き続き利用できます。"
   },
   "hideClutterButtonsBefore": {
-    "message": "変更前：すべての操作ボタンが表示されます"
+    "message": "変更前：すべての操作ボタンを表示"
   },
   "hideClutterButtonsAfter": {
-    "message": "変更後：高評価と低評価のボタンだけが表示されます"
-  },
-  "changelog_brand_logo_alt": {
-    "message": "Return YouTube Dislike のロゴ"
-  },
-  "githubLoginUnavailable": {
-    "message": "GitHub 貢献者向けログインは現在利用できません。サービスの更新または設定変更が必要です。"
-  },
-  "githubLoginNotContributor": {
-    "message": "この GitHub アカウントは Return YouTube Dislike の貢献者として登録されていません。貢献したアカウントでログインしてください。最近の貢献が反映されるまで数時間かかる場合があります。"
-  },
-  "githubLoginBrowserUnavailable": {
-    "message": "このブラウザのコールバックアドレス用に GitHub ログインが設定されていません。サポートにお問い合わせください。"
-  },
-  "githubLoginExpired": {
-    "message": "この GitHub ログインの試行は期限切れか、確認できませんでした。もう一度ログインを開始してください。"
-  },
-  "githubLoginUpdateRequired": {
-    "message": "GitHub 貢献者向けログインを使用するには、拡張機能を更新してください。"
-  },
-  "githubLoginRateLimited": {
-    "message": "ログインの試行回数が多すぎます。1 分待ってからもう一度お試しください。"
-  },
-  "githubLoginDenied": {
-    "message": "GitHub のアクセス許可が拒否されました。貢献者としてログインするにはアクセス許可が必要です。"
+    "message": "変更後：「高評価」と「低評価」のみを表示"
   },
   "discussion_title": {
-    "message": "RYD コメント"
+    "message": "RYDコメント"
   },
   "discussion_subtitle": {
-    "message": "Return YouTube Dislike が提供するコミュニティディスカッションです。"
+    "message": "Return YouTube Dislikeが提供するコミュニティディスカッションです。"
   },
   "discussion_independent": {
-    "message": "これらのコメントは YouTube とは別のものです。"
+    "message": "これらのコメントはYouTubeとは別のものです。"
   },
   "discussion_open": {
-    "message": "RYD コメントを開く"
+    "message": "RYDコメントを開く"
   },
   "discussion_close": {
     "message": "閉じる"
@@ -549,7 +546,7 @@
     "message": "返信を表示"
   },
   "discussion_collapseReplies": {
-    "message": "返信を非表示にする"
+    "message": "返信を非表示"
   },
   "discussion_replyContext": {
     "message": "返信先のコメントを表示"
@@ -597,37 +594,37 @@
     "message": "続行するには、拡張機能のポップアップからログインしてください。"
   },
   "discussion_tierRequired": {
-    "message": "投稿は有効な Commenter 以上のメンバーが利用できます。"
+    "message": "投稿は、メンバーシップが有効なCommenter以上のユーザーが利用できます。"
   },
   "discussion_join": {
-    "message": "Commenter になる"
+    "message": "Commenterになる"
   },
   "discussion_gate": {
-    "message": "誰でも閲覧とリアクションができます。有効な Commenter 以上のメンバーは投稿できます。"
+    "message": "誰でも閲覧とリアクションができます。メンバーシップが有効なCommenter以上のユーザーは投稿もできます。"
   },
   "discussion_nicknameRequired": {
-    "message": "投稿する前に、公開する RYD ニックネームを選んでください。"
+    "message": "投稿する前に公開RYDニックネームを設定してください。"
   },
   "discussion_nicknameLabel": {
-    "message": "公開 RYD ニックネーム"
+    "message": "公開RYDニックネーム"
   },
   "discussion_nicknameHint": {
-    "message": "文字、数字、スペース、ピリオド、ハイフン、アンダースコアを使用して 3～32 文字で入力してください。この名前はコメントとともに表示されます。"
+    "message": "文字、数字、スペース、ドット、ハイフン、アンダースコアから3～32文字で設定できます。この名前はコメントと一緒に表示されます。"
   },
   "discussion_nicknameSave": {
     "message": "ニックネームを保存"
   },
   "discussion_nicknameTaken": {
-    "message": "このニックネームはすでに使われています。別の名前を選んでください。"
+    "message": "このニックネームはすでに使用されています。別の名前を選んでください。"
   },
   "discussion_nicknameInvalid": {
-    "message": "文字、数字、スペース、ピリオド、ハイフン、アンダースコアを使用して 3～32 文字で入力してください。"
+    "message": "文字、数字、スペース、ドット、ハイフン、アンダースコアを使用して3～32文字で入力してください。"
   },
   "discussion_nicknameChange": {
     "message": "ニックネームを変更"
   },
   "discussion_as": {
-    "message": "$1 としてコメント"
+    "message": "$1としてコメント中"
   },
   "discussion_placeholder": {
     "message": "ディスカッションに参加…"
@@ -666,7 +663,7 @@
     "message": "モデレーション"
   },
   "discussion_queueEmpty": {
-    "message": "確認する報告はありません。"
+    "message": "確認待ちの報告はありません。"
   },
   "discussion_hide": {
     "message": "コメントを非表示"
@@ -678,31 +675,31 @@
     "message": "報告を却下"
   },
   "discussion_ban": {
-    "message": "投稿者を利用禁止"
+    "message": "投稿者をBAN"
   },
   "discussion_unban": {
-    "message": "投稿者の利用禁止を解除"
+    "message": "投稿者のBANを解除"
   },
   "discussion_moderationReason": {
     "message": "モデレーションの理由"
   },
   "discussion_unavailable": {
-    "message": "この動画では RYD コメントを利用できません。"
+    "message": "この動画ではRYDコメントを利用できません。"
   },
   "discussion_commentUnavailable": {
     "message": "このコメントは利用できなくなりました。"
   },
   "discussion_error": {
-    "message": "接続できません。もう一度お試しください。"
+    "message": "接続できませんでした。もう一度お試しください。"
   },
   "discussion_rateLimited": {
     "message": "しばらく待ってからもう一度お試しください。"
   },
   "discussion_conflict": {
-    "message": "このコメントは変更されています。更新してもう一度お試しください。"
+    "message": "このコメントは変更されています。更新してからもう一度お試しください。"
   },
   "discussion_forbidden": {
-    "message": "お使いのアカウントではこの操作を利用できません。"
+    "message": "お使いのアカウントではこの操作を行えません。"
   },
   "discussion_retry": {
     "message": "再試行"
@@ -711,16 +708,16 @@
     "message": "通知"
   },
   "discussion_notificationEmpty": {
-    "message": "未読の通知はありません。"
+    "message": "すべて確認済みです。"
   },
   "discussion_notificationReply": {
-    "message": "$1 があなたのコメントに返信しました"
+    "message": "$1があなたのコメントに返信しました"
   },
   "discussion_notificationLike": {
-    "message": "誰かがあなたのコメントを高く評価しました"
+    "message": "誰かがあなたのコメントを高評価しました"
   },
   "discussion_notificationLikes": {
-    "message": "あなたのコメントが $1 件の高評価を受けました"
+    "message": "あなたのコメントに$1件の高評価がつきました"
   },
   "discussion_someone": {
     "message": "誰か"
@@ -735,7 +732,7 @@
     "message": "ディスカッションを表示"
   },
   "discussion_signedOutInbox": {
-    "message": "コメントへの返信や高評価を確認するにはログインしてください。"
+    "message": "ログインすると、自分のコメントへの返信や高評価を確認できます。"
   },
   "discussion_discussionTab": {
     "message": "ディスカッション"
@@ -750,7 +747,7 @@
     "message": "未対応の報告"
   },
   "discussion_resolvedReports": {
-    "message": "却下した報告"
+    "message": "却下済みの報告"
   },
   "discussion_author": {
     "message": "投稿者"
@@ -764,277 +761,280 @@
   "patreonTierCommenter": {
     "message": "Commenter"
   },
+  "changelog_brand_logo_alt": {
+    "message": "Return YouTube Dislikeのロゴ"
+  },
   "changelog_page_title": {
-    "message": "Return YouTube Dislike へようこそ"
+    "message": "Return YouTube Dislikeへようこそ"
   },
   "changelog_hero_eyebrow": {
-    "message": "準備ができました"
+    "message": "準備が整いました"
   },
   "changelog_hero_title": {
-    "message": "低評価数が戻ってきました。"
+    "message": "低評価が戻ってきました。"
   },
   "changelog_hero_body": {
-    "message": "YouTube の動画を開くと、高評価数のすぐ隣に低評価数が表示されます。バージョン 4.1 では、YouTube のコメント欄とは別に動画について話せる RYD コメントも登場しました。"
+    "message": "どのYouTube動画を開いても、高評価のすぐ隣という本来あるべき場所に低評価数が表示されます。さらにバージョン4.1では、YouTubeのコメント欄とは別の場所で動画について語り合える「RYDコメント」も登場しました。"
   },
   "changelog_hero_eyebrow_counts_off": {
     "message": "あと一歩です"
   },
   "changelog_hero_body_counts_off": {
-    "message": "下で低評価数を有効にすると、YouTube で高評価数のすぐ隣に表示されます。バージョン 4.1 では、YouTube のコメント欄とは別に動画について話せる RYD コメントも登場しました。"
+    "message": "下から低評価数の表示をオンにすると、YouTubeの高評価のすぐ隣に低評価数が表示されます。さらにバージョン4.1では、YouTubeのコメント欄とは別の場所で動画について語り合える「RYDコメント」も登場しました。"
   },
   "changelog_new_badge": {
-    "message": "4.1 の新機能"
+    "message": "4.1の新機能"
   },
   "changelog_premium_badge": {
     "message": "Premium"
   },
   "changelog_comments_title": {
-    "message": "RYD コメントが登場"
+    "message": "RYDコメントのご紹介"
   },
   "changelog_comments_body": {
-    "message": "YouTube のコメントがオフになっている動画やショート動画の下で使える、Return YouTube Dislike が運営するコミュニティの議論スペースです。誰でも閲覧やリアクションができます。Commenter と Premium のメンバーは投稿や返信もできます。"
+    "message": "YouTubeのコメントがオフになっている動画やショート動画で利用できる、Return YouTube Dislikeが提供するコミュニティディスカッションです。閲覧とリアクションは誰でも行え、CommenterおよびPremiumメンバーは投稿と返信ができます。"
   },
   "changelog_comments_point_replies": {
-    "message": "高評価・低評価を付けられるスレッド形式の返信"
+    "message": "高評価・低評価ができるスレッド形式の返信"
   },
   "changelog_comments_point_nickname": {
-    "message": "自分で選んだ公開ニックネームで投稿"
+    "message": "自分で選んだ公開ニックネームでの投稿"
   },
   "changelog_comments_point_notifications": {
-    "message": "コメントへの返信や高評価があったときに通知"
+    "message": "自分のコメントへの返信や高評価を知らせる通知"
   },
   "changelog_comments_point_moderation": {
-    "message": "報告とモデレーションで、節度ある会話を維持"
+    "message": "健全な議論を保つための報告・モデレーション機能"
   },
   "changelog_comments_shot_alt": {
-    "message": "動画の下にスレッド形式の会話を表示する RYD コメントパネル"
+    "message": "動画の下にスレッド形式のディスカッションを表示するRYDコメントパネル"
   },
   "changelog_notifications_shot_alt": {
-    "message": "コメントへの返信や高評価を一覧表示する RYD の通知"
+    "message": "自分のコメントへの返信と高評価を一覧表示するRYDの通知画面"
   },
   "changelog_sample_note": {
     "message": "スクリーンショットはサンプルデータです。"
   },
   "changelog_analytics_title": {
-    "message": "Premium 分析"
+    "message": "Premiumアナリティクス"
   },
   "changelog_analytics_body": {
-    "message": "動画への反応を、時間の経過や世界の地域ごとに確認できます。7 日間、30 日間、90 日間、全期間から選び、高評価数・低評価数・比率を比較できます。"
+    "message": "動画への反応を、時間経過や世界の地域ごとに確認できます。7日・30日・90日・全期間から選び、高評価・低評価・比率を比較できます。"
   },
   "changelog_analytics_timeline_title": {
-    "message": "アクティビティのタイムライン"
+    "message": "アクティビティタイムライン"
   },
   "changelog_analytics_timeline_body": {
-    "message": "高評価数・低評価数の推移を時間単位で確認。"
+    "message": "時間経過に伴う高評価・低評価の推移を、1時間単位まで確認できます。"
   },
   "changelog_analytics_countries_title": {
     "message": "上位の国"
   },
   "changelog_analytics_countries_body": {
-    "message": "動画に高評価・低評価が最も多く付いた国を確認。"
+    "message": "どの国でその動画への高評価・低評価が最も多いかを確認できます。"
   },
   "changelog_analytics_world_title": {
     "message": "世界地図"
   },
   "changelog_analytics_world_body": {
-    "message": "国ごとの反応を比較。"
+    "message": "国ごとのエンゲージメントを比較できます。"
   },
   "changelog_analytics_us_title": {
     "message": "米国の州"
   },
   "changelog_analytics_us_body": {
-    "message": "拡大して州ごとの反応を確認。"
+    "message": "州ごとのエンゲージメントを拡大して確認できます。"
   },
   "changelog_appeal_title": {
-    "message": "ささやかな、少し気まずいお願い"
+    "message": "少しだけ気まずい、ささやかなお願い"
   },
   "changelog_appeal_intro": {
-    "message": "こんにちは。ここからは、お金の話をさせてください。正直に言うと、こういう話はあまり得意ではありません。"
+    "message": "こんにちは。ここからはお金の話をさせてください。正直なところ、こういう話はあまり得意ではありません。"
   },
   "changelog_appeal_costs": {
-    "message": "Return YouTube Dislike は、Dmitry Selivanov とコミュニティが作っている小さなオープンソースプロジェクトです。毎日約2,000万人にご利用いただき、15 TB を超えるデータを管理しています。そのすべてを月数百ドルで運営しています。巨大企業がなくすと決めたものを取り戻すには、決して多い金額ではありません。"
+    "message": "Return YouTube Dislikeは、Dmitry Selivanovとコミュニティが開発した小さなオープンソースプロジェクトです。毎日約2,000万人のリクエストに応答し、15TB以上のデータを管理しています。そのすべてを月数百ドルで運用していますが、何十億ドル規模の企業がなくすことにしたものを取り戻すための費用としては、決して大きな額ではありません。"
   },
   "changelog_appeal_free": {
-    "message": "低評価数は無料で、これからも無料です。それがこのプロジェクトのいちばん大切なところです。でもサーバーは無料ではありません。正直なところ、運営費を考えるとほかに選択肢はほとんどなく、プロジェクトを続けるために Premium 機能（RYD コメントと Premium 分析）を導入せざるを得ませんでした。メンバーシップの一つひとつが、その費用をまかなう助けになっています。"
+    "message": "低評価数の表示は無料で、これからもずっと無料です。それが何より大切な点です。しかしサーバーは無料ではなく、正直なところ運営費を考えるとほかに選択肢はほとんどありませんでした。プロジェクトを続けるため、Premium機能（RYDコメントとPremiumアナリティクス）を導入せざるを得なかったのです。メンバーシップの一つひとつが、その費用をまかなう助けになります。"
   },
   "changelog_appeal_ask": {
-    "message": "RYD のおかげで釣り動画や、試してもうまくいかないハウツー動画を避けられたことが一度でもあれば、Patreon でのメンバー登録をご検討ください。今はタイミングが合わなくても、まったく問題ありません。ご利用いただき、投票してくださってありがとうございます。一票一票が、数字を少しずつ正確にしています。"
+    "message": "もしRYDのおかげで釣り動画や、うまくいかないチュートリアル動画を避けられたことが一度でもあれば、Patreonへの参加をぜひご検討ください。今はタイミングが合わなくても、まったく問題ありません。RYDをご利用いただき、そして投票していただきありがとうございます。一票一票が、数値を少しずつ正確にしてくれます。"
   },
   "changelog_appeal_cta": {
-    "message": "Patreon でメンバーになる"
+    "message": "Patreonに参加する"
   },
   "changelog_appeal_signature": {
-    "message": "— Dmitry と RYD コミュニティより"
+    "message": "— DmitryとRYDコミュニティ"
   },
   "changelog_join_title": {
-    "message": "Premium 機能を使う"
+    "message": "Premium機能を利用する"
   },
   "changelog_join_step1": {
-    "message": "Patreon でメンバーになりましょう。Commenter ではコメントを投稿でき、Premium では分析機能も使えます。"
+    "message": "Patreonに参加します。Commenterではコメントの投稿が可能になり、Premiumではアナリティクスも利用できます。"
   },
   "changelog_join_step3": {
-    "message": "YouTube の動画を再読み込みすると、新しい機能が自動で表示されます。"
+    "message": "YouTubeの動画ページを再読み込みします。新しい機能が自動的に表示されます。"
   },
   "changelog_also_title": {
-    "message": "このリリースのその他の変更"
+    "message": "このリリースでのその他の変更"
   },
   "changelog_also_counts": {
-    "message": "拡張機能とユーザースクリプトで、高評価数・低評価数の表示がより安定しました。"
+    "message": "拡張機能およびユーザースクリプトにおいて、高評価数と低評価数の表示がより安定しました。"
   },
   "changelog_also_consent": {
-    "message": "Firefox でのデータ利用への同意手順を改善しました。"
+    "message": "Firefoxでのデータ同意手順を改善しました。"
   },
   "changelog_also_translations": {
-    "message": "翻訳を追加・改善しました。"
+    "message": "翻訳の追加と改善を行いました。"
   },
   "reviewPromptTitle": {
-    "message": "RYD を気に入っていただけましたか？"
+    "message": "RYDを気に入っていただけましたか？"
   },
   "reviewPromptBody": {
-    "message": "Google は Chrome ウェブストアの評価ルールを変更しました。16,000件以上の星5のレビューがあるにもかかわらず、最近の数件の否定的なレビューによって、RYD の評価は4.6から2.5に下がりました。\n\nRYD が役に立っているなら、率直なレビューをお願いします。"
+    "message": "GoogleがChromeウェブストアの評価ルールを変更しました。16,000件以上の5つ星レビューがあるにもかかわらず、最近のわずかな低評価レビューによってRYDの評価が4.6から2.5に下がってしまいました。\n\nRYDがお役に立っているようでしたら、ぜひ率直なレビューをお寄せください。"
   },
   "reviewPromptAction": {
     "message": "レビューを書く"
   },
   "consent_page_title": {
-    "message": "RYD の機能の権限"
+    "message": "RYD機能の権限"
   },
   "consent_vote_title": {
-    "message": "あなたの評価をカウントに反映させましょう"
+    "message": "投票を集計に反映する"
   },
   "consent_vote_body": {
-    "message": "Firefox は、すべての拡張機能に対し、データを共有する前にあなたに確認することを新たに義務付けました。RYD があなたの高評価、低評価、コメントへのリアクションをカウントできるよう許可してください。この許可の対象は YouTube のみで、他のウェブサイトは含まれません。"
+    "message": "Firefoxでは現在、どの拡張機能もデータを共有する前に許可を求める必要があります。許可すると、RYDが高評価・低評価・コメントへのリアクションを集計できるようになります。この権限の対象はYouTubeのみであり、他のウェブサイトには適用されません。"
   },
   "consent_account_title": {
-    "message": "アカウントの権限を選択"
+    "message": "アカウント権限を選択"
   },
   "consent_account_body": {
-    "message": "ログインすると、プロフィール、通知、Premium 分析などのアカウント機能を利用できます。"
+    "message": "ログインすると、プロフィール、通知、Premiumアナリティクスなどのアカウント機能を利用できます。"
   },
   "consent_next_step": {
-    "message": "Firefox で「許可」を選択し、権限を確認してください。拒否することもできます。"
+    "message": "「Firefoxで許可」を選択して権限の内容を確認してください。拒否することもできます。"
   },
   "consent_allow": {
-    "message": "Firefox で許可"
+    "message": "Firefoxで許可"
   },
   "consent_not_now": {
     "message": "今はしない"
   },
   "consent_prompt_status": {
-    "message": "Firefox でこれらの権限を許可するか選択してください。"
+    "message": "Firefoxでこれらの権限を許可するかどうかを選択してください。"
   },
   "consent_granted_status": {
-    "message": "権限が有効になりました。YouTube に戻れます。"
+    "message": "権限が有効になりました。YouTubeに戻ることができます。"
   },
   "consent_declined_status": {
-    "message": "これらの任意機能は無効のままです。権限は後で変更できます。"
+    "message": "これらのオプション機能はオフのままになります。権限は後から変更できます。"
   },
   "consent_error_status": {
     "message": "権限を更新できませんでした。もう一度お試しください。"
   },
   "consent_details_summary": {
-    "message": "Firefox の権限の分類は何を意味しますか？"
+    "message": "Firefoxの権限ラベルは何を意味しますか？"
   },
   "consent_details_intro": {
-    "message": "Firefox はデータを大きな分類にまとめています。RYD での各分類の意味は次のとおりです。"
+    "message": "Firefoxはデータを大まかなカテゴリに分類します。RYDにおける各ラベルの意味は次のとおりです。"
   },
   "consent_browsing_label": {
     "message": "ブラウジングアクティビティ"
   },
   "consent_browsing_body": {
-    "message": "あなたが開いた YouTube 動画の ID のみで、その動画の低評価と RYD コメントの読み込みに使います。閲覧履歴や他のウェブサイトが対象になることはありません。"
+    "message": "開いたYouTube動画のIDのみ（低評価数とRYDコメントの読み込みに使用）。閲覧履歴や他のウェブサイトは一切含まれません。"
   },
   "consent_content_label": {
     "message": "ウェブサイトの内容"
   },
   "consent_content_body": {
-    "message": "低評価数の推定精度を高めるために使う、YouTube 動画に表示された高評価数です。"
+    "message": "YouTube動画に表示されている高評価数（低評価数の推定精度向上に使用）。"
   },
   "consent_activity_label": {
     "message": "ウェブサイトアクティビティ"
   },
   "consent_activity_body": {
-    "message": "YouTube でのあなたの高評価、低評価、RYD コメントへのリアクションで、カウントに反映するためのものです。Google や YouTube のアカウントとは紐付かないランダムな ID とともに送信します。"
+    "message": "YouTube上での高評価、低評価、RYDコメントへのリアクション（集計に使用）。GoogleやYouTubeのアカウントとは紐づかないランダムなIDと共に送信されます。"
   },
   "consent_identity_label": {
     "message": "個人を特定可能な情報"
   },
   "consent_identity_body": {
-    "message": "表示名やメールアドレスなどのプロフィール情報です。ログインを選択した場合にのみ使用します。"
+    "message": "表示名やメールアドレスなどのプロフィール情報（ログインを選択した場合のみ）。"
   },
   "consent_auth_label": {
     "message": "認証情報"
   },
   "consent_auth_body": {
-    "message": "ログインとアカウント機能の利用に必要な認可データとセッションデータです。"
+    "message": "ログインしてアカウント機能を利用するために必要な認可およびセッションデータ。"
   },
   "consent_scope": {
-    "message": "RYD は youtube.com 以外では何も収集せず、YouTube アカウントにアクセスしません。ログインしない限り、名前やメールアドレスを受け取りません。"
+    "message": "RYDはyoutube.com以外では何も収集せず、あなたのYouTubeアカウントにもアクセスしません。また、ログインしない限り名前やメールアドレスを受け取ることもありません。"
   },
   "consent_settings": {
-    "message": "これらの権限は、Firefox のアドオンマネージャー（about:addons）でいつでも変更できます。"
+    "message": "これらの権限は、Firefoxのアドオンマネージャー（about:addons）からいつでも変更できます。"
   },
   "consent_private_counts": {
-    "message": "プライベートウィンドウでは、通常のウィンドウで有効にした権限を使って件数表示のみ利用できます。投票、ログイン、Premium 分析、ディスカッションは利用できません。"
+    "message": "プライベートウィンドウでは、通常のウィンドウで有効にした権限を使用して評価数のみを表示します。投票、ログイン、Premiumアナリティクス、ディスカッション機能は利用できません。"
   },
   "consent_voter_timing": {
-    "message": "投票 ID は投票やリアクションを行ったときにのみ送信します。コメントに対するあなたのリアクションは、この端末に記憶されます。"
+    "message": "投票IDは、投票またはリアクションを行ったときにのみ送信されます。自分が行ったコメントへのリアクションは、このデバイス上に保存されます。"
   },
   "popup_saved_account_unverified": {
-    "message": "保存済みのアカウントを確認できませんでした。ポップアップを開き直して、もう一度お試しください。"
+    "message": "保存済みのアカウントを確認できませんでした。ポップアップを開き直してもう一度お試しください。"
   },
   "popup_signin_next_click": {
-    "message": "もう一度クリックする必要があります。下のログインボタンを選択し、Firefox のアカウント権限を確認して続行してください。"
+    "message": "あと1クリック必要です。下のログインボタンを選択してFirefoxのアカウント権限を確認し、続行してください。"
   },
   "changelog_firefox_intro_title": {
-    "message": "Firefox の新しいプライバシールール"
+    "message": "Firefoxの新しいプライバシールール"
   },
   "changelog_firefox_intro_body": {
-    "message": "Firefox では、RYD が低評価数を表示する前にあなたの許可が必要です。その許可で何が対象になり、何が対象にならないのかを、以下で正確に説明します。"
+    "message": "Firefoxでは、低評価を表示する前にRYDへの許可が必要です。その許可の対象となる範囲と、対象にならない範囲をご説明します。"
   },
   "changelog_firefox_vote_granted": {
-    "message": "ありがとうございます。あなたの評価がカウントされるようになりました。"
+    "message": "ありがとうございます。これで投票が集計に反映されるようになりました。"
   },
   "vote_consent_hint": {
-    "message": "あなたの評価はまだカウントされていません。Firefox では現在、RYD が評価を送信する前にあなたの許可が必要です。この許可の対象は YouTube のみで、他のウェブサイトは含まれません。"
+    "message": "まだ投票は集計に反映されていません。現在Firefoxでは、RYDが投票を送信する前に許可が必要です。この権限の対象はYouTubeのみであり、他のウェブサイトには適用されません。"
   },
   "vote_not_counted": {
-    "message": "あなたの高評価・低評価はカウントされず、低評価数にも反映されません。"
+    "message": "あなたの高評価や低評価は集計されず、低評価数にも反映されません。"
   },
   "vote_count_mine": {
-    "message": "評価をカウントする"
+    "message": "投票を集計に反映"
   },
   "vote_consent_dismiss": {
     "message": "今後表示しない"
   },
   "discussion_reactionConsentRequired": {
-    "message": "コメントにリアクションするには、評価の共有をオンにしてください。オンになると、リアクションが送信されます。"
+    "message": "コメントにリアクションするには投票の共有をオンにしてください。オンにするとリアクションが送信されます。"
   },
   "discussion_consentContinue": {
     "message": "続行"
   },
   "counts_consent_toolbar": {
-    "message": "続行するには、Firefox の拡張機能メニューから Return YouTube Dislike を開いてください。"
+    "message": "続行するには、Firefoxの拡張機能メニューからReturn YouTube Dislikeを開いてください。"
   },
   "counts_consent_declined": {
-    "message": "件数表示は無効のままです。後でここから有効にできます。"
+    "message": "評価数の表示はオフのままです。後からここで有効にできます。"
   },
   "counts_consent_enabled": {
-    "message": "低評価数の表示が有効になっています。"
+    "message": "低評価数の表示が有効になりました。"
   },
   "counts_consent_private": {
-    "message": "まず通常のウィンドウで低評価数を有効にしてください。プライベートウィンドウでは件数表示のみ利用できます。"
+    "message": "まず通常のウィンドウで低評価数の表示を有効にしてください。プライベートウィンドウでは評価数のみが表示されます。"
   },
   "data_consent_reason": {
-    "message": "Firefox は、すべての拡張機能に対し、データを共有する前にあなたに確認することを新たに義務付けました。RYD が低評価を表示し、あなたの評価をカウントできるよう許可してください。この許可の対象は YouTube のみで、他のウェブサイトは含まれません。"
+    "message": "Firefoxでは現在、どの拡張機能もデータを共有する前に許可を求める必要があります。低評価の表示と投票の集計を行えるよう、RYDを許可してください。この権限の対象はYouTubeのみであり、他のウェブサイトには適用されません。"
   },
   "data_consent_title": {
-    "message": "低評価を表示して、あなたの評価をカウントに反映"
+    "message": "低評価を表示し、投票を集計に反映する"
   },
   "data_consent_body": {
-    "message": "Firefox は、すべての拡張機能に対し、データを共有する前にあなたに確認することを新たに義務付けました。どの拡張機能にも同じ大まかな分類が使われるため、RYD での各分類の意味は次のとおりです："
+    "message": "Firefoxでは現在、どの拡張機能もデータを共有する前に許可を求める必要があります。どの拡張機能に対しても同じ大まかなラベルが使われるため、RYDにおける各ラベルの意味をご説明します。"
   },
   "data_consent_scope": {
-    "message": "RYD は YouTube でのみ動作します。許可しても、RYD が他のウェブサイトにアクセスできるようになることはありません。"
+    "message": "RYDはYouTube上でのみ動作します。これを許可しても、他のウェブサイトへアクセスできるようになることはありません。"
   }
 }
