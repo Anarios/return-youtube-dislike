@@ -82,17 +82,38 @@ describe("popup notice when likes and dislikes are not counted", () => {
     await flush();
   }
 
-  test("keeps the toolbar popup open until the grant is saved when Firefox answers without a prompt", async () => {
-    await open({ toolbar: true, listed: false });
-    const close = jest.spyOn(window, "close").mockImplementation(() => {});
-    action().click();
-    await flush();
-    expect(browser.storage.local.set).toHaveBeenCalledWith({
-      rydUnlistedDataGrants: ["browsingActivity", "websiteActivity", "websiteContent"],
+  describe("when Firefox would answer without a prompt", () => {
+    test.each([true, false])("the button opens the consent page and grants nothing, toolbar %s", async (toolbar) => {
+      await open({ toolbar, listed: false });
+      const close = jest.spyOn(window, "close").mockImplementation(() => {});
+      action().click();
+      await flush();
+      expect(chrome.tabs.create.mock.calls).toEqual([
+        [{ url: "moz-extension://fixture/consent.html?feature=voteOptIn", active: true }],
+      ]);
+      expect(browser.permissions.request).not.toHaveBeenCalled();
+      expect(browser.storage.local.set).not.toHaveBeenCalled();
+      expect(browser.runtime.sendMessage).not.toHaveBeenCalled();
+      expect(close).toHaveBeenCalledTimes(toolbar ? 1 : 0);
+      expect(card().hidden).toBe(false);
     });
-    expect(close).not.toHaveBeenCalled();
-    expect(card().hidden).toBe(true);
-    close.mockRestore();
+
+    test("a consent page that cannot open leaves the popup usable and withdraws the switch intent", async () => {
+      await open({ toolbar: true, listed: false, switchOn: true });
+      const close = jest.spyOn(window, "close").mockImplementation(() => {});
+      chrome.tabs.create.mockRejectedValueOnce(new Error("Tab could not open"));
+      action().click();
+      await flush();
+      expect(chrome.runtime.sendMessage.mock.calls).toEqual([
+        [{ message: "ryd_vote_switch_on_grant" }],
+        [{ message: "ryd_vote_switch_on_grant", withdraw: true }],
+      ]);
+      expect(result().textContent).toBe("consent_error_status");
+      expect(close).not.toHaveBeenCalled();
+      action().click();
+      await flush();
+      expect(close).toHaveBeenCalledTimes(1);
+    });
   });
 
   afterEach(async () => {

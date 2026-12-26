@@ -171,6 +171,12 @@ describe("Firefox feature data permissions", () => {
       expect(browser.storage.onChanged.size()).toBe(0);
     });
 
+    test("a grant is not remembered when the button did not name the data", async () => {
+      browser.permissions.request.mockResolvedValue(true);
+      expect(await requestFeaturePermission("account", { rememberUnlisted: false })).toBe(false);
+      expect(browser.storage.local.set).not.toHaveBeenCalled();
+    });
+
     test("a declined request is not remembered", async () => {
       expect(await requestFeaturePermission("counts")).toBe(false);
       expect(browser.storage.local.set).not.toHaveBeenCalled();

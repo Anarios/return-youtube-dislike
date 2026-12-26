@@ -1,13 +1,18 @@
 import { config as appConfig, getApiUrl, getApiEndpoint } from "./src/config.js";
 import { getGitHubLoginErrorMessage } from "./src/github-login-error";
 import { initDiscussionPopup } from "./src/discussion/popup";
-import { hasFeaturePermission, onDataPermissionsChanged, requestFeaturePermission } from "./src/core-data-consent";
+import {
+  expectsNativeDataPrompt,
+  hasFeaturePermission,
+  onDataPermissionsChanged,
+  requestFeaturePermission,
+} from "./src/core-data-consent";
 import { fetchWithAccountConsent } from "./src/account-data-consent";
 import { isPrivateBrowsingContext } from "./src/private-browsing";
 import { localizePage } from "./src/localize-page";
 import { initCountsConsentPopup } from "./src/counts-consent-popup";
 import { initVoteStatusPopup } from "./src/vote-status-popup";
-import { isToolbarPopup, openPopupPageInTab } from "./src/toolbar-popup";
+import { closeToolbarPopup, isToolbarPopup, openConsentPageInTab, openPopupPageInTab } from "./src/toolbar-popup";
 import { DEFAULT_CUSTOM_COLORS, getThemeColor, normalizeCustomColors } from "../common/color-themes";
 import {
   hasAuthenticationDataPermission,
@@ -432,12 +437,13 @@ function initPatreonAuth() {
       continueLogin(true);
       return;
     }
-    if (!isToolbarPopup()) {
-      void (async () => continueLogin(await requestFeaturePermission("account")))();
+    if (!isToolbarPopup() && expectsNativeDataPrompt()) {
+      void (async () => continueLogin(await requestFeaturePermission("account", { rememberUnlisted: false })))();
       return;
     }
 
     // Keep the native permission prompt and its continuation outside the toolbar popup.
+    // Without that prompt, the consent page names the data instead.
     openingPermissionPage = true;
     void hasAuthenticationDataPermission()
       .then(async (granted) => {
@@ -446,8 +452,8 @@ function initPatreonAuth() {
           continueLogin(true);
           return;
         }
-        await openPopupPageInTab(buttonId);
-        if (generation === authenticationGeneration) window.close();
+        await (expectsNativeDataPrompt() ? openPopupPageInTab(buttonId) : openConsentPageInTab("account"));
+        if (generation === authenticationGeneration) closeToolbarPopup();
       })
       .catch(() => {
         if (generation !== authenticationGeneration) return;

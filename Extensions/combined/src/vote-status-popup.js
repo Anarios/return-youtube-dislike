@@ -6,7 +6,7 @@ import {
   requestFeaturePermission,
 } from "./core-data-consent";
 import { isPrivateBrowsingContext } from "./private-browsing";
-import { closeToolbarPopup } from "./toolbar-popup";
+import { closeToolbarPopup, openConsentPageInTab } from "./toolbar-popup";
 import { rememberVoteSubmissionIntent, withdrawVoteSubmissionIntent } from "./vote-submission-intent";
 import {
   allowVoteSubmission,
@@ -36,20 +36,36 @@ function initVoteStatusPopup() {
     section.hidden = votesCounted({ granted, submissionDisabled });
   }
 
+  // This button does not name the data, so without Firefox's own question the consent page has to.
+  async function continueOnConsentPage() {
+    if (submissionDisabled) rememberVoteSubmissionIntent();
+    try {
+      await openConsentPageInTab("voteOptIn");
+      closeToolbarPopup();
+    } catch (_) {
+      if (submissionDisabled) withdrawVoteSubmissionIntent();
+      status.textContent = message("consent_error_status");
+    }
+  }
+
   action.addEventListener("click", () => {
     if (pending) return;
     if (granted) {
       allowVoteSubmission();
       return;
     }
+    if (!expectsNativeDataPrompt()) {
+      void continueOnConsentPage();
+      return;
+    }
     pending = true;
     revision++;
-    const request = requestFeaturePermission("voteOptIn");
+    const request = requestFeaturePermission("voteOptIn", { rememberUnlisted: false });
     const switchIntent = submissionDisabled;
     if (switchIntent) rememberVoteSubmissionIntent();
     action.disabled = true;
     status.textContent = message("consent_prompt_status");
-    if (expectsNativeDataPrompt()) closeToolbarPopup();
+    closeToolbarPopup();
     void (async () => {
       try {
         const allowed = await request;

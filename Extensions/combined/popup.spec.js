@@ -541,6 +541,42 @@ describe("popup account consent lifecycle", () => {
     },
   );
 
+  test.each([
+    ["patreon", true],
+    ["patreon", false],
+    ["github", true],
+    ["github", false],
+  ])("%s sign-in names the data first when Firefox would not ask, toolbar %s", async (provider, toolbar) => {
+    const saved = {};
+    chrome.storage.local = {
+      ...chrome.storage.local,
+      get: jest.fn(async () => ({ ...saved })),
+      set: jest.fn(async (values) => Object.assign(saved, values)),
+    };
+    chrome.permissions.getAll.mockResolvedValue({ permissions: ["identity"] });
+    chrome.permissions.request.mockResolvedValue(true);
+    chrome.extension.getViews.mockReturnValue(toolbar ? [window] : []);
+    const close = jest.spyOn(window, "close").mockImplementation(() => {});
+    await require("./src/core-data-consent").hasFeaturePermission("account");
+    document.getElementById(`${provider}-login-btn`).click();
+    await flushPromises();
+    expect(chrome.tabs.create.mock.calls).toEqual([
+      [{ url: "moz-extension://fixture/consent.html?feature=account", active: true }],
+    ]);
+    expect(chrome.permissions.request).not.toHaveBeenCalled();
+    expect(chrome.storage.local.set).not.toHaveBeenCalled();
+    expect(chrome.runtime.sendMessage).not.toHaveBeenCalled();
+    expect(close).toHaveBeenCalledTimes(toolbar ? 1 : 0);
+
+    saved.rydUnlistedDataGrants = ["authenticationInfo", "personallyIdentifyingInfo"];
+    document.getElementById(`${provider}-login-btn`).click();
+    await flushPromises();
+    expect(chrome.runtime.sendMessage).toHaveBeenCalledWith(
+      { message: `${provider}_oauth_login` },
+      expect.any(Function),
+    );
+  });
+
   test.each(["patreon", "github"])("keeps already-granted %s toolbar login in the existing flow", async (provider) => {
     chrome.extension.getViews.mockReturnValue([window]);
     document.getElementById(`${provider}-login-btn`).click();

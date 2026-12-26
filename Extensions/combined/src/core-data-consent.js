@@ -102,7 +102,9 @@ async function hasFeaturePermission(feature, { queryBackground = true } = {}) {
   return false;
 }
 
-function requestFeaturePermission(feature) {
+// Firefox may grant a request without showing the user anything. Pass
+// rememberUnlisted: false unless the page itself names what Allow covers.
+function requestFeaturePermission(feature, { rememberUnlisted = true } = {}) {
   const required = FEATURE_DATA_PERMISSIONS[feature];
   if (!required || isPrivateBrowsingContext()) return Promise.resolve(false);
   if (!usesFirefoxDataCollectionConsent()) return Promise.resolve(true);
@@ -111,7 +113,7 @@ function requestFeaturePermission(feature) {
     return Promise.resolve(pending)
       .then(async (granted) => {
         if (granted !== true) return false;
-        await rememberUnlistedGrant(required);
+        if (rememberUnlisted) await rememberUnlistedGrant(required);
         return hasFeaturePermission(feature, { queryBackground: false });
       })
       .catch(() => false);

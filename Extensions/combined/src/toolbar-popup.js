@@ -14,4 +14,8 @@ function openPopupPageInTab(targetId) {
   return browser.tabs.create({ url: `${browser.runtime.getURL("popup.html")}#${targetId}`, active: true });
 }
 
-export { closeToolbarPopup, isToolbarPopup, openPopupPageInTab };
+function openConsentPageInTab(feature) {
+  return browser.tabs.create({ url: `${browser.runtime.getURL("consent.html")}?feature=${feature}`, active: true });
+}
+
+export { closeToolbarPopup, isToolbarPopup, openConsentPageInTab, openPopupPageInTab };
