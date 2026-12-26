@@ -357,7 +357,9 @@ const VALID_VOTE_VALUES = new Set([-1, 0, 1]);
 // One attempt in 2^difficulty succeeds, so missing this many expected solutions
 // in a row has a chance of about 1 in 10^27.
 const EXPECTED_SOLUTIONS_BEFORE_GIVING_UP = 64;
-const COUNTER_VALUES = 2 ** 32;
+const MIN_PUZZLE_DIFFICULTY = 1;
+const MAX_PUZZLE_DIFFICULTY = 22;
+const SOLVER_TIME_LIMIT_MS = 30000;
 const SOLVER_SLICE_MS = 8;
 
 class VoteClientError extends Error {
@@ -448,6 +450,9 @@ async function solvePuzzle(puzzle, cryptoImpl = globalThis.crypto, maxAttempts) 
   if (!puzzle || typeof puzzle.challenge !== "string" || !Number.isInteger(puzzle.difficulty)) {
     throw new VoteClientError("The API returned an invalid puzzle");
   }
+  if (puzzle.difficulty < MIN_PUZZLE_DIFFICULTY || puzzle.difficulty > MAX_PUZZLE_DIFFICULTY) {
+    throw new VoteClientError("The API returned a puzzle with an unsupported difficulty");
+  }
   if (!cryptoImpl?.subtle?.digest) {
     throw new VoteClientError("Web Crypto hashing is unavailable");
   }
@@ -457,8 +462,7 @@ async function solvePuzzle(puzzle, cryptoImpl = globalThis.crypto, maxAttempts) 
     throw new VoteClientError("The API returned an invalid puzzle challenge");
   }
 
-  const attempts =
-    maxAttempts ?? Math.min(COUNTER_VALUES, 2 ** puzzle.difficulty * EXPECTED_SOLUTIONS_BEFORE_GIVING_UP);
+  const attempts = maxAttempts ?? 2 ** puzzle.difficulty * EXPECTED_SOLUTIONS_BEFORE_GIVING_UP;
   if (!Number.isSafeInteger(attempts) || attempts <= 0) {
     throw new VoteClientError("The puzzle attempt limit is invalid");
   }
@@ -470,7 +474,8 @@ async function solvePuzzle(puzzle, cryptoImpl = globalThis.crypto, maxAttempts) 
 
   const pageYield = createPageYield();
   try {
-    let sliceStart = performance.now();
+    const solveStart = performance.now();
+    let sliceStart = solveStart;
     for (let counter = 0; counter < attempts; counter++) {
       integerView[0] = counter;
       const hash = await cryptoImpl.subtle.digest("SHA-512", buffer);
@@ -480,6 +485,7 @@ async function solvePuzzle(puzzle, cryptoImpl = globalThis.crypto, maxAttempts) 
       if (performance.now() - sliceStart >= SOLVER_SLICE_MS) {
         await pageYield.wait();
         sliceStart = performance.now();
+        if (sliceStart - solveStart >= SOLVER_TIME_LIMIT_MS) return null;
       }
     }
     return null;

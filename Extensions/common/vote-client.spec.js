@@ -199,6 +199,37 @@ describe("proof-of-work helpers", () => {
     expect(cryptoImpl.subtle.digest).toHaveBeenCalledTimes(128);
   });
 
+  it.each([-1, 0, 23, 32, 513])("refuses difficulty %s without hashing", async (difficulty) => {
+    const cryptoImpl = createCryptoImpl();
+
+    await expect(solvePuzzle({ challenge: CHALLENGE, difficulty }, cryptoImpl)).rejects.toThrow(
+      "unsupported difficulty",
+    );
+    expect(cryptoImpl.subtle.digest).not.toHaveBeenCalled();
+  });
+
+  it.each([1, 22])("accepts difficulty %s", async (difficulty) => {
+    await expect(solvePuzzle({ challenge: CHALLENGE, difficulty }, createCryptoImpl())).resolves.toEqual({
+      solution: ZERO_SOLUTION,
+    });
+  });
+
+  it("gives up on a puzzle after 30 seconds", async () => {
+    let now = 0;
+    const clock = jest.spyOn(performance, "now").mockImplementation(() => now);
+    try {
+      const cryptoImpl = createCryptoImpl(() => {
+        now += 1000;
+        return new Uint8Array(64).fill(0xff);
+      });
+
+      await expect(solvePuzzle({ challenge: CHALLENGE, difficulty: 22 }, cryptoImpl)).resolves.toBeNull();
+      expect(cryptoImpl.subtle.digest).toHaveBeenCalledTimes(30);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
   it.each(["MessageChannel", "setTimeout"])("lets other work run while it is solving, using %s", async (method) => {
     const originalChannel = globalThis.MessageChannel;
     if (method === "setTimeout") delete globalThis.MessageChannel;
