@@ -6,6 +6,7 @@
 - "Allow in Firefox" now works in Firefox setups where it seemed to do nothing.
 - Dislike counts and votes work again on YouTube's mobile site.
 - The short check before each vote no longer gives up too early, which could lose the vote.
+- A vote now counts even when the dislike count could not be loaded.
 - Members whose sign-in ended get one "Sign in again" button. After joining or upgrading, "Check membership again" in the popup updates your membership.
 - Premium analytics opens with "All time" instead of the first 30 days, and remembers the range you pick.
 - "Share" in YouTube's three-dot menu works again with "Hide clutter buttons" on.
