@@ -912,7 +912,7 @@
     "message": "Jelentkezz be a fiókfunkciók, köztük a profilod, az értesítések és a Premium elemzések használatához."
   },
   "consent_next_step": {
-    "message": "Az engedélyek áttekintéséhez válaszd az Engedélyezés lehetőséget a Firefoxban. El is utasíthatod őket."
+    "message": "Az engedélyek bekapcsolásához válaszd az „Engedélyezés a Firefoxban”, az elutasításhoz a „Most nem” lehetőséget. A Firefox megerősítést kérhet."
   },
   "consent_allow": {
     "message": "Engedélyezés a Firefoxban"

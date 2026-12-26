@@ -912,7 +912,7 @@
     "message": "Masuk untuk menggunakan fitur akun, termasuk profil, notifikasi, dan analitik Premium."
   },
   "consent_next_step": {
-    "message": "Pilih Izinkan di Firefox untuk meninjau izin. Anda dapat menolak."
+    "message": "Pilih “Izinkan di Firefox” untuk mengaktifkan izin ini, atau “Jangan sekarang” untuk menolak. Firefox mungkin meminta Anda mengonfirmasi."
   },
   "consent_allow": {
     "message": "Izinkan di Firefox"

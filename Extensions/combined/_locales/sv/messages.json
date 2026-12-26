@@ -912,7 +912,7 @@
     "message": "Logga in för kontofunktioner, inklusive din profil, aviseringar och Premium-analys."
   },
   "consent_next_step": {
-    "message": "Välj Tillåt i Firefox för att granska behörigheterna. Du kan avböja."
+    "message": "Välj ”Tillåt i Firefox” för att aktivera behörigheterna eller ”Inte nu” för att avböja. Firefox kan be dig bekräfta."
   },
   "consent_allow": {
     "message": "Tillåt i Firefox"

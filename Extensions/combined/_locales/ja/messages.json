@@ -912,7 +912,7 @@
     "message": "ログインすると、プロフィール、通知、Premium 分析などのアカウント機能を利用できます。"
   },
   "consent_next_step": {
-    "message": "Firefox で「許可」を選択し、権限を確認してください。拒否することもできます。"
+    "message": "これらの権限を有効にするには「Firefox で許可」を、拒否するには「今はしない」を選択してください。Firefox が確認を求める場合があります。"
   },
   "consent_allow": {
     "message": "Firefox で許可"

@@ -912,7 +912,7 @@
     "message": "Melde dich an, um Kontofunktionen wie dein Profil, Benachrichtigungen und Premium-Analysen zu nutzen."
   },
   "consent_next_step": {
-    "message": "Wähle in Firefox „Erlauben“, um die Berechtigungen zu prüfen. Du kannst ablehnen."
+    "message": "Wähle „In Firefox erlauben“, um diese Berechtigungen zu aktivieren, oder „Jetzt nicht“, um abzulehnen. Firefox bittet dich eventuell um eine Bestätigung."
   },
   "consent_allow": {
     "message": "In Firefox erlauben"

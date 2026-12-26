@@ -912,7 +912,7 @@
     "message": "Profiliniz, bildirişlər və Premium analitika daxil olmaqla hesab funksiyalarından istifadə etmək üçün daxil olun."
   },
   "consent_next_step": {
-    "message": "İcazələri nəzərdən keçirmək üçün Firefox-da İcazə ver seçin. İmtina edə bilərsiniz."
+    "message": "Bu icazələri aktivləşdirmək üçün “Firefox-da icazə ver”, imtina etmək üçün “İndi yox” seçin. Firefox sizdən təsdiq istəyə bilər."
   },
   "consent_allow": {
     "message": "Firefox-da icazə ver"

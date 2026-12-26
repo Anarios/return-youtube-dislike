@@ -912,7 +912,7 @@
     "message": "Prihláste sa a používajte funkcie účtu vrátane profilu, oznámení a prémiových štatistík."
   },
   "consent_next_step": {
-    "message": "Výberom možnosti „Povoliť vo Firefoxe“ si môžete prezrieť oprávnenia. Môžete ich odmietnuť."
+    "message": "Vyberte „Povoliť vo Firefoxe“, ak chcete tieto oprávnenia zapnúť, alebo „Teraz nie“, ak ich chcete odmietnuť. Firefox vás môže požiadať o potvrdenie."
   },
   "consent_allow": {
     "message": "Povoliť vo Firefoxe"

@@ -912,7 +912,7 @@
     "message": "Meld je aan voor accountfuncties, zoals je profiel, meldingen en Premium-analyses."
   },
   "consent_next_step": {
-    "message": "Selecteer Toestaan in Firefox om de machtigingen te bekijken. Je kunt weigeren."
+    "message": "Kies “Toestaan in Firefox” om deze machtigingen in te schakelen, of “Niet nu” om te weigeren. Firefox kan je om bevestiging vragen."
   },
   "consent_allow": {
     "message": "Toestaan in Firefox"

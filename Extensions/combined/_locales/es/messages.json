@@ -912,7 +912,7 @@
     "message": "Inicia sesión para usar las funciones de la cuenta, como tu perfil, las notificaciones y las estadísticas Premium."
   },
   "consent_next_step": {
-    "message": "Selecciona Permitir en Firefox para revisar los permisos. Puedes rechazarlos."
+    "message": "Selecciona «Permitir en Firefox» para activar estos permisos o «Ahora no» para rechazarlos. Es posible que Firefox te pida confirmación."
   },
   "consent_allow": {
     "message": "Permitir en Firefox"

@@ -912,7 +912,7 @@
     "message": "登录以使用个人资料、通知和 Premium 分析等账户功能。"
   },
   "consent_next_step": {
-    "message": "在 Firefox 中选择“允许”以查看权限。您可以拒绝。"
+    "message": "选择“在 Firefox 中允许”以启用这些权限，或选择“暂不”以拒绝。Firefox 可能会要求您确认。"
   },
   "consent_allow": {
     "message": "在 Firefox 中允许"

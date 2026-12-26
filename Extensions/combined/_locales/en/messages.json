@@ -738,7 +738,7 @@
     "message": "Sign in to use account features, including your profile, notifications and Premium analytics."
   },
   "consent_next_step": {
-    "message": "Select Allow in Firefox to review the permissions. You can decline."
+    "message": "Select Allow in Firefox to turn these permissions on, or Not now to decline. Firefox may ask you to confirm."
   },
   "consent_allow": {
     "message": "Allow in Firefox"

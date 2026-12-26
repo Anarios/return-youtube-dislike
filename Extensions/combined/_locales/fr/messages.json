@@ -912,7 +912,7 @@
     "message": "Connectez-vous pour utiliser votre profil, les notifications, les analyses Premium et les autres fonctionnalités du compte."
   },
   "consent_next_step": {
-    "message": "Sélectionnez Autoriser dans Firefox pour examiner les autorisations. Vous pouvez refuser."
+    "message": "Sélectionnez « Autoriser dans Firefox » pour activer ces autorisations, ou « Pas maintenant » pour refuser. Firefox peut vous demander de confirmer."
   },
   "consent_allow": {
     "message": "Autoriser dans Firefox"

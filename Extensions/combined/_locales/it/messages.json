@@ -912,7 +912,7 @@
     "message": "Accedi per usare le funzioni dell’account, tra cui profilo, notifiche e analisi Premium."
   },
   "consent_next_step": {
-    "message": "Seleziona Consenti in Firefox per esaminare i permessi. Puoi rifiutare."
+    "message": "Seleziona “Consenti in Firefox” per attivare questi permessi o “Non ora” per rifiutare. Firefox potrebbe chiederti di confermare."
   },
   "consent_allow": {
     "message": "Consenti in Firefox"

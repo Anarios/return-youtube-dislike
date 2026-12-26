@@ -912,7 +912,7 @@
     "message": "Đăng nhập để dùng các tính năng tài khoản, gồm hồ sơ, thông báo và phân tích Premium."
   },
   "consent_next_step": {
-    "message": "Chọn Cho phép trong Firefox để xem xét các quyền. Bạn có thể từ chối."
+    "message": "Chọn “Cho phép trong Firefox” để bật các quyền này hoặc “Để sau” để từ chối. Firefox có thể yêu cầu bạn xác nhận."
   },
   "consent_allow": {
     "message": "Cho phép trong Firefox"
