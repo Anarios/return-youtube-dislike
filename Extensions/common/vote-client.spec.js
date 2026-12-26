@@ -199,7 +199,7 @@ describe("proof-of-work helpers", () => {
     expect(cryptoImpl.subtle.digest).toHaveBeenCalledTimes(128);
   });
 
-  it.each([-1, 0, 23, 32, 513])("refuses difficulty %s without hashing", async (difficulty) => {
+  it.each([-1, 23, 32, 513])("refuses difficulty %s without hashing", async (difficulty) => {
     const cryptoImpl = createCryptoImpl();
 
     await expect(solvePuzzle({ challenge: CHALLENGE, difficulty }, cryptoImpl)).rejects.toThrow(
@@ -208,7 +208,7 @@ describe("proof-of-work helpers", () => {
     expect(cryptoImpl.subtle.digest).not.toHaveBeenCalled();
   });
 
-  it.each([1, 22])("accepts difficulty %s", async (difficulty) => {
+  it.each([0, 22])("accepts difficulty %s", async (difficulty) => {
     await expect(solvePuzzle({ challenge: CHALLENGE, difficulty }, createCryptoImpl())).resolves.toEqual({
       solution: ZERO_SOLUTION,
     });

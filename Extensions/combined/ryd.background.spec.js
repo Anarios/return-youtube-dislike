@@ -496,7 +496,7 @@ describe("background account consent lifecycle", () => {
       .fn()
       .mockReturnValueOnce(digest.promise)
       .mockResolvedValue(new Uint8Array(64).buffer);
-    const puzzle = { challenge: Buffer.alloc(16).toString("base64"), difficulty: 1 };
+    const puzzle = { challenge: Buffer.alloc(16).toString("base64"), difficulty: 0 };
     fetch
       .mockResolvedValueOnce({ status: 200, json: async () => puzzle })
       .mockResolvedValueOnce({ status: 200, json: async () => puzzle })

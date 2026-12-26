@@ -357,7 +357,7 @@ const VALID_VOTE_VALUES = new Set([-1, 0, 1]);
 // One attempt in 2^difficulty succeeds, so missing this many expected solutions
 // in a row has a chance of about 1 in 10^27.
 const EXPECTED_SOLUTIONS_BEFORE_GIVING_UP = 64;
-const MIN_PUZZLE_DIFFICULTY = 1;
+const MIN_PUZZLE_DIFFICULTY = 0;
 const MAX_PUZZLE_DIFFICULTY = 22;
 const SOLVER_TIME_LIMIT_MS = 30000;
 const SOLVER_SLICE_MS = 8;
