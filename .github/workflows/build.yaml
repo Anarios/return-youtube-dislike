@@ -25,6 +25,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - "scripts/check-locales*"
+      - "scripts/check-userscript-version*"
       - "scripts/with-trusted-node*"
       - "playwright*.js"
       - "webpack*.js"
@@ -52,6 +53,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - "scripts/check-locales*"
+      - "scripts/check-userscript-version*"
       - "scripts/with-trusted-node*"
       - "playwright*.js"
       - "webpack*.js"
@@ -78,6 +80,8 @@ jobs:
 
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -105,6 +109,17 @@ jobs:
 
       - name: Check generated userscript
         run: git diff --exit-code -- "Extensions/UserScript/Return Youtube Dislike.user.js"
+
+      - name: Fetch the previous main commit
+        if: github.event_name == 'push'
+        run: git fetch --depth=1 origin "$BASE_COMMIT"
+        env:
+          BASE_COMMIT: ${{ github.event.before }}
+
+      - name: Check userscript version
+        run: npm run check:userscript-version -- "$BASE_COMMIT"
+        env:
+          BASE_COMMIT: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium

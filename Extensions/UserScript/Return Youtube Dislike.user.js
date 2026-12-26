@@ -2,7 +2,7 @@
 // @name         Return YouTube Dislike
 // @namespace    https://www.returnyoutubedislike.com/
 // @homepage     https://www.returnyoutubedislike.com/
-// @version      3.2.2
+// @version      3.2.3
 // @encoding     utf-8
 // @description  Return of the YouTube Dislike, Based off https://www.returnyoutubedislike.com/
 // @icon         https://github.com/Anarios/return-youtube-dislike/raw/main/Icons/Return%20Youtube%20Dislike%20-%20Transparent.png
@@ -1017,7 +1017,7 @@ function createGmSyntheticDislikeStore() {
 
 
 ;// ./Extensions/UserScript/userscript-version.json
-const userscript_version_namespaceObject = "3.2.2";
+const userscript_version_namespaceObject = "3.2.3";
 ;// ./Extensions/UserScript/src/userscript-entry.js
 
 
