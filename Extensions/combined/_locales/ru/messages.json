@@ -816,6 +816,9 @@
   "popup_signin_next_click": {
     "message": "Нужен ещё один щелчок: нажмите кнопку входа ниже, чтобы просмотреть разрешения аккаунта в Firefox и продолжить."
   },
+  "popup_signin_permissions_enabled": {
+    "message": "Разрешения предоставлены. Чтобы продолжить, нажмите кнопку входа ещё раз."
+  },
   "changelog_firefox_intro_title": {
     "message": "Новые правила приватности Firefox"
   },

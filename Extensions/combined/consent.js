@@ -82,7 +82,7 @@ async function finishRequest(request) {
   let deniedMessage = "consent_declined_status";
   try {
     if ((await request) && returnTo) {
-      await browser.tabs.update({ url: `${browser.runtime.getURL("popup.html")}#${encodeURIComponent(returnTo)}` });
+      window.location.replace(`${browser.runtime.getURL("popup.html")}#${encodeURIComponent(returnTo)}`);
     }
   } catch (_) {
     deniedMessage = "consent_error_status";

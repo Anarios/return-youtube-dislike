@@ -23,7 +23,8 @@ function openSignInConsentPage(buttonId) {
   const inToolbar = isToolbarPopup();
   const returnTo = (!inToolbar && window.location.hash.slice(1)) || buttonId;
   const url = `${browser.runtime.getURL("consent.html")}?feature=account&return=${encodeURIComponent(returnTo)}`;
-  return inToolbar ? browser.tabs.create({ url, active: true }) : browser.tabs.update({ url });
+  if (inToolbar) return browser.tabs.create({ url, active: true });
+  window.location.replace(url);
 }
 
 export { closeToolbarPopup, isToolbarPopup, openConsentPageInTab, openPopupPageInTab, openSignInConsentPage };

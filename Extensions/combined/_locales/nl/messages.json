@@ -986,6 +986,9 @@
   "popup_signin_next_click": {
     "message": "Nog één klik nodig: kies hieronder je aanmeldknop om de accountmachtigingen van Firefox te bekijken en door te gaan."
   },
+  "popup_signin_permissions_enabled": {
+    "message": "De machtigingen zijn ingeschakeld. Kies de aanmeldknop opnieuw om door te gaan."
+  },
   "changelog_firefox_intro_title": {
     "message": "De nieuwe privacyregels van Firefox"
   },

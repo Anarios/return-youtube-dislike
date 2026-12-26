@@ -986,6 +986,9 @@
   "popup_signin_next_click": {
     "message": "تحتاج إلى نقرة واحدة أخرى: اختر زر تسجيل الدخول أدناه لمراجعة أذونات الحساب في Firefox والمتابعة."
   },
+  "popup_signin_permissions_enabled": {
+    "message": "الأذونات مفعّلة. اختر زر تسجيل الدخول مرة أخرى للمتابعة."
+  },
   "changelog_firefox_intro_title": {
     "message": "قواعد الخصوصية الجديدة في Firefox"
   },

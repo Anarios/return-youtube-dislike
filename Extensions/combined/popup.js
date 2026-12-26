@@ -243,10 +243,21 @@ function initPatreonAuth() {
     userName.textContent = "";
     userTier.textContent = "";
     updateHidePremiumSettingLabel();
-    document.getElementById("signin-next-click").hidden =
-      !firefoxDataConsent || !["#patreon-login-btn", "#github-login-btn"].includes(window.location.hash);
+    void showSignInHint();
     if (window.location.hash === "#patreon-login-btn") loginBtn.focus();
     if (window.location.hash === "#github-login-btn") githubLoginBtn?.focus();
+  }
+
+  async function showSignInHint() {
+    const hint = document.getElementById("signin-next-click");
+    hint.hidden = true;
+    if (!firefoxDataConsent || !["#patreon-login-btn", "#github-login-btn"].includes(window.location.hash)) return;
+    // With a native prompt, sign-in continues by itself once the permissions are granted.
+    const alreadyAllowed = (await hasAuthenticationDataPermission()) && !expectsNativeDataPrompt();
+    hint.textContent = chrome.i18n.getMessage(
+      alreadyAllowed ? "popup_signin_permissions_enabled" : "popup_signin_next_click",
+    );
+    hint.hidden = false;
   }
 
   function showLoggedInView(user) {

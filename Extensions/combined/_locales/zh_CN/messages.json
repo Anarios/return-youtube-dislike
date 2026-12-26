@@ -986,6 +986,9 @@
   "popup_signin_next_click": {
     "message": "还需点击一次：请选择下方的登录按钮，查看 Firefox 的账户权限并继续。"
   },
+  "popup_signin_permissions_enabled": {
+    "message": "权限已启用。请再次选择登录按钮以继续。"
+  },
   "changelog_firefox_intro_title": {
     "message": "Firefox 的新隐私规则"
   },

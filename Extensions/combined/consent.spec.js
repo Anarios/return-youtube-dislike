@@ -8,6 +8,7 @@ jest.mock("./src/core-data-consent", () => ({
   requestFeaturePermission: jest.fn(),
 }));
 jest.mock("./src/private-browsing", () => ({ isPrivateBrowsingContext: jest.fn() }));
+const { spyOnPageReplace } = require("./src/test-utils/page-replace");
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("Firefox feature permission page", () => {
@@ -59,12 +60,12 @@ describe("Firefox feature permission page", () => {
     openExplainer({ feature: `${feature}&return=${encodeURIComponent(returnTo)}` });
     browser.runtime.getURL = (file) => `moz-extension://fixture/${file}`;
     browser.tabs = { update: jest.fn(async () => ({})) };
+    const replacePage = spyOnPageReplace();
     permission.requestFeaturePermission.mockResolvedValue(granted);
     document.getElementById("consent-continue").click();
     await flush();
-    expect(browser.tabs.update.mock.calls).toEqual(
-      hash ? [[{ url: `moz-extension://fixture/popup.html#${hash}` }]] : [],
-    );
+    expect(replacePage.mock.calls).toEqual(hash ? [[`moz-extension://fixture/popup.html#${hash}`]] : []);
+    expect(browser.tabs.update).not.toHaveBeenCalled();
   });
 
   test("localizes the document, supports RTL and shows the explanations", () => {

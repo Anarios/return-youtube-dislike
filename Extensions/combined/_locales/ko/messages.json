@@ -986,6 +986,9 @@
   "popup_signin_next_click": {
     "message": "한 번 더 클릭해야 합니다. 아래의 로그인 버튼을 선택하여 Firefox 계정 권한을 확인하고 계속하세요."
   },
+  "popup_signin_permissions_enabled": {
+    "message": "권한이 활성화되었습니다. 계속하려면 로그인 버튼을 다시 선택하세요."
+  },
   "changelog_firefox_intro_title": {
     "message": "Firefox의 새로운 개인정보 보호 규칙"
   },

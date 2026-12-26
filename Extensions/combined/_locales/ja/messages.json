@@ -986,6 +986,9 @@
   "popup_signin_next_click": {
     "message": "もう一度クリックする必要があります。下のログインボタンを選択し、Firefox のアカウント権限を確認して続行してください。"
   },
+  "popup_signin_permissions_enabled": {
+    "message": "権限が有効になりました。続行するには、ログインボタンをもう一度選択してください。"
+  },
   "changelog_firefox_intro_title": {
     "message": "Firefox の新しいプライバシールール"
   },

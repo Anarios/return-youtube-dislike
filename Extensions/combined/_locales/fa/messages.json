@@ -986,6 +986,9 @@
   "popup_signin_next_click": {
     "message": "یک کلیک دیگر لازم است: دکمه ورود را در پایین انتخاب کنید تا مجوزهای حساب Firefox را بررسی کنید و ادامه دهید."
   },
+  "popup_signin_permissions_enabled": {
+    "message": "مجوزها فعال شدند. برای ادامه، دکمه ورود را دوباره انتخاب کنید."
+  },
   "changelog_firefox_intro_title": {
     "message": "قوانین جدید حریم خصوصی Firefox"
   },

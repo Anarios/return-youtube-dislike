@@ -4,6 +4,7 @@ const path = require("path");
 jest.mock("./src/discussion/popup", () => ({ initDiscussionPopup: jest.fn() }));
 jest.mock("./src/account-data-consent", () => ({ fetchWithAccountConsent: (...args) => fetch(...args) }));
 
+const { spyOnPageReplace } = require("./src/test-utils/page-replace");
 const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
 const cachedUser = { fullName: "Test User", imageUrl: "https://example.org/avatar", membershipTier: "none" };
 const verificationResponse = (data, status = 200) => ({ ok: status >= 200 && status < 300, json: async () => data });
@@ -550,6 +551,7 @@ describe("popup account consent lifecycle", () => {
   ])("%s sign-in names the data first when Firefox would not ask, toolbar %s", async (provider, toolbar, page) => {
     window.history.replaceState(null, "", page ? `/#${page}` : "/");
     chrome.tabs.update = jest.fn(async () => ({}));
+    const replacePage = spyOnPageReplace();
     const saved = {};
     chrome.storage.local = {
       ...chrome.storage.local,
@@ -565,7 +567,8 @@ describe("popup account consent lifecycle", () => {
     await flushPromises();
     const url = `moz-extension://fixture/consent.html?feature=account&return=${page ?? `${provider}-login-btn`}`;
     expect(chrome.tabs.create.mock.calls).toEqual(toolbar ? [[{ url, active: true }]] : []);
-    expect(chrome.tabs.update.mock.calls).toEqual(toolbar ? [] : [[{ url }]]);
+    expect(replacePage.mock.calls).toEqual(toolbar ? [] : [[url]]);
+    expect(chrome.tabs.update).not.toHaveBeenCalled();
     window.history.replaceState(null, "", "/");
     expect(chrome.permissions.request).not.toHaveBeenCalled();
     expect(chrome.storage.local.set).not.toHaveBeenCalled();

@@ -812,6 +812,9 @@
   "popup_signin_next_click": {
     "message": "One more click is needed: select your sign-in button below to review Firefox’s account permissions and continue."
   },
+  "popup_signin_permissions_enabled": {
+    "message": "Permissions are enabled. Select the sign-in button again to continue."
+  },
   "changelog_firefox_intro_title": {
     "message": "Firefox’s new privacy rules"
   },
