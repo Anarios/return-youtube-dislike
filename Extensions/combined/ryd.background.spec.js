@@ -10,6 +10,8 @@ jest.mock("./src/core-data-consent", () => ({
 const normalSender = { id: "extension-id", tab: { id: 1, incognito: false, windowId: 1 } };
 const popupSender = { ...normalSender, url: "moz-extension://fixture/popup.html" };
 const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
+const emitStorageChange = (...change) =>
+  chrome.storage.onChanged.addListener.mock.calls.forEach(([listener]) => listener(...change));
 const startData = () => {
   const loginUrl = fetch.mock.calls.filter(([url]) => url.includes("/github/login?")).at(-1)?.[0];
   const params = new URLSearchParams({
@@ -428,7 +430,7 @@ describe("background account consent lifecycle", () => {
   });
 
   test("the disable switch stops YouTube votes on Firefox even with the permission granted", async () => {
-    const storageListener = chrome.storage.onChanged.addListener.mock.calls[0][0];
+    const storageListener = emitStorageChange;
     storageListener({ disableVoteSubmission: { oldValue: false, newValue: true } }, "sync");
     const response = jest.fn();
     messageListener({ message: "send_vote", videoId: "video123456", vote: -1 }, normalSender, response);
@@ -458,7 +460,7 @@ describe("background account consent lifecycle", () => {
     chrome.runtime.getManifest = () => ({ manifest_version: 3, version: "4.1.0" });
     chrome.action = { setIcon: jest.fn(), setTitle: jest.fn() };
     consent = false;
-    const storageListener = chrome.storage.onChanged.addListener.mock.calls[0][0];
+    const storageListener = emitStorageChange;
     const submitted = () =>
       require("../common/vote-client").createVoteClient.mock.results.flatMap(
         ({ value }) => value.submitVote.mock.calls,
@@ -705,7 +707,7 @@ describe("background account consent lifecycle", () => {
 
     test("changing the switch by hand clears the intent", async () => {
       await sendIntent();
-      const storageListener = chrome.storage.onChanged.addListener.mock.calls[0][0];
+      const storageListener = emitStorageChange;
       storageListener({ disableVoteSubmission: { oldValue: true, newValue: false } }, "sync");
       await grantVoting();
       expect(switchWrites()).toEqual([]);

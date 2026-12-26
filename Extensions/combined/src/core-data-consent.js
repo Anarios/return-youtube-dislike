@@ -9,6 +9,8 @@ const FEATURE_DATA_PERMISSIONS = Object.freeze({
   account: Object.freeze(["authenticationInfo", "personallyIdentifyingInfo"]),
 });
 
+const UNLISTED_GRANTS_KEY = "rydUnlistedDataGrants";
+
 function consentApi() {
   return typeof browser !== "undefined" ? browser : globalThis.chrome;
 }
@@ -28,6 +30,25 @@ function coreConsentError() {
   return new DataConsentError();
 }
 
+// Firefox leaves data_collection out of the list when its data consent
+// preference is off, although it still answers permission requests. The answers
+// are kept here, because there is no other way to look them up later.
+async function readDataGrants(api) {
+  const permissions = await api.permissions.getAll();
+  if (!permissions || Object.hasOwn(permissions, "data_collection")) {
+    return { listed: true, categories: permissions?.data_collection };
+  }
+  const stored = await api.storage.local.get(UNLISTED_GRANTS_KEY);
+  return { listed: false, categories: stored?.[UNLISTED_GRANTS_KEY] ?? [] };
+}
+
+async function rememberUnlistedGrant(categories) {
+  const api = consentApi();
+  const grants = await readDataGrants(api);
+  if (grants.listed) return;
+  await api.storage.local.set({ [UNLISTED_GRANTS_KEY]: [...new Set([...grants.categories, ...categories])] });
+}
+
 async function hasFeaturePermission(feature, { queryBackground = true } = {}) {
   const required = FEATURE_DATA_PERMISSIONS[feature];
   if (!required) return false;
@@ -40,8 +61,8 @@ async function hasFeaturePermission(feature, { queryBackground = true } = {}) {
     if (required.every((category) => requiredByManifest?.includes(category))) return true;
     if (api?.permissions) {
       if (typeof api.permissions.getAll !== "function") return false;
-      const granted = (await api.permissions.getAll())?.data_collection;
-      return Array.isArray(granted) && required.every((category) => granted.includes(category));
+      const { categories } = await readDataGrants(api);
+      return Array.isArray(categories) && required.every((category) => categories.includes(category));
     }
     if (queryBackground) {
       return (await api.runtime.sendMessage({ message: "ryd_has_feature_consent", feature }))?.granted === true;
@@ -56,10 +77,13 @@ function requestFeaturePermission(feature) {
   if (!usesFirefoxDataCollectionConsent()) return Promise.resolve(true);
   try {
     const pending = consentApi().permissions.request({ data_collection: required });
-    return Promise.resolve(pending).then(
-      (granted) => granted === true && hasFeaturePermission(feature, { queryBackground: false }),
-      () => false,
-    );
+    return Promise.resolve(pending)
+      .then(async (granted) => {
+        if (granted !== true) return false;
+        await rememberUnlistedGrant(required);
+        return hasFeaturePermission(feature, { queryBackground: false });
+      })
+      .catch(() => false);
   } catch (_) {
     return Promise.resolve(false);
   }
@@ -79,6 +103,14 @@ function onDataPermissionsChanged(listener) {
     const values = categories(value);
     if (values.length) listener({ added: [], removed: values });
   };
+  const storageChanged = (changes, area) => {
+    const change = area === "local" ? changes?.[UNLISTED_GRANTS_KEY] : null;
+    if (!change) return;
+    const before = change.oldValue ?? [];
+    const after = change.newValue ?? [];
+    added({ data_collection: after.filter((category) => !before.includes(category)) });
+    removed({ data_collection: before.filter((category) => !after.includes(category)) });
+  };
   const message = (value) => {
     if (value?.message !== "ryd_data_permissions_changed") return;
     const values = {
@@ -90,9 +122,11 @@ function onDataPermissionsChanged(listener) {
   if (typeof api?.permissions?.onRemoved?.addListener === "function") {
     api.permissions.onAdded?.addListener?.(added);
     api.permissions.onRemoved.addListener(removed);
+    api.storage?.onChanged?.addListener?.(storageChanged);
     return () => {
       api.permissions.onAdded?.removeListener?.(added);
       api.permissions.onRemoved.removeListener?.(removed);
+      api.storage?.onChanged?.removeListener?.(storageChanged);
     };
   }
   api?.runtime?.onMessage?.addListener(message);

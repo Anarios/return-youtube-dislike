@@ -12,7 +12,7 @@ function event() {
   return {
     addListener: (listener) => listeners.add(listener),
     removeListener: (listener) => listeners.delete(listener),
-    emit: (value) => [...listeners].forEach((listener) => listener(value)),
+    emit: (...values) => [...listeners].forEach((listener) => listener(...values)),
     size: () => listeners.size,
   };
 }
@@ -115,6 +115,79 @@ describe("Firefox feature data permissions", () => {
       expect(await pending).toBe(true);
     },
   );
+
+  describe("when Firefox does not list data permissions", () => {
+    let stored;
+    beforeEach(() => {
+      stored = {};
+      const onChanged = event();
+      browser.permissions.getAll.mockImplementation(async () => ({ permissions: ["storage"], origins: [] }));
+      browser.storage = {
+        onChanged,
+        local: {
+          get: jest.fn(async (key) => (key in stored ? { [key]: stored[key] } : {})),
+          set: jest.fn(async (values) => {
+            const changes = Object.fromEntries(
+              Object.entries(values).map(([key, newValue]) => [key, { oldValue: stored[key], newValue }]),
+            );
+            Object.assign(stored, values);
+            onChanged.emit(changes, "local");
+          }),
+        },
+      };
+    });
+
+    test("nothing is granted before the user allows it", async () => {
+      expect(await hasFeaturePermission("counts")).toBe(false);
+      expect(await hasFeaturePermission("voting")).toBe(false);
+      await expect(
+        fetchWithCoreConsent("https://api.example/votes?videoId=abcdefghijk", {}, fetchImpl),
+      ).rejects.toThrow();
+      expect(fetchImpl).not.toHaveBeenCalled();
+    });
+
+    test("a granted request is remembered for exactly the requested categories", async () => {
+      const listener = jest.fn();
+      const unsubscribe = onDataPermissionsChanged(listener);
+      browser.permissions.request.mockResolvedValue(true);
+
+      expect(await requestFeaturePermission("voteOptIn")).toBe(true);
+      expect(await hasFeaturePermission("counts")).toBe(true);
+      expect(await hasFeaturePermission("voting")).toBe(true);
+      expect(await hasFeaturePermission("account")).toBe(false);
+      expect(listener).toHaveBeenCalledWith({ added: [...FEATURE_DATA_PERMISSIONS.voteOptIn], removed: [] });
+
+      expect(await requestFeaturePermission("account")).toBe(true);
+      expect(await hasFeaturePermission("voting")).toBe(true);
+      expect(listener).toHaveBeenLastCalledWith({ added: [...FEATURE_DATA_PERMISSIONS.account], removed: [] });
+      unsubscribe();
+      expect(browser.storage.onChanged.size()).toBe(0);
+    });
+
+    test("a declined request is not remembered", async () => {
+      expect(await requestFeaturePermission("counts")).toBe(false);
+      expect(browser.storage.local.set).not.toHaveBeenCalled();
+      expect(await hasFeaturePermission("counts")).toBe(false);
+    });
+
+    test("Firefox's own list wins once it is available again", async () => {
+      browser.permissions.request.mockResolvedValue(true);
+      await requestFeaturePermission("voteOptIn");
+      granted = [];
+      browser.permissions.getAll.mockImplementation(async () => ({ data_collection: [...granted] }));
+      expect(await hasFeaturePermission("counts")).toBe(false);
+    });
+  });
+
+  test("a listed grant is not stored separately", async () => {
+    browser.storage = { local: { get: jest.fn(), set: jest.fn() } };
+    browser.permissions.request.mockImplementationOnce(async () => {
+      granted = [...FEATURE_DATA_PERMISSIONS.account];
+      return true;
+    });
+    expect(await requestFeaturePermission("account")).toBe(true);
+    expect(browser.storage.local.set).not.toHaveBeenCalled();
+  });
 
   test("like count is omitted until its own grant, independent of voting", async () => {
     const input = "https://api.example/votes?videoId=abcdefghijk&likeCount=100";

@@ -94,7 +94,7 @@ describe("private popup", () => {
         ["patreonAuthenticated", "patreonUser", "patreonSessionToken"],
         expect.any(Function),
       );
-      expect(chrome.storage.onChanged.addListener).toHaveBeenCalledTimes(2);
+      expect(chrome.storage.onChanged.addListener).toHaveBeenCalledTimes(6);
 
       document.getElementById("link_website").click();
       expect(chrome.tabs.create).toHaveBeenCalledTimes(1);
