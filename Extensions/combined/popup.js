@@ -11,6 +11,7 @@ import {
   ACCOUNT_SESSION_KEYS,
   SIGN_IN_AGAIN_HASH,
   accountProvider,
+  isAccountChange,
   isPremiumMember,
   isSignInEnded,
 } from "./src/account-session";
@@ -248,6 +249,9 @@ function initPatreonAuth() {
     });
   }
   refreshAccountView();
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (isAccountChange(changes, area)) refreshAccountView({ verify: false });
+  });
 
   function showLoggedOutView({ hasSavedAccount = false } = {}) {
     if (!hasSavedAccount) accountUser = null;

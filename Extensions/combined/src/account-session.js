@@ -3,6 +3,10 @@ export const SESSION_REJECTED_MESSAGE = "patreon_session_rejected";
 export const SIGN_IN_AGAIN_MESSAGE = "ryd_sign_in_again";
 export const SIGN_IN_AGAIN_HASH = "#sign-in-again";
 
+export function isAccountChange(changes, area) {
+  return area === "sync" && ACCOUNT_SESSION_KEYS.some((key) => key in changes);
+}
+
 export function accountProvider(user) {
   return user?.authProvider === "github" ? "github" : "patreon";
 }

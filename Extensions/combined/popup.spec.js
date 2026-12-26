@@ -373,6 +373,30 @@ describe("popup account consent lifecycle", () => {
     expect(chrome.storage.sync.remove).not.toHaveBeenCalled();
   });
 
+  test("an open account page follows a sign-out and an ended sign-in from another browser", async () => {
+    fetch.mockReturnValue(new Promise(() => {}));
+    const account = { patreonAuthenticated: true, patreonUser: cachedUser, patreonSessionToken: "test-token" };
+    const notify = (changes, area) =>
+      chrome.storage.onChanged.addListener.mock.calls.forEach(([listener]) => listener(changes, area));
+    await readCachedSession(account);
+    expect(document.getElementById("patreon-logged-in").style.display).toBe("block");
+
+    notify({ patreonAuthenticated: { oldValue: true, newValue: false } }, "sync");
+    await readCachedSession({ ...account, patreonAuthenticated: false });
+    expectSignInEnded();
+
+    notify({ patreonUser: { oldValue: cachedUser } }, "sync");
+    await readCachedSession({});
+    expectLoggedOut();
+    expect(document.getElementById("patreon-logged-out").style.display).toBe("block");
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    const reads = chrome.storage.sync.get.mock.calls.length;
+    notify({ colorTheme: { newValue: "neon" } }, "sync");
+    notify({ patreonUser: { newValue: cachedUser } }, "local");
+    expect(chrome.storage.sync.get).toHaveBeenCalledTimes(reads);
+  });
+
   test("lets a member with an ended sign-in log out", async () => {
     fetch.mockReturnValue(new Promise(() => {}));
     await readCachedSession({
