@@ -2090,6 +2090,11 @@ function setDislikes(dislikesCount) {
 function renderMobileDislikes() {
   const dislikeButton = getDislikeButton();
   if (!dislikeButton) return;
+  if (!countStateLoaded || countStateVideoId !== getVideoId()) {
+    const outgoingCount = dislikeButton.querySelector(".button-renderer-text, #text");
+    if (outgoingCount) setCountText(outgoingCount, "");
+    return;
+  }
   const container = dislikeButton.querySelector(".button-renderer-text") ?? getDislikeTextContainer();
   if (container) setCountText(container, mobileDislikes);
 }
