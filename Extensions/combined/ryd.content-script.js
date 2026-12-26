@@ -40,6 +40,7 @@ import {
   createBackoff,
   createInitializationCycleRunner,
   createPendingNavigationTracker,
+  createRepairThrottle,
   pendingIncompleteShortsControlsCanInitialize,
   pendingNavigationControlsAreReady,
   reactionControlsCanInitialize,
@@ -92,9 +93,17 @@ let initializationWatchTimer = null;
 const WATCH_INTERVAL_MS = 500;
 const QUICK_WATCH_CHECKS = 9;
 const initializationRetryBackoff = createBackoff({ freeAttempts: 50, initialDelayMs: 111, maxDelayMs: 2000 });
-const watchRepairBackoff = createBackoff({ freeAttempts: 5, initialDelayMs: WATCH_INTERVAL_MS, maxDelayMs: 30000 });
-const WATCH_REPAIR_QUIET_MS = 60000;
-let nextWatchRepairAt = 0;
+const WATCH_REPAIR_LIMITS = {
+  freeAttempts: 5,
+  initialDelayMs: WATCH_INTERVAL_MS,
+  maxDelayMs: 30000,
+  quietMs: 60000,
+};
+// Kept apart, so that a lost bar never delays picking up replaced buttons.
+const watchRepairThrottles = {
+  controls: createRepairThrottle(WATCH_REPAIR_LIMITS),
+  presentation: createRepairThrottle(WATCH_REPAIR_LIMITS),
+};
 let quickWatchChecks = 0;
 const pendingNavigation = createPendingNavigationTracker();
 const SHORTS_HYDRATION_ATTRIBUTE = "data-ryd-shorts-action-bar-hydrated";
@@ -275,8 +284,8 @@ function syncShortsRouteEpoch() {
     shortsRouteEpoch += 1;
     pendingShortsMutationSurface = null;
     initializationRetryBackoff.reset();
-    watchRepairBackoff.reset();
-    nextWatchRepairAt = 0;
+    watchRepairThrottles.controls.reset();
+    watchRepairThrottles.presentation.reset();
   }
 }
 
@@ -636,6 +645,7 @@ function neededWatchRepair() {
     };
     return presentationNeedsRepair(known, videoId) ? "presentation" : null;
   }
+  if (!isShorts() && watchRepairThrottles.controls.isWaiting(performance.now())) return null;
   quickWatchChecks = 0;
   controls ??= getButtonControls();
   if (!controls.ready) return "controls";
@@ -680,12 +690,11 @@ function watchInitialization() {
   if (!isShorts() && document.hidden && isSetInitialStateDone) return;
   const repair = neededWatchRepair();
   if (repair === null) return;
-  if (repair === "presentation") {
+  if (!isShorts()) {
     const now = performance.now();
-    if (now < nextWatchRepairAt) return;
-    // Something on the page may undo every repair, so repeated ones slow down.
-    if (now - nextWatchRepairAt > WATCH_REPAIR_QUIET_MS) watchRepairBackoff.reset();
-    nextWatchRepairAt = now + watchRepairBackoff.nextDelay();
+    const throttle = watchRepairThrottles[repair];
+    if (throttle.isWaiting(now)) return;
+    throttle.recordRepair(now);
   }
   void triggerInitializationCycle();
 }

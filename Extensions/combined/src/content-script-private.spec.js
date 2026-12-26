@@ -552,14 +552,7 @@ describe("watch page polling", () => {
     expect(context.state.restoreCurrentState).toHaveBeenCalledTimes(1);
   });
 
-  test.each([
-    ["at the next check", true, 1_000],
-    ["while repeated rate bar repairs are slowed down", false, 120_000],
-  ])("initializes replaced controls %s", async (_name, rateBarStays, elapsed) => {
-    const context = watchHarness();
-    context.usableRateBar.mockReturnValue(rateBarStays);
-    await context.run();
-    await advance(elapsed);
+  function replaceControls(context) {
     const controls = context.buttonFunctions.getButtonControls();
     const replacement = controls.buttons.cloneNode(true);
     controls.buttons.replaceWith(replacement);
@@ -571,6 +564,46 @@ describe("watch page polling", () => {
       nativeLikeButton: likeButton.firstChild,
       nativeDislikeButton: dislikeButton.firstChild,
     });
+    return replacement;
+  }
+
+  test("slows down when every repair makes the page replace the controls again", async () => {
+    const context = watchHarness();
+    await context.run();
+    const { restoreCurrentState } = context.state;
+    restoreCurrentState.mockImplementation(() => {
+      setTimeout(() => replaceControls(context), 50);
+      return true;
+    });
+    replaceControls(context);
+
+    await advance(60_000);
+    expect(restoreCurrentState.mock.calls.length).toBeGreaterThanOrEqual(5);
+    expect(restoreCurrentState.mock.calls.length).toBeLessThanOrEqual(12);
+    restoreCurrentState.mockClear();
+    context.scans.mockClear();
+
+    await advance(300_000);
+    expect(restoreCurrentState.mock.calls.length).toBeLessThanOrEqual(11);
+    expect(context.scans.mock.calls.length).toBeLessThanOrEqual(60);
+
+    restoreCurrentState.mockImplementation(() => true);
+    await advance(100_000);
+    restoreCurrentState.mockClear();
+    replaceControls(context);
+    await advance(600);
+    expect(restoreCurrentState).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([
+    ["at the next check", true, 1_000],
+    ["while repeated rate bar repairs are slowed down", false, 120_000],
+  ])("initializes replaced controls %s", async (_name, rateBarStays, elapsed) => {
+    const context = watchHarness();
+    context.usableRateBar.mockReturnValue(rateBarStays);
+    await context.run();
+    await advance(elapsed);
+    const replacement = replaceControls(context);
     context.buttonFunctions.markButtonsForVideo.mockClear();
 
     await advance(600);
