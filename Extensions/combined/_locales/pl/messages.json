@@ -983,6 +983,9 @@
   "popup_signin_next_click": {
     "message": "Potrzebne jest jeszcze jedno kliknięcie: wybierz poniżej przycisk logowania, aby sprawdzić uprawnienia konta w Firefoksie i kontynuować."
   },
+  "popup_signin_permissions_enabled": {
+    "message": "Uprawnienia są włączone. Aby kontynuować, wybierz ponownie przycisk logowania."
+  },
   "changelog_firefox_intro_title": {
     "message": "Nowe zasady prywatności w Firefoksie"
   },

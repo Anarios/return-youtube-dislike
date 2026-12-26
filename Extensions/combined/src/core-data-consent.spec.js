@@ -1,5 +1,6 @@
 import {
   FEATURE_DATA_PERMISSIONS,
+  expectsNativeDataPrompt,
   fetchWithCoreConsent,
   fetchWithFeatureConsent,
   hasFeaturePermission,
@@ -12,7 +13,7 @@ function event() {
   return {
     addListener: (listener) => listeners.add(listener),
     removeListener: (listener) => listeners.delete(listener),
-    emit: (value) => [...listeners].forEach((listener) => listener(value)),
+    emit: (...values) => [...listeners].forEach((listener) => listener(...values)),
     size: () => listeners.size,
   };
 }
@@ -115,6 +116,141 @@ describe("Firefox feature data permissions", () => {
       expect(await pending).toBe(true);
     },
   );
+
+  describe("when Firefox does not list data permissions", () => {
+    let stored;
+    let listed;
+    beforeEach(() => {
+      stored = {};
+      listed = false;
+      const onChanged = event();
+      browser.permissions.getAll.mockImplementation(async () => ({
+        permissions: ["storage"],
+        origins: [],
+        ...(listed ? { data_collection: [...granted] } : {}),
+      }));
+      browser.storage = {
+        onChanged,
+        local: {
+          get: jest.fn(async (key) => (key in stored ? { [key]: stored[key] } : {})),
+          set: jest.fn(async (values) => {
+            const changes = Object.fromEntries(
+              Object.entries(values).map(([key, newValue]) => [key, { oldValue: stored[key], newValue }]),
+            );
+            Object.assign(stored, values);
+            onChanged.emit(changes, "local");
+          }),
+        },
+      };
+    });
+
+    test("nothing is granted before the user allows it", async () => {
+      expect(await hasFeaturePermission("counts")).toBe(false);
+      expect(await hasFeaturePermission("voting")).toBe(false);
+      await expect(
+        fetchWithCoreConsent("https://api.example/votes?videoId=abcdefghijk", {}, fetchImpl),
+      ).rejects.toThrow();
+      expect(fetchImpl).not.toHaveBeenCalled();
+    });
+
+    test("a granted request is remembered for exactly the requested categories", async () => {
+      const listener = jest.fn();
+      const unsubscribe = onDataPermissionsChanged(listener);
+      browser.permissions.request.mockResolvedValue(true);
+
+      expect(await requestFeaturePermission("voteOptIn")).toBe(true);
+      expect(await hasFeaturePermission("counts")).toBe(true);
+      expect(await hasFeaturePermission("voting")).toBe(true);
+      expect(await hasFeaturePermission("account")).toBe(false);
+      expect(listener).toHaveBeenCalledWith({ added: [...FEATURE_DATA_PERMISSIONS.voteOptIn], removed: [] });
+
+      expect(await requestFeaturePermission("account")).toBe(true);
+      expect(await hasFeaturePermission("voting")).toBe(true);
+      expect(listener).toHaveBeenLastCalledWith({ added: [...FEATURE_DATA_PERMISSIONS.account], removed: [] });
+      unsubscribe();
+      expect(browser.storage.onChanged.size()).toBe(0);
+    });
+
+    test("a grant is not remembered when the button did not name the data", async () => {
+      browser.permissions.request.mockResolvedValue(true);
+      expect(await requestFeaturePermission("account", { rememberUnlisted: false })).toBe(false);
+      expect(browser.storage.local.set).not.toHaveBeenCalled();
+    });
+
+    test("a declined request is not remembered", async () => {
+      expect(await requestFeaturePermission("counts")).toBe(false);
+      expect(browser.storage.local.set).not.toHaveBeenCalled();
+      expect(await hasFeaturePermission("counts")).toBe(false);
+    });
+
+    test("a grant that Firefox's list lacks stays withdrawn when the list is omitted again", async () => {
+      browser.permissions.request.mockResolvedValue(true);
+      await requestFeaturePermission("voteOptIn");
+      listed = true;
+      granted = ["websiteActivity", "websiteContent", "authenticationInfo"];
+      expect(await hasFeaturePermission("counts")).toBe(false);
+
+      listed = false;
+      expect(await hasFeaturePermission("counts")).toBe(false);
+      expect(await hasFeaturePermission("voting")).toBe(false);
+      expect(await hasFeaturePermission("likeCount")).toBe(true);
+      expect(await hasFeaturePermission("account")).toBe(false);
+      await expect(
+        fetchWithCoreConsent("https://api.example/votes?videoId=abcdefghijk", {}, fetchImpl),
+      ).rejects.toThrow();
+      expect(fetchImpl).not.toHaveBeenCalled();
+    });
+
+    test("a complete list leaves the remembered grants in place", async () => {
+      browser.permissions.request.mockResolvedValue(true);
+      await requestFeaturePermission("voteOptIn");
+      listed = true;
+      granted = [...allCategories];
+      expect(await hasFeaturePermission("counts")).toBe(true);
+      expect(browser.storage.local.set).toHaveBeenCalledTimes(1);
+      listed = false;
+      expect(await hasFeaturePermission("voting")).toBe(true);
+    });
+
+    test.each([true, false])("a reported removal is dropped while the list is available: %s", async (whileListed) => {
+      const unsubscribe = onDataPermissionsChanged(() => {});
+      browser.permissions.request.mockResolvedValue(true);
+      await requestFeaturePermission("voteOptIn");
+      listed = whileListed;
+      browser.permissions.onRemoved.emit({ data_collection: ["browsingActivity"] });
+      await flush();
+      listed = false;
+      expect(await hasFeaturePermission("counts")).toBe(false);
+      expect(await hasFeaturePermission("likeCount")).toBe(true);
+      unsubscribe();
+      expect(browser.permissions.onRemoved.size()).toBe(0);
+    });
+
+    test("overlapping grants are all kept", async () => {
+      browser.permissions.request.mockResolvedValue(true);
+      await Promise.all([requestFeaturePermission("voteOptIn"), requestFeaturePermission("account")]);
+      expect(await hasFeaturePermission("voteOptIn")).toBe(true);
+      expect(await hasFeaturePermission("account")).toBe(true);
+    });
+
+    test("no native prompt is expected", async () => {
+      await hasFeaturePermission("counts");
+      expect(expectsNativeDataPrompt()).toBe(false);
+      listed = true;
+      await hasFeaturePermission("counts");
+      expect(expectsNativeDataPrompt()).toBe(true);
+    });
+  });
+
+  test("a listed grant is not stored separately", async () => {
+    browser.storage = { local: { get: jest.fn(), set: jest.fn() } };
+    browser.permissions.request.mockImplementationOnce(async () => {
+      granted = [...FEATURE_DATA_PERMISSIONS.account];
+      return true;
+    });
+    expect(await requestFeaturePermission("account")).toBe(true);
+    expect(browser.storage.local.set).not.toHaveBeenCalled();
+  });
 
   test("like count is omitted until its own grant, independent of voting", async () => {
     const input = "https://api.example/votes?videoId=abcdefghijk&likeCount=100";

@@ -983,6 +983,9 @@
   "popup_signin_next_click": {
     "message": "Perlu satu klik lagi: pilih tombol masuk di bawah untuk meninjau izin akun Firefox dan melanjutkan."
   },
+  "popup_signin_permissions_enabled": {
+    "message": "Izin diaktifkan. Pilih tombol masuk lagi untuk melanjutkan."
+  },
   "changelog_firefox_intro_title": {
     "message": "Aturan privasi baru Firefox"
   },

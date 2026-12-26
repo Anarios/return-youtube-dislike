@@ -983,6 +983,9 @@
   "popup_signin_next_click": {
     "message": "Hace falta otro clic: selecciona abajo tu botón de inicio de sesión para revisar los permisos de cuenta de Firefox y continuar."
   },
+  "popup_signin_permissions_enabled": {
+    "message": "Los permisos están activados. Vuelve a seleccionar el botón de inicio de sesión para continuar."
+  },
   "changelog_firefox_intro_title": {
     "message": "Las nuevas reglas de privacidad de Firefox"
   },

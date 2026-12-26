@@ -22,6 +22,7 @@ describe("popup notice when likes and dislikes are not counted", () => {
     switchOn = false,
     privateBrowsing = false,
     toolbar = false,
+    listed = true,
   } = {}) {
     jest.resetModules();
     document.body.innerHTML = fs.readFileSync(path.join(__dirname, "../popup.html"), "utf8");
@@ -58,7 +59,7 @@ describe("popup notice when likes and dislikes are not counted", () => {
         },
       },
       permissions: {
-        getAll: jest.fn(async () => ({ data_collection: [...grants] })),
+        getAll: jest.fn(async () => (listed ? { data_collection: [...grants] } : { permissions: [] })),
         request: jest.fn(async ({ data_collection }) => {
           if (failRequest) throw new Error("prompt failed");
           if (decline) return false;
@@ -70,11 +71,53 @@ describe("popup notice when likes and dislikes are not counted", () => {
         onRemoved: { addListener: (listener) => removed.push(listener), removeListener: jest.fn() },
       },
     };
+    if (!listed) {
+      const stored = {};
+      browser.storage.local = {
+        get: jest.fn(async () => ({ ...stored })),
+        set: jest.fn(async (values) => Object.assign(stored, values)),
+      };
+    }
     require("./vote-status-popup").initVoteStatusPopup();
     await flush();
   }
 
-  afterEach(() => {
+  describe("when Firefox would answer without a prompt", () => {
+    test.each([true, false])("the button opens the consent page and grants nothing, toolbar %s", async (toolbar) => {
+      await open({ toolbar, listed: false });
+      const close = jest.spyOn(window, "close").mockImplementation(() => {});
+      action().click();
+      await flush();
+      expect(chrome.tabs.create.mock.calls).toEqual([
+        [{ url: "moz-extension://fixture/consent.html?feature=voteOptIn", active: true }],
+      ]);
+      expect(browser.permissions.request).not.toHaveBeenCalled();
+      expect(browser.storage.local.set).not.toHaveBeenCalled();
+      expect(browser.runtime.sendMessage).not.toHaveBeenCalled();
+      expect(close).toHaveBeenCalledTimes(toolbar ? 1 : 0);
+      expect(card().hidden).toBe(false);
+    });
+
+    test("a consent page that cannot open leaves the popup usable and withdraws the switch intent", async () => {
+      await open({ toolbar: true, listed: false, switchOn: true });
+      const close = jest.spyOn(window, "close").mockImplementation(() => {});
+      chrome.tabs.create.mockRejectedValueOnce(new Error("Tab could not open"));
+      action().click();
+      await flush();
+      expect(chrome.runtime.sendMessage.mock.calls).toEqual([
+        [{ message: "ryd_vote_switch_on_grant" }],
+        [{ message: "ryd_vote_switch_on_grant", withdraw: true }],
+      ]);
+      expect(result().textContent).toBe("consent_error_status");
+      expect(close).not.toHaveBeenCalled();
+      action().click();
+      await flush();
+      expect(close).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  afterEach(async () => {
+    await flush();
     jest.restoreAllMocks();
     history.replaceState({}, "", "/");
     delete global.browser;

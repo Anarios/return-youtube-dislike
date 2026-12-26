@@ -983,6 +983,9 @@
   "popup_signin_next_click": {
     "message": "Je potrebné ešte jedno kliknutie: nižšie zvoľte prihlasovacie tlačidlo, skontrolujte oprávnenia účtu vo Firefoxe a pokračujte."
   },
+  "popup_signin_permissions_enabled": {
+    "message": "Oprávnenia sú povolené. Ak chcete pokračovať, znova zvoľte prihlasovacie tlačidlo."
+  },
   "changelog_firefox_intro_title": {
     "message": "Nové pravidlá súkromia vo Firefoxe"
   },

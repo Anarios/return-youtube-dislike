@@ -1,5 +1,6 @@
 import {
   consentApi,
+  expectsNativeDataPrompt,
   hasFeaturePermission,
   onDataPermissionsChanged,
   requestFeaturePermission,
@@ -47,7 +48,7 @@ function initCountsConsentPopup({ beforeShow = () => {} } = {}) {
     allow.disabled = true;
     dismiss.disabled = true;
     status.textContent = message("consent_prompt_status");
-    closeToolbarPopup();
+    if (expectsNativeDataPrompt()) closeToolbarPopup();
     void (async () => {
       try {
         const granted = await request;
