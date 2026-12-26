@@ -203,6 +203,12 @@
   "tooltipPercentageModeHover": {
     "message": "悬停时使用自定义百分比显示。"
   },
+  "tooltipEstimate": {
+    "message": "$1（估算）"
+  },
+  "tooltipArchivedCount": {
+    "message": "2022 年初的真实数量：$1 个赞，$2 个踩"
+  },
   "version30installed": {
     "message": "已安装版本 __RYD_VERSION__"
   },

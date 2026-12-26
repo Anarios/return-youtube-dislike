@@ -224,6 +224,12 @@
   "tooltipPercentageModeHover": {
     "message": "Use custom percentage display on hover."
   },
+  "tooltipEstimate": {
+    "message": "$1 (estimate)"
+  },
+  "tooltipArchivedCount": {
+    "message": "Real count from early 2022: $1 likes, $2 dislikes"
+  },
   "version30installed": {
     "message": "Version __RYD_VERSION__ installed"
   },

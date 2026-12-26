@@ -63,6 +63,8 @@ export default {
       method: "요청 메소드: ",
       headers: "헤더: ",
       response: "응답: ",
+      archivedCounts:
+        "2022년 초에 유튜브에서 마지막으로 기록한 좋아요 수와 싫어요 수입니다. 기록이 없으면 두 필드는 응답에서 생략됩니다.",
       error1:
         '유효하지 않은 유튜브 ID는 상태 코드 404 "Not Found"를 리턴합니다',
       error2: '잘못된 포멧의 유튜브 ID는 400 "Bad Request"를 리턴합니다',

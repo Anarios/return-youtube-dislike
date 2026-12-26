@@ -448,6 +448,35 @@ test.each([
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 
+test.each([
+  [
+    "both counts",
+    { archivedLikes: 9800, archivedDislikes: 120 },
+    { likes: 9800, dislikes: 120, videoId: "abcdefghijk" },
+  ],
+  ["real zeros", { archivedLikes: 0, archivedDislikes: 0 }, { likes: 0, dislikes: 0, videoId: "abcdefghijk" }],
+  ["no counts", {}, null],
+  ["only likes", { archivedLikes: 9800 }, null],
+  ["only dislikes", { archivedDislikes: 120 }, null],
+  ["a null count", { archivedLikes: 9800, archivedDislikes: null }, null],
+  ["a text count", { archivedLikes: "9800", archivedDislikes: 120 }, null],
+  ["a negative count", { archivedLikes: 9800, archivedDislikes: -1 }, null],
+])("keeps the count from early 2022 only when it is complete: %s", async (_name, fields, expected) => {
+  fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ dislikes: 65, likes: 35, ...fields }) });
+  const testState = {
+    dislikes: 0,
+    likes: 0,
+    archivedCount: { likes: 1, dislikes: 1 },
+    previousState: "NEUTRAL_STATE",
+    videoId: null,
+  };
+
+  await expect(setState(testState)).resolves.toBe(true);
+
+  expect(testState.archivedCount).toEqual(expected);
+  expect(testState).toMatchObject({ dislikes: 65, likes: 35 });
+});
+
 test.each([0, 100])("reads the current native count at render time with API likes=%s", async (apiLikes) => {
   const pending = deferred();
   fetch.mockReturnValueOnce(pending.promise);

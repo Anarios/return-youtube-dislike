@@ -62,6 +62,8 @@ export default {
       method: "Phương thức Truy vấn: ",
       headers: "Phần đầu: ",
       response: "Phản hồi: ",
+      archivedCounts:
+        "Số lượt thích và không thích cuối cùng được ghi lại từ YouTube vào đầu năm 2022. Nếu không có dữ liệu, hai trường này sẽ không xuất hiện trong phản hồi.",
       error1: 'Nếu ID không tồn tại, mã trạng thái 404 "Không Tìm thấy" sẽ được trả về"',
       error2:
         'Nếu ID có định dạng không hợp lệ, mã trạng thái 400 "Yêu cầu Không hợp lệ" sẽ được trả về',

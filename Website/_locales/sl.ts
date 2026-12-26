@@ -60,6 +60,8 @@ export default {
       method: "Metoda zahteve: ",
       headers: "Glave: ",
       response: "Odgovor: ",
+      archivedCounts:
+        "Zadnje število všečkov in nevšečkov, zabeleženo z YouTuba v začetku leta 2022. Če podatkov ni, polj v odgovoru ni.",
       error1: "Neveljaven ID videa na YouTubu vrne statusno kodo 404 »Not Found«",
       error2: "Napačno oblikovan ID videa na YouTubu vrne 400 »Bad Request«",
     },

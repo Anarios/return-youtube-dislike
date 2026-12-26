@@ -203,6 +203,12 @@
   "tooltipPercentageModeHover": {
     "message": "Χρήση προσαρμοσμένης εμφάνισης ποσοστού κατά την αιώρηση."
   },
+  "tooltipEstimate": {
+    "message": "$1 (εκτίμηση)"
+  },
+  "tooltipArchivedCount": {
+    "message": "Πραγματικός αριθμός από τις αρχές του 2022: $1 likes, $2 dislikes"
+  },
   "version30installed": {
     "message": "Εκδοση __RYD_VERSION__ εγκαταστάθηκε"
   },

@@ -61,6 +61,8 @@ export default {
       method: "Spôsob žiadosti: ",
       headers: "Hlavičky: ",
       response: "Odpoveď: ",
+      archivedCounts:
+        "Posledné počty označení „Páči sa mi“ a „Nepáči sa mi“ zaznamenané z YouTube začiatkom roka 2022. Ak žiadne nie sú, polia v odpovedi chýbajú.",
       error1: 'Neplatné YouTube ID vráti stavový kód 404 "Not Found"',
       error2: 'Nesprávne formátované YouTube ID vráti stavový kód 400 "Bad Request"',
     },

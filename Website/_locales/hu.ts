@@ -66,6 +66,8 @@ export default {
             method: 'Lekérés Method: ',
             headers: 'Header: ',
             response: 'Válasz: ',
+            archivedCounts:
+                'A YouTube-ról 2022 elején rögzített utolsó like- és dislike-számok. Ha nincs ilyen adat, a két mező hiányzik a válaszból.',
             error1: 'Nem létező YouTube ID esetén 404 "Not Found" válasz érkezik.',
             error2: 'Rossz formátumú YouTube ID esetén 400 "Bad Request" választ küldünk.',
         },

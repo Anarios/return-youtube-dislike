@@ -62,6 +62,8 @@ export default {
       method: "Metode Request: ",
       headers: "Header: ",
       response: "Respon: ",
+      archivedCounts:
+        "Jumlah suka dan tidak suka terakhir yang tercatat dari YouTube pada awal 2022. Jika tidak ada, kedua kolom ini tidak disertakan dalam respons.",
       error1: 'Akan muncul kode status 404 "Not Found" jika Youtube id tidak ditemukan',
       error2:
         'Akan muncul kode status 400 "Bad Request" jika Youtube id memiliki format yang salah',

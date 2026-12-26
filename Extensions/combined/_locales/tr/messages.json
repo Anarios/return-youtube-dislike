@@ -224,6 +224,12 @@
   "tooltipPercentageModeHover": {
     "message": "Üzerine gelindiğinde özel yüzde gösterimi kullanın."
   },
+  "tooltipEstimate": {
+    "message": "$1 (tahmini)"
+  },
+  "tooltipArchivedCount": {
+    "message": "2022 başındaki gerçek sayı: $1 beğeni, $2 beğenmeme"
+  },
   "version30installed": {
     "message": "__RYD_VERSION__ sürümü yüklendi"
   },

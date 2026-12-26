@@ -1,46 +1,7 @@
 /** @jest-environment jsdom */
 
-import { readFileSync } from "fs";
-import { join } from "path";
+import { runContentScript } from "./content-script-fixture";
 import * as initializationCycle from "./initialization-cycle";
-
-// Load the ESM compiler through Node while the fixture runs in Jest's CommonJS environment.
-const { transformSync } = process.getBuiltinModule("node:module").createRequire(__filename)("@babel/core");
-const source = readFileSync(join(__dirname, "../ryd.content-script.js"), "utf8");
-const executable = transformSync(source, {
-  babelrc: false,
-  configFile: false,
-  plugins: [
-    ({ types }) => ({
-      visitor: {
-        ImportDeclaration(path) {
-          const bindings = path.node.specifiers.map(({ imported, local }) =>
-            types.objectProperty(imported, local, false, imported.name === local.name),
-          );
-          path.replaceWith(
-            types.variableDeclaration("const", [
-              types.variableDeclarator(
-                types.objectPattern(bindings),
-                types.memberExpression(types.identifier("dependencies"), path.node.source, true),
-              ),
-            ]),
-          );
-        },
-      },
-    }),
-  ],
-}).code;
-const execute = new Function(
-  "dependencies",
-  "window",
-  "document",
-  "setInterval",
-  "clearInterval",
-  "setTimeout",
-  "clearTimeout",
-  "__RYD_LIVE_TEST_BUILD__",
-  `return (async () => { ${executable} })();`,
-);
 
 function harness(
   privateContext,
@@ -71,7 +32,7 @@ function harness(
     nativeLikeButton,
     ready: !shortsNoDislike,
   };
-  const storedData = { likes: 0, dislikes: 0, videoId: null, previousState: "NEUTRAL_STATE" };
+  const storedData = { likes: 0, dislikes: 0, archivedCount: null, videoId: null, previousState: "NEUTRAL_STATE" };
   const storage = { onChanged: { addListener: jest.fn() } };
   const state = {
     NEUTRAL_STATE: "NEUTRAL_STATE",
@@ -88,7 +49,12 @@ function harness(
     isShorts: () => shorts,
     restoreCurrentState: jest.fn(() => true),
     setInitialState: jest.fn(async () => {
-      Object.assign(storedData, { likes: 100, dislikes: 10, videoId: "abcdefghijk" });
+      Object.assign(storedData, {
+        likes: 100,
+        dislikes: 10,
+        archivedCount: { likes: 90, dislikes: 5 },
+        videoId: "abcdefghijk",
+      });
       return true;
     }),
   };
@@ -170,7 +136,8 @@ function harness(
       pageOfferEndedListeners.forEach((listener) => listener());
     },
     permissionsChanged: (change) => permissionsChanged?.(change),
-    run: () => execute(dependencies, pageWindow, page, setInterval, clearInterval, setTimeout, clearTimeout, false),
+    run: () =>
+      runContentScript(dependencies, pageWindow, page, setInterval, clearInterval, setTimeout, clearTimeout, false),
     state,
     storage,
   };
@@ -231,7 +198,13 @@ test.each(["pagehide", "yt-navigate-start"])("clears private document count stat
   requests.clearVoteDataRequestCache.mockClear();
   (eventName === "pagehide" ? context.pageWindow : context.page).dispatchEvent(new Event(eventName));
   expect(requests.clearVoteDataRequestCache).toHaveBeenCalled();
-  expect(context.state.storedData).toEqual({ likes: 0, dislikes: 0, previousState: "NEUTRAL_STATE", videoId: null });
+  expect(context.state.storedData).toEqual({
+    likes: 0,
+    dislikes: 0,
+    archivedCount: null,
+    previousState: "NEUTRAL_STATE",
+    videoId: null,
+  });
   expect(context.state.clearRenderedVoteState).toHaveBeenCalled();
 });
 
@@ -402,7 +375,13 @@ test.each([false, true])(
     context.permissionsChanged({ added: [], removed: ["browsingActivity"] });
     await flush();
     expect(context.state.clearRenderedVoteState).toHaveBeenCalled();
-    expect(context.state.storedData).toEqual({ likes: 0, dislikes: 0, previousState: "NEUTRAL_STATE", videoId: null });
+    expect(context.state.storedData).toEqual({
+      likes: 0,
+      dislikes: 0,
+      archivedCount: null,
+      previousState: "NEUTRAL_STATE",
+      videoId: null,
+    });
     expect(context.dependencies["./src/events"].setCountPermissionAvailable).toHaveBeenLastCalledWith(false);
     jest.advanceTimersByTime(5000);
     await flush();

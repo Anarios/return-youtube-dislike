@@ -203,6 +203,12 @@
   "tooltipPercentageModeHover": {
     "message": "ホバー時にカスタムのパーセント表示を使用します。"
   },
+  "tooltipEstimate": {
+    "message": "$1（推定）"
+  },
+  "tooltipArchivedCount": {
+    "message": "2022年初めの実際の数: 高評価 $1、低評価 $2"
+  },
   "version30installed": {
     "message": "バージョン __RYD_VERSION__ がインストールされました。"
   },

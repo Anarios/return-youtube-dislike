@@ -203,6 +203,12 @@
   "tooltipPercentageModeHover": {
     "message": "Använd anpassad procentvisning vid hovring."
   },
+  "tooltipEstimate": {
+    "message": "$1 (uppskattning)"
+  },
+  "tooltipArchivedCount": {
+    "message": "Verkligt antal från början av 2022: $1 gilla, $2 ogilla"
+  },
   "version30installed": {
     "message": "Version __RYD_VERSION__ installerad"
   },

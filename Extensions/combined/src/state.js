@@ -477,6 +477,13 @@ function displayError(error, videoId = getVideoId(window.location.href)) {
   return true;
 }
 
+function readArchivedCount({ archivedLikes, archivedDislikes }, videoId) {
+  const isCount = (value) => Number.isSafeInteger(value) && value >= 0;
+  return isCount(archivedLikes) && isCount(archivedDislikes)
+    ? { likes: archivedLikes, dislikes: archivedDislikes, videoId }
+    : null;
+}
+
 async function setState(storedData) {
   if (typeof window !== "undefined") {
     window.__rydSetStateCalls = (window.__rydSetStateCalls || 0) + 1;
@@ -534,6 +541,7 @@ async function setState(storedData) {
   // render the cached state into the hydrated controls without refetching.
   storedData.dislikes = parseInt(response.dislikes);
   storedData.likes = parseInt(response.likes);
+  storedData.archivedCount = readArchivedCount(response, videoId);
   storedData.videoId = videoId;
   return processResponse(response, storedData);
 }

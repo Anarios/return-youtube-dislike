@@ -61,6 +61,8 @@ export default {
       method: "Anfrage Methoden: ",
       headers: "Header: ",
       response: "Antwort: ",
+      archivedCounts:
+        "Die letzten Like- und Dislike-Zahlen, die Anfang 2022 von YouTube erfasst wurden. Gibt es keine, fehlen die Felder in der Antwort.",
       error1: 'Eine ungültige YouTube-ID liefert den Statuscode 404 "Not Found"',
       error2: 'Eine falsch formatierte YouTube-ID liefert den Statuscode 400 "Bad Request"',
     },

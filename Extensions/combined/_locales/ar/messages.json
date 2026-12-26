@@ -224,6 +224,12 @@
   "tooltipPercentageModeHover": {
     "message": "استخدام عرض مخصّص للنسبة المئوية عند التمرير."
   },
+  "tooltipEstimate": {
+    "message": "$1 (تقدير)"
+  },
+  "tooltipArchivedCount": {
+    "message": "العدد الحقيقي من أوائل 2022: الإعجابات $1، عدم الإعجاب $2"
+  },
   "version30installed": {
     "message": "تم تثبيت الإصدار __RYD_VERSION__"
   },
