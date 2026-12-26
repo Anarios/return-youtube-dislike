@@ -7,7 +7,13 @@ const { LiveBuildMarkerPlugin, createLiveBuildId } = require("./webpack.live-bui
 
 const extensionVersion = (process.env.npm_package_version || require("./package.json").version).replace("-", ".");
 const entries = ["ryd.content-script", "ryd.background", "popup", "ryd.changelog", "consent"];
-const discussionSharedMessageKeys = new Set(["paidFeaturesWhy"]);
+const discussionSharedMessageKeys = new Set([
+  "membershipRefresh_action",
+  "membershipRefresh_hint",
+  "paidFeaturesWhy",
+  "signInEnded_action",
+  "signInEnded_message",
+]);
 
 const ignorePatterns = [
   "**/manifest-**",

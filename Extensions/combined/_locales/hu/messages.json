@@ -69,7 +69,7 @@
     "message": "Számformátum:"
   },
   "patreonLoggedOutMessage": {
-    "message": "Prémium funkciók Patreon‑támogatóknak érhetők el"
+    "message": "A Commenter tagok RYD-hozzászólásokat írhatnak. A Premium tagok videóelemzéseket is kapnak."
   },
   "patreonLogin": {
     "message": "Bejelentkezés Patreonnal"
@@ -338,14 +338,8 @@
   "premiumAnalytics_loading": {
     "message": "Elemzések betöltése…"
   },
-  "premiumAnalytics_errorReauth": {
-    "message": "Az elemzések feloldásához engedélyezze újra a Patreont."
-  },
   "premiumAnalytics_errorInactive": {
-    "message": "A prémium elemzések az aktív Patreon-támogatók számára érhetők el."
-  },
-  "premiumAnalytics_errorSession": {
-    "message": "A munkamenet lejárt. Jelentkezzen be újra a Patreonnal."
+    "message": "Ehhez a fiókhoz nem találtunk Premium tagságot. Most csatlakozott vagy váltott magasabb szintre? Ellenőrizze újra a tagságát a bővítmény ablakában."
   },
   "premiumAnalytics_errorBackend": {
     "message": "Az elemzőszolgáltatás jelenleg nem elérhető."
@@ -418,9 +412,6 @@
   },
   "premiumTeaser_statusError": {
     "message": "A nemtetszés-adatok betöltése most nem sikerült. Próbálja meg újratölteni az oldalt."
-  },
-  "premiumTierNotice_message": {
-    "message": "A Patreon tagságod nem tartalmazza a Premium szintet. Frissítsd a támogatásodat, hogy elérd a fejlett videóanalitikát."
   },
   "changelog_cta_primary": {
     "message": "Frissítés a Patreonon"
@@ -980,9 +971,6 @@
   "consent_voter_timing": {
     "message": "A szavazási azonosítódat csak szavazáskor vagy reagáláskor küldjük el. A saját hozzászólásreakcióidat ezen az eszközön jegyezzük meg."
   },
-  "popup_saved_account_unverified": {
-    "message": "Nem sikerült ellenőrizni a mentett fiókodat. Nyisd meg újra a felugró ablakot az újabb próbálkozáshoz."
-  },
   "popup_signin_next_click": {
     "message": "Még egy kattintás szükséges: alább válaszd ki a bejelentkezési gombot a Firefox fiókengedélyeinek áttekintéséhez és a folytatáshoz."
   },
@@ -1036,5 +1024,26 @@
   },
   "data_consent_scope": {
     "message": "Az RYD csak a YouTube-on működik. Az engedélyezéssel nem kap hozzáférést egyetlen más webhelyhez sem."
+  },
+  "signInEnded_message": {
+    "message": "A bejelentkezése lejárt. A folytatáshoz jelentkezzen be újra."
+  },
+  "signInEnded_action": {
+    "message": "Bejelentkezés újra"
+  },
+  "membershipRefresh_hint": {
+    "message": "Már csatlakozott vagy magasabb szintre váltott?"
+  },
+  "membershipRefresh_action": {
+    "message": "Tagság újbóli ellenőrzése"
+  },
+  "memberships_link": {
+    "message": "Tagságok megtekintése"
+  },
+  "discussion_suspended": {
+    "message": "A hozzászólási lehetőségét felfüggesztettük. Olvasni és reagálni továbbra is tud."
+  },
+  "discussion_hiddenByModerator": {
+    "message": "Moderátor elrejtette"
   }
 }

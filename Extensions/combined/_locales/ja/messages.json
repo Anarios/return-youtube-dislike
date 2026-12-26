@@ -69,7 +69,7 @@
     "message": "数値形式："
   },
   "patreonLoggedOutMessage": {
-    "message": "Premium 機能は Patreon 支援者向けに提供されています。"
+    "message": "Commenter メンバーは RYD コメントを投稿できます。Premium メンバーは動画の分析も利用できます。"
   },
   "patreonLogin": {
     "message": "Patreon でログイン"
@@ -338,14 +338,8 @@
   "premiumAnalytics_loading": {
     "message": "インサイトを読み込み中…"
   },
-  "premiumAnalytics_errorReauth": {
-    "message": "分析を有効にするには Patreon の認証を再実行してください。"
-  },
   "premiumAnalytics_errorInactive": {
-    "message": "Premium 分析はアクティブな Patreon 支援者が利用できます。"
-  },
-  "premiumAnalytics_errorSession": {
-    "message": "セッションの有効期限が切れました。Patreon で再ログインしてください。"
+    "message": "このアカウントの Premium メンバーシップが見つかりませんでした。加入またはアップグレードした直後ですか？拡張機能のポップアップでメンバーシップを再確認してください。"
   },
   "premiumAnalytics_errorBackend": {
     "message": "分析バックエンドは現在利用できません。"
@@ -418,9 +412,6 @@
   },
   "premiumTeaser_statusError": {
     "message": "低評価データを読み込めませんでした。ページを更新してください。"
-  },
-  "premiumTierNotice_message": {
-    "message": "ご利用中の Patreon メンバーシップには Premium プランが含まれていません。上位プランにアップグレードすると、高度な動画分析を利用できます。"
   },
   "changelog_cta_primary": {
     "message": "Patreon でアップグレードする"
@@ -980,9 +971,6 @@
   "consent_voter_timing": {
     "message": "投票 ID は投票やリアクションを行ったときにのみ送信します。コメントに対するあなたのリアクションは、この端末に記憶されます。"
   },
-  "popup_saved_account_unverified": {
-    "message": "保存済みのアカウントを確認できませんでした。ポップアップを開き直して、もう一度お試しください。"
-  },
   "popup_signin_next_click": {
     "message": "もう一度クリックする必要があります。下のログインボタンを選択し、Firefox のアカウント権限を確認して続行してください。"
   },
@@ -1036,5 +1024,26 @@
   },
   "data_consent_scope": {
     "message": "RYD は YouTube でのみ動作します。許可しても、RYD が他のウェブサイトにアクセスできるようになることはありません。"
+  },
+  "signInEnded_message": {
+    "message": "ログインの有効期限が切れました。続けるには再度ログインしてください。"
+  },
+  "signInEnded_action": {
+    "message": "再度ログイン"
+  },
+  "membershipRefresh_hint": {
+    "message": "すでに加入またはアップグレードしましたか？"
+  },
+  "membershipRefresh_action": {
+    "message": "メンバーシップを再確認"
+  },
+  "memberships_link": {
+    "message": "メンバーシップを見る"
+  },
+  "discussion_suspended": {
+    "message": "コメントの投稿は停止されています。閲覧とリアクションは引き続き可能です。"
+  },
+  "discussion_hiddenByModerator": {
+    "message": "モデレーターにより非表示"
   }
 }

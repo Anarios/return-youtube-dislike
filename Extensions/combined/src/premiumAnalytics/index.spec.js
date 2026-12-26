@@ -661,8 +661,8 @@ describe("premiumAnalytics", () => {
   });
 
   it.each([
-    [401, "invalid_session", "premiumAnalytics_errorSession"],
-    [409, "session_upgrade_required", "premiumAnalytics_errorReauth"],
+    [401, "invalid_session", "signInEnded_message"],
+    [409, "session_upgrade_required", "signInEnded_message"],
     [null, null, "premiumAnalytics_errorNetwork"],
   ])("handles a failed retry with status %j through the usual error path", async (status, error, message) => {
     jest.useFakeTimers();
@@ -691,6 +691,33 @@ describe("premiumAnalytics", () => {
     } finally {
       logError.mockRestore();
       jest.useRealTimers();
+    }
+  });
+
+  it.each([
+    [401, "session_expired"],
+    [401, "invalid_session"],
+    [409, "session_upgrade_required"],
+  ])("reports a session rejected with %i %s once and never sends it again", async (status, error) => {
+    mockSafeJson.mockResolvedValue({ error });
+    fetch.mockResolvedValue(errorResponse(status, error));
+    const token = analyticsState.sessionToken;
+    const sendMessage = jest.fn();
+    const originalChrome = global.chrome;
+    global.chrome = { ...originalChrome, runtime: { ...originalChrome?.runtime, sendMessage } };
+    try {
+      requestAnalytics();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(sendMessage.mock.calls.map(([request]) => request)).toEqual([
+        { message: "patreon_session_rejected", sessionToken: token },
+      ]);
+      analyticsState.currentVideoId = "othervideo1";
+      requestAnalytics();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(mockSetFooterMessage).toHaveBeenLastCalledWith(getMessage("signInEnded_message"));
+    } finally {
+      global.chrome = originalChrome;
     }
   });
 

@@ -69,7 +69,7 @@
     "message": "Format numérique:"
   },
   "patreonLoggedOutMessage": {
-    "message": "Fonctionnalités premium disponibles pour les mécènes sur Patreon"
+    "message": "Les membres Commenter peuvent publier des commentaires RYD. Les membres Premium ont aussi accès aux analyses vidéo."
   },
   "patreonLogin": {
     "message": "Se connecter avec Patreon"
@@ -359,14 +359,8 @@
   "premiumAnalytics_loading": {
     "message": "Chargement des analyses…"
   },
-  "premiumAnalytics_errorReauth": {
-    "message": "Veuillez réautoriser Patreon pour débloquer les analyses."
-  },
   "premiumAnalytics_errorInactive": {
-    "message": "Les analyses premium sont disponibles pour les soutiens Patreon actifs."
-  },
-  "premiumAnalytics_errorSession": {
-    "message": "Session expirée. Connectez-vous de nouveau avec Patreon."
+    "message": "Aucun abonnement Premium n’a été trouvé pour ce compte. Vous venez de vous abonner ou de changer de niveau ? Vérifiez à nouveau votre abonnement dans la fenêtre de l’extension."
   },
   "premiumAnalytics_errorBackend": {
     "message": "Le service d’analyses est actuellement indisponible."
@@ -439,9 +433,6 @@
   },
   "premiumTeaser_statusError": {
     "message": "Impossible de charger les données de Je n’aime pas pour le moment. Veuillez recharger la page."
-  },
-  "premiumTierNotice_message": {
-    "message": "Votre adhésion Patreon n’inclut pas le niveau Premium. Améliorez votre soutien pour débloquer les analyses vidéo avancées."
   },
   "changelog_cta_primary": {
     "message": "Passer à Patreon Premium"
@@ -980,9 +971,6 @@
   "consent_voter_timing": {
     "message": "Votre identifiant de vote n’est envoyé que lorsque vous votez ou réagissez. Vos propres réactions aux commentaires sont mémorisées sur cet appareil."
   },
-  "popup_saved_account_unverified": {
-    "message": "Impossible de vérifier votre compte enregistré. Rouvrez la fenêtre de l’extension pour réessayer."
-  },
   "popup_signin_next_click": {
     "message": "Un clic supplémentaire est nécessaire : sélectionnez votre bouton de connexion ci-dessous pour examiner les autorisations de compte de Firefox et continuer."
   },
@@ -1036,5 +1024,26 @@
   },
   "data_consent_scope": {
     "message": "RYD ne fonctionne que sur YouTube. L’autoriser ne lui donne accès à aucun autre site web."
+  },
+  "signInEnded_message": {
+    "message": "Votre connexion a expiré. Reconnectez-vous pour continuer."
+  },
+  "signInEnded_action": {
+    "message": "Se reconnecter"
+  },
+  "membershipRefresh_hint": {
+    "message": "Déjà abonné ou passé au niveau supérieur ?"
+  },
+  "membershipRefresh_action": {
+    "message": "Revérifier l’abonnement"
+  },
+  "memberships_link": {
+    "message": "Voir les abonnements"
+  },
+  "discussion_suspended": {
+    "message": "Votre accès aux commentaires est suspendu. Vous pouvez toujours lire et réagir."
+  },
+  "discussion_hiddenByModerator": {
+    "message": "Masqué par la modération"
   }
 }

@@ -69,7 +69,7 @@
     "message": "數字格式:"
   },
   "patreonLoggedOutMessage": {
-    "message": "Patreon 贊助者可使用進階功能"
+    "message": "Commenter 會員可以發表 RYD 留言。Premium 會員還可以查看影片分析。"
   },
   "patreonLogin": {
     "message": "使用 Patreon 登入"
@@ -338,14 +338,8 @@
   "premiumAnalytics_loading": {
     "message": "正在載入洞察…"
   },
-  "premiumAnalytics_errorReauth": {
-    "message": "請重新授權 Patreon 以解鎖分析功能。"
-  },
   "premiumAnalytics_errorInactive": {
-    "message": "進階分析僅提供給活躍的 Patreon 贊助者。"
-  },
-  "premiumAnalytics_errorSession": {
-    "message": "工作階段已過期，請再次使用 Patreon 登入。"
+    "message": "找不到此帳號的 Premium 會員資格。剛剛加入或升級？請在擴充功能彈出視窗中重新檢查會員資格。"
   },
   "premiumAnalytics_errorBackend": {
     "message": "分析後端目前無法使用。"
@@ -418,9 +412,6 @@
   },
   "premiumTeaser_statusError": {
     "message": "目前無法載入不喜歡資料，請嘗試重新整理頁面。"
-  },
-  "premiumTierNotice_message": {
-    "message": "您的 Patreon 會員資格未包含 Premium 等級。升級贊助即可解鎖進階影片分析功能。"
   },
   "changelog_cta_primary": {
     "message": "在 Patreon 上升級"
@@ -980,9 +971,6 @@
   "consent_voter_timing": {
     "message": "僅在您投票或回應時傳送投票 ID。您自己的留言反應會記錄在此裝置上。"
   },
-  "popup_saved_account_unverified": {
-    "message": "無法驗證您儲存的帳號。請重新開啟彈出視窗再試一次。"
-  },
   "popup_signin_next_click": {
     "message": "還需要點擊一次：請選擇下方的登入按鈕，檢視 Firefox 的帳號權限並繼續。"
   },
@@ -1036,5 +1024,26 @@
   },
   "data_consent_scope": {
     "message": "RYD 只在 YouTube 上運作。允許後，它也不會取得任何其他網站的存取權限。"
+  },
+  "signInEnded_message": {
+    "message": "您的登入已過期。請重新登入以繼續。"
+  },
+  "signInEnded_action": {
+    "message": "重新登入"
+  },
+  "membershipRefresh_hint": {
+    "message": "已經加入或升級？"
+  },
+  "membershipRefresh_action": {
+    "message": "重新檢查會員資格"
+  },
+  "memberships_link": {
+    "message": "查看會員等級"
+  },
+  "discussion_suspended": {
+    "message": "您的留言權限已被暫停。您仍可閱讀和表達反應。"
+  },
+  "discussion_hiddenByModerator": {
+    "message": "已由管理員隱藏"
   }
 }
