@@ -117,10 +117,10 @@ describe("premiumAnalytics.rawCounts", () => {
     expect(readCounts()).toEqual({ likes: "—", dislikes: "—", status: "" });
   });
 
-  it("uses existing aggregate fields when raw fields are absent", async () => {
+  it("shows a dash instead of other counts when raw fields are absent", async () => {
     requestVoteData.mockResolvedValue({ rawLikes: null, likes: 42, dislikes: 3 });
     await loadRawCounts(VIDEO_A);
-    expect(readCounts()).toEqual({ likes: "42", dislikes: "3", status: "" });
+    expect(readCounts()).toEqual({ likes: "—", dislikes: "—", status: "" });
   });
 
   it.each([undefined, null, NaN, Infinity, -1, "17"])("shows placeholders for invalid count %p", async (value) => {

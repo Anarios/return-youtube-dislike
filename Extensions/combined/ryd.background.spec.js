@@ -112,7 +112,7 @@ describe("background account consent lifecycle", () => {
       storage: {
         sync: {
           get: jest.fn((keys, callback) => {
-            if (Array.isArray(keys) && keys.length === 2 && keys.includes("patreonSessionToken")) callback({});
+            if (Array.isArray(keys) && keys.includes("patreonUser")) callback({});
           }),
           set: jest.fn((data, callback) => callback?.()),
           remove: jest.fn((keys, callback) => callback?.()),
@@ -1090,11 +1090,7 @@ describe("background account consent lifecycle", () => {
       hidePremiumTeaser: true,
     });
     expect(response).toHaveBeenCalledWith({ success: true });
-    expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(
-      1,
-      { message: "patreon_status_changed", authenticated: false, user: null, sessionToken: null },
-      expect.any(Function),
-    );
+    expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(1, endedStatus, expect.any(Function));
 
     messageListener({ message: "patreon_session_invalid", sessionToken: "old-token" }, popupSender, jest.fn());
     await flushPromises();
@@ -1122,16 +1118,17 @@ describe("background account consent lifecycle", () => {
     );
   });
 
-  test("clears a suspended credential when verification confirms expiry", async () => {
+  test("remembers an expired member for one-click sign-in and keeps the visibility preference", async () => {
     const stored = {
-      patreonAuthenticated: false,
-      patreonUser: { fullName: "Expired" },
+      patreonAuthenticated: true,
+      patreonUser: { fullName: "Expired", membershipTier: "premium", hasActiveMembership: true },
       patreonSessionToken: "expired-token",
       hidePremiumTeaser: true,
     };
+    const saved = { ...stored };
     chrome.storage.sync.get.mockImplementation((keys, callback) => callback(stored));
-    chrome.storage.sync.remove.mockImplementation((keys, callback) => {
-      for (const key of keys) delete stored[key];
+    chrome.storage.sync.set.mockImplementation((data, callback) => {
+      Object.assign(stored, data);
       callback();
     });
 
@@ -1139,13 +1136,140 @@ describe("background account consent lifecycle", () => {
     messageListener({ message: "patreon_session_expired", sessionToken: "expired-token" }, popupSender, response);
     await flushPromises();
 
-    expect(stored).toEqual({ hidePremiumTeaser: true });
+    expect(stored).toEqual({ ...saved, patreonAuthenticated: false });
+    expect(chrome.storage.sync.remove).not.toHaveBeenCalled();
     expect(response).toHaveBeenCalledWith({ success: true });
-    expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(
-      1,
-      { message: "patreon_status_changed", authenticated: false, user: null, sessionToken: null },
+    expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(1, endedStatus, expect.any(Function));
+  });
+
+  const endedStatus = {
+    message: "patreon_status_changed",
+    authenticated: false,
+    user: null,
+    sessionToken: null,
+    signInEnded: true,
+  };
+
+  function statusBroadcasts() {
+    return chrome.tabs.sendMessage.mock.calls
+      .map(([, message]) => message)
+      .filter(({ message }) => message === "patreon_status_changed");
+  }
+
+  function storeAccount(account) {
+    const stored = { ...account };
+    chrome.storage.sync.get.mockImplementation((keys, callback) => callback(stored));
+    chrome.storage.sync.set.mockImplementation((data, callback) => {
+      Object.assign(stored, data);
+      callback?.();
+    });
+    return stored;
+  }
+
+  const youTubeSender = { ...normalSender, frameId: 0, url: "https://www.youtube.com/watch?v=video123456" };
+  const member = { fullName: "Member", membershipTier: "premium", hasActiveMembership: true };
+
+  test.each([
+    ["premium", true],
+    ["commenter", true],
+    ["none", false],
+  ])("a YouTube page can report a rejected %s session, which ends only that sign-in", async (tier, active) => {
+    const user = { ...member, membershipTier: tier, hasActiveMembership: active };
+    const stored = storeAccount({ patreonAuthenticated: true, patreonUser: user, patreonSessionToken: "old-token" });
+    const response = jest.fn();
+    messageListener({ message: "patreon_session_rejected", sessionToken: "old-token" }, youTubeSender, response);
+    await flushPromises();
+
+    expect(response).toHaveBeenCalledWith({ success: true });
+    expect(stored).toEqual({ patreonAuthenticated: false, patreonUser: user, patreonSessionToken: "old-token" });
+    expect(statusBroadcasts()).toEqual([endedStatus]);
+
+    messageListener({ message: "patreon_session_rejected", sessionToken: "old-token" }, youTubeSender, jest.fn());
+    await flushPromises();
+    expect(chrome.storage.sync.set).toHaveBeenCalledTimes(1);
+    expect(statusBroadcasts()).toEqual([endedStatus, endedStatus]);
+  });
+
+  test("a page holding an outdated token receives the current account instead of ending it", async () => {
+    const stored = storeAccount({
+      patreonAuthenticated: true,
+      patreonUser: member,
+      patreonSessionToken: "new-token",
+    });
+    messageListener({ message: "patreon_session_rejected", sessionToken: "old-token" }, youTubeSender, jest.fn());
+    await flushPromises();
+    expect(stored.patreonAuthenticated).toBe(true);
+    expect(statusBroadcasts()).toEqual([
+      { message: "patreon_status_changed", authenticated: true, user: member, sessionToken: "new-token" },
+    ]);
+  });
+
+  test.each(["patreon_session_rejected", "ryd_sign_in_again"])(
+    "%s ignores senders outside YouTube",
+    async (message) => {
+      storeAccount({ patreonAuthenticated: true, patreonUser: member, patreonSessionToken: "old-token" });
+      const response = jest.fn();
+      for (const sender of [
+        { ...youTubeSender, url: "https://example.org/" },
+        { ...youTubeSender, id: "other-extension" },
+        { ...youTubeSender, frameId: 2 },
+      ])
+        messageListener({ message, sessionToken: "old-token" }, sender, response);
+      await flushPromises();
+      expect(response.mock.calls.map(([result]) => result.success)).toEqual([false, false, false]);
+      expect(chrome.storage.sync.set).not.toHaveBeenCalled();
+      expect(fetch).not.toHaveBeenCalled();
+    },
+  );
+
+  test.each([
+    [undefined, "/api/auth/oauth/login?", "patreon"],
+    ["github", "/api/auth/github/login?", "github"],
+  ])("signing in again from a page uses the member's own provider: %s", async (authProvider, loginPath, provider) => {
+    const user = { ...member, authProvider };
+    const stored = storeAccount({ patreonAuthenticated: false, patreonUser: user, patreonSessionToken: "old-token" });
+    fetch.mockResolvedValueOnce({ ok: true, json: async () => startData() }).mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ success: true, user, sessionToken: "new-token" }),
+    });
+    const response = jest.fn();
+    messageListener({ message: "ryd_sign_in_again" }, youTubeSender, response);
+    await flushPromises();
+
+    expect(fetch.mock.calls[0][0]).toContain(loginPath);
+    expect(response).toHaveBeenCalledWith({ success: true, error: undefined, provider });
+    expect(stored).toMatchObject({ patreonAuthenticated: true, patreonSessionToken: "new-token" });
+    expect(chrome.tabs.create).not.toHaveBeenCalled();
+  });
+
+  test("signing in again opens the account page when the browser cannot start the sign-in", async () => {
+    storeAccount({ patreonAuthenticated: false, patreonUser: member, patreonSessionToken: "old-token" });
+    chrome.tabs.create.mockImplementation((options, callback) => callback({ id: 9 }));
+    delete chrome.identity;
+    const response = jest.fn();
+    messageListener({ message: "ryd_sign_in_again" }, youTubeSender, response);
+    await flushPromises();
+    expect(chrome.tabs.create).toHaveBeenCalledWith(
+      { url: "moz-extension://fixture/popup.html#sign-in-again", active: true },
       expect.any(Function),
     );
+    expect(response).toHaveBeenCalledWith({ success: true });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ["without a membership", undefined, { membershipTier: "none", hasActiveMembership: false }],
+    ["as a Commenter", undefined, { membershipTier: "commenter", hasActiveMembership: true }],
+    ["again as the same Premium member", member, member],
+  ])("signing in %s keeps the raw counts hidden", async (name, previousUser, user) => {
+    const stored = storeAccount({ hidePremiumTeaser: true, patreonUser: previousUser });
+    fetch.mockResolvedValueOnce({ ok: true, json: async () => startData() }).mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ success: true, user, sessionToken: "new-token" }),
+    });
+    messageListener({ message: "patreon_oauth_login" }, popupSender, jest.fn());
+    await flushPromises();
+    expect(stored).toMatchObject({ patreonSessionToken: "new-token", hidePremiumTeaser: true });
   });
 
   test("ignores a session invalidation from a non-popup sender", async () => {
@@ -1195,7 +1319,7 @@ describe("background account consent lifecycle", () => {
 
     expect(response).toHaveBeenCalledWith({ success: true });
     expect(stored).toMatchObject({ patreonUser: user, patreonSessionToken: "new-token" });
-    expect(chrome.storage.sync.set).toHaveBeenCalledTimes(2);
+    expect(chrome.storage.sync.set).toHaveBeenCalledTimes(1);
     expect(chrome.storage.sync.remove).not.toHaveBeenCalled();
     expect(chrome.tabs.sendMessage).toHaveBeenCalledTimes(1);
     expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(
@@ -1249,13 +1373,21 @@ describe("background account consent lifecycle", () => {
     ]);
   });
 
-  test("hands a verified unchanged account to discussion for one recheck after a discussion-only 401", async () => {
+  test("ends the sign-in after a discussion 401 and rechecks once when the popup verifies the account", async () => {
     const stored = {
       patreonAuthenticated: true,
       patreonSessionToken: "current-token",
       patreonUser: { fullName: "Current", membershipTier: "supporter", hasActiveMembership: true },
     };
-    chrome.storage.sync.get.mockImplementation((keys, callback) => callback(stored));
+    chrome.storage.sync.get.mockImplementation((keys, callback) => callback({ ...stored }));
+    chrome.storage.sync.set.mockImplementation((data, callback) => {
+      const changes = Object.fromEntries(
+        Object.entries(data).map(([key, newValue]) => [key, { oldValue: stored[key], newValue }]),
+      );
+      Object.assign(stored, data);
+      callback?.();
+      for (const [listener] of chrome.storage.onChanged.addListener.mock.calls) listener(changes, "sync");
+    });
     chrome.tabs.sendMessage.mockImplementation((id, message, callback) => callback?.());
     const approved = deferred();
     const me = jest
@@ -1283,9 +1415,12 @@ describe("background account consent lifecycle", () => {
           resolve,
         ),
       );
-    expect(await requestSession()).toMatchObject({ ok: true, data: { authenticated: false } });
+    expect(await requestSession()).toMatchObject({ ok: true, data: { authenticated: false, signInEnded: true } });
+    await flushPromises();
+    expect(stored.patreonAuthenticated).toBe(false);
+    expect(await requestSession()).toMatchObject({ ok: true, data: { authenticated: false, signInEnded: true } });
     expect(me).toHaveBeenCalledTimes(1);
-    expect(stored.patreonAuthenticated).toBe(true);
+    expect(statusBroadcasts()).toEqual([endedStatus]);
 
     expect(await completeVerification()).toEqual({ success: true });
     await flushPromises();
@@ -1297,10 +1432,8 @@ describe("background account consent lifecycle", () => {
     expect(await completeVerification()).toEqual({ success: true });
     await flushPromises();
     expect(me).toHaveBeenCalledTimes(2);
-    expect(chrome.storage.sync.set).not.toHaveBeenCalled();
-    expect(chrome.tabs.sendMessage.mock.calls.some(([, event]) => event.message === "patreon_status_changed")).toBe(
-      false,
-    );
+    expect(stored.patreonAuthenticated).toBe(true);
+    expect(statusBroadcasts()).toHaveLength(2);
   });
 
   test("does not interrupt an in-flight sign-in or broadcast a delayed sign-out over it", async () => {

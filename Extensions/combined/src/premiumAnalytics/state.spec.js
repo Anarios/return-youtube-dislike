@@ -20,6 +20,7 @@ function resetGlobals() {
   analyticsState.activityChart = null;
   analyticsState.mapChart = null;
   analyticsState.currentVideoId = null;
+  analyticsState.rangePreset = 0;
   analyticsState.currentRange = 30;
   analyticsState.rangeAnchor = "first";
   analyticsState.currentMode = "ratio";
@@ -54,7 +55,26 @@ describe("premiumAnalytics.state", () => {
     expect(COUNTRY_LIMIT).toBe(12);
   });
 
+  it("shows all time until the member chooses another range", () => {
+    jest.isolateModules(() => {
+      const { analyticsState: initialState } = require("./state");
+      expect(initialState.currentRange).toBe(0);
+      expect(initialState.rangePreset).toBe(0);
+    });
+  });
+
   describe("resetStateForVideo", () => {
+    it("returns to the chosen range after a zoom", () => {
+      analyticsState.rangePreset = 90;
+      analyticsState.currentRange = 13;
+      analyticsState.shownRange = { from: 1, to: 2 };
+
+      resetStateForVideo();
+
+      expect(analyticsState.currentRange).toBe(90);
+      expect(analyticsState.shownRange).toBeNull();
+    });
+
     it("clears video-specific state and timers", () => {
       analyticsState.latestSeriesPoints = [{ foo: "bar" }];
       analyticsState.latestTimeAxis = [1, 2, 3];

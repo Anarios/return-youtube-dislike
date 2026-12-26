@@ -157,5 +157,17 @@ describe("premiumAnalytics.utils", () => {
     ])("shows %p with remote name %p as %p", (countryCode, countryName, expected) => {
       expect(getCountryDisplayName(countryCode, countryName)).toBe(expected);
     });
+
+    it("uses the browser language and keeps the remote name for unknown codes", () => {
+      global.chrome = { i18n: { getUILanguage: () => "de" } };
+      try {
+        expect(getCountryDisplayName("PL", "Poland")).toBe("Polen");
+        expect(getCountryDisplayName("TR", "Türkiye")).toBe("Türkei");
+        expect(getCountryDisplayName("QX", "Somewhere")).toBe("Somewhere");
+        expect(getCountryDisplayName("</li>", "Somewhere")).toBe("Somewhere");
+      } finally {
+        delete global.chrome;
+      }
+    });
   });
 });

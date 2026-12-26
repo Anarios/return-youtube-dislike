@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-jest.mock("echarts", () => {
+jest.mock("../echarts", () => {
   const registerMap = jest.fn();
   const init = jest.fn(() => {
     const listeners = {};
@@ -98,7 +98,7 @@ jest.mock("../theme", () => ({
   getHoverFillColor: jest.fn(() => "rgba(0,0,0,0.18)"),
 }));
 
-import echarts from "echarts";
+import echarts from "../echarts";
 import { analyticsState } from "../state";
 import {
   ensureMapChart,
@@ -154,6 +154,11 @@ function setupI18nMock() {
   };
 }
 
+global.ResizeObserver = class {
+  observe() {}
+  disconnect() {}
+};
+
 function createChartStub() {
   const listeners = {};
   return {
@@ -208,6 +213,7 @@ describe("premiumAnalytics.map", () => {
   });
 
   it("initializes the map chart when required", () => {
+    echarts.init.mockReturnValue(createChartStub());
     const chart = ensureMapChart();
     expect(echarts.init).toHaveBeenCalled();
     expect(chart).toBe(analyticsState.mapChart);
@@ -261,7 +267,7 @@ describe("premiumAnalytics.map", () => {
     analyticsState.mapChart = chart;
     const name = '<img src="https://example.org/track" onerror="alert(1)">&';
     const code = '<svg onload="alert(2)">';
-    renderMap([{ countryCode: "US", countryName: name, likes: 75, dislikes: 25 }]);
+    renderMap([{ countryCode: "", countryName: name, likes: 75, dislikes: 25 }]);
     const option = chart.setOption.mock.calls[0][0];
     const data = { ...option.series[0].data[0], code };
     const tooltip = document.createElement("div");
@@ -319,6 +325,72 @@ describe("premiumAnalytics.map", () => {
     const [entry] = chart.setOption.mock.calls[0][0].series[0].data;
     expect(entry.name).toBe("Turkey");
     expect(entry.displayName).toBe("Turkey");
+  });
+
+  it("greys countries with under five votes in ratio view and keeps their counts in the tooltip", () => {
+    const chart = createChartStub();
+    analyticsState.mapChart = chart;
+    renderMap([
+      { countryCode: "US", countryName: "United States", likes: 0, dislikes: 4 },
+      { countryCode: "CA", countryName: "Canada", likes: 1, dislikes: 4 },
+    ]);
+
+    const option = chart.setOption.mock.calls[0][0];
+    const [few, enough] = option.series[0].data;
+    expect(few).toMatchObject({ value: null, visualMap: false, itemStyle: { color: "#9ca3af" } });
+    expect(enough.value).toBeCloseTo(0.2);
+    expect(enough).not.toHaveProperty("visualMap");
+    const tooltip = option.tooltip.formatter({ name: few.name, data: few });
+    expect(tooltip).toBe("United States (US)<br/>Likes: 0<br/>Dislikes: 4");
+  });
+
+  it("colors small countries by their counts outside ratio view", () => {
+    const chart = createChartStub();
+    analyticsState.mapChart = chart;
+    analyticsState.currentMode = "dislikes";
+    renderMap([{ countryCode: "US", countryName: "United States", likes: 0, dislikes: 4 }]);
+
+    const [entry] = chart.setOption.mock.calls[0][0].series[0].data;
+    expect(entry.value).toBe(4);
+    expect(entry).not.toHaveProperty("visualMap");
+  });
+
+  it.each([
+    [null, "move"],
+    ["map", true],
+  ])("lets the page scroll over the map unless it is expanded: %s", (expandedChart, roam) => {
+    const chart = createChartStub();
+    analyticsState.mapChart = chart;
+    analyticsState.expandedChart = expandedChart;
+    renderMap([{ countryCode: "US", likes: 10, dislikes: 5 }]);
+
+    expect(chart.setOption.mock.calls[0][0].geo.roam).toBe(roam);
+  });
+
+  it("names countries in the browser language, with and without votes", () => {
+    global.chrome.i18n.getUILanguage = () => "de";
+    const chart = createChartStub();
+    analyticsState.mapChart = chart;
+    renderMap([{ countryCode: "US", countryName: "United States", likes: 10, dislikes: 5 }]);
+
+    const option = chart.setOption.mock.calls[0][0];
+    const [entry] = option.series[0].data;
+    expect(entry.name).toBe("United States of America");
+    expect(entry.displayName).toBe("Vereinigte Staaten");
+    expect(option.tooltip.formatter({ name: "Canada" })).toBe("Kanada");
+  });
+
+  it("describes the map for screen readers", () => {
+    analyticsState.mapChart = createChartStub();
+    renderMap([
+      { countryCode: "US", countryName: "United States", likes: 5, dislikes: 5 },
+      { countryCode: "CA", countryName: "Canada", likes: 8, dislikes: 2 },
+      { countryCode: "CZ", countryName: "Czechia", likes: 1, dislikes: 0 },
+    ]);
+
+    const map = document.querySelector("#ryd-analytics-map");
+    expect(map.getAttribute("role")).toBe("img");
+    expect(map.getAttribute("aria-label")).toBe("Geography. Like ratio. Canada 80%, United States 50%");
   });
 
   it("switches metric based on mode", () => {

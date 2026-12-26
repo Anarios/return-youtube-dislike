@@ -4,6 +4,7 @@ import { normalizePlaybackPosition } from "../../common/playback-position";
 import { getClientDetails } from "./client-details";
 import { discussionConfig } from "./discussion-config";
 import { isFirefoxExtension, isNormalMessageSender } from "./private-browsing";
+import { ACCOUNT_SESSION_KEYS, hasSavedAccount, isSignInEnded } from "./account-session";
 
 const MEMBERSHIP_TIERS = Object.freeze(["none", "supporter", "commenter", "premium"]);
 const ANONYMOUS_SESSION = Object.freeze({
@@ -244,6 +245,7 @@ export function createDiscussionBackground({
   accountFetchImpl = fetchImpl,
   hasConsent = async () => true,
   hasFeatureConsent = (feature) => (feature === "account" ? hasConsent() : true),
+  onAccountRejected = () => {},
   settings = discussionConfig,
   connectionFactory = createConnection,
   solve = solvePuzzle,
@@ -262,6 +264,7 @@ export function createDiscussionBackground({
   let accountEpoch = 0;
   let token = "";
   let session = { ...ANONYMOUS_SESSION };
+  let savedAccount = false;
   let connection = null;
   let connecting = null;
   let activityCatchup = null;
@@ -458,7 +461,8 @@ export function createDiscussionBackground({
           (path === "/me" || auth === token)
         ) {
           const written = rememberRejectedAccount(auth);
-          if (path !== "/me") clearSession();
+          if (path !== "/me") clearSession({ signInEnded: savedAccount });
+          onAccountRejected(auth);
           await written;
         }
         throw new DiscussionError(data?.code || "request_failed", data?.message || "Request failed", response.status);
@@ -553,7 +557,7 @@ export function createDiscussionBackground({
     await updateBadge(expected);
     await broadcast("inbox", inbox, expected);
     if (showToast) {
-      const notification = changed.find((item) => !item.read && ["reply", "likes"].includes(item.type));
+      const notification = changed.find((item) => !item.read && item.type === "reply");
       if (notification) await broadcast("toast", notification, expected);
     }
   }
@@ -686,7 +690,28 @@ export function createDiscussionBackground({
     broadcast("inbox", inbox).catch(() => {});
   }
 
-  function clearSession(blockAccount = false, preserveQueuedRequests = false, preserveRecovery = false) {
+  function anonymousSession({ signInEnded = false, pending = false } = {}) {
+    return {
+      ...ANONYMOUS_SESSION,
+      ...(signInEnded ? { signInEnded } : {}),
+      ...(pending ? { pending } : {}),
+    };
+  }
+
+  async function updateAnonymousSession(signInEnded, expected) {
+    if (Boolean(session.signInEnded) === signInEnded && !session.pending) return session;
+    session = anonymousSession({ signInEnded });
+    await broadcast("session", session, expected);
+    return session;
+  }
+
+  function clearSession({
+    blockAccount = false,
+    preserveQueuedRequests = false,
+    preserveRecovery = false,
+    signInEnded = false,
+    pending = false,
+  } = {}) {
     if (!preserveRecovery) {
       recoveryRevision++;
       finishRecovery(recoveryRevision);
@@ -698,7 +723,7 @@ export function createDiscussionBackground({
     for (const [controller, state] of pendingRequests) if (state.accountBound) controller.abort();
     resetLiveNotifications();
     token = "";
-    session = { ...ANONYMOUS_SESSION };
+    session = anonymousSession({ signInEnded, pending });
     writeState(generation, "remove", [settings.stateStorageKey]).catch(() => {});
     updateBadge().catch(() => {});
     broadcast("session", session).catch(() => {});
@@ -714,20 +739,22 @@ export function createDiscussionBackground({
         const consent = await hasFeatureConsent("account");
         assertCurrent(beforeRead);
         let nextToken = "";
+        let signInEnded = false;
+        savedAccount = false;
         if (consent) {
           if (settings.testMode) {
             const data = await store("get", [settings.authStorageKey]);
             nextToken = data?.[settings.authStorageKey]?.sessionToken || "";
           } else {
-            const data = await callBrowser(api, api.storage.sync, "get", [
-              "patreonAuthenticated",
-              "patreonSessionToken",
-            ]);
+            const data = await callBrowser(api, api.storage.sync, "get", ACCOUNT_SESSION_KEYS);
             nextToken = data?.patreonAuthenticated ? data.patreonSessionToken || "" : "";
+            savedAccount = hasSavedAccount(data);
+            signInEnded = isSignInEnded(data);
           }
         }
         assertCurrent(beforeRead);
-        if (nextToken === token && (!nextToken || session.authenticated)) return session;
+        if (!nextToken && !token) return updateAnonymousSession(signInEnded, beforeRead);
+        if (nextToken === token && session.authenticated) return session;
         const rejected = nextToken && (await isRejectedAccount(nextToken));
         assertCurrent(beforeRead);
         if (
@@ -738,8 +765,9 @@ export function createDiscussionBackground({
             verification.accountEpoch !== accountEpoch)
         )
           return session;
-        if (token && token !== nextToken) clearSession(false, true, true);
-        if (rejected && !verification) return session;
+        if (token && token !== nextToken)
+          clearSession({ preserveQueuedRequests: true, preserveRecovery: true, signInEnded });
+        if (rejected && !verification) return updateAnonymousSession(savedAccount, generation);
         const expected = generation;
         if (!nextToken) return session;
         token = verification ? "" : nextToken;
@@ -755,7 +783,7 @@ export function createDiscussionBackground({
         } catch (error) {
           assertCurrent(expected);
           if (error.status !== 401) throw error;
-          clearSession(false, true, true);
+          clearSession({ preserveQueuedRequests: true, preserveRecovery: true, signInEnded: savedAccount });
           return session;
         }
         assertCurrent(expected);
@@ -778,7 +806,7 @@ export function createDiscussionBackground({
     if (revision !== recoveryRevision || stopped || accountBlocked || !recoveryActive || recoveryTimer !== null) return;
     const permanent =
       ["session_changed", "account_consent_required", "notifications_unavailable"].includes(error?.code) ||
-      (error?.status > 0 && error.status < 500 && error.status !== 408);
+      (error?.status > 0 && error.status < 500 && ![408, 429].includes(error.status));
     const delay = RECOVERY_DELAYS[recoveryAttempt];
     if (permanent || delay == null) {
       finishRecovery(revision);
@@ -1091,8 +1119,11 @@ export function createDiscussionBackground({
       ? area === "local" && changes[settings.authStorageKey]
       : area === "sync" && (changes.patreonAuthenticated || changes.patreonSessionToken || membershipChanged);
     if (changed) {
-      clearSession();
       const authentication = changes.patreonAuthenticated;
+      const credential = changes.patreonSessionToken;
+      const signInEnded = savedAccount && authentication?.newValue === false;
+      const signedOut = (authentication && authentication.newValue == null) || (credential && !credential.newValue);
+      clearSession({ signInEnded, pending: !settings.testMode && !signInEnded && !signedOut });
       if (!settings.testMode && authentication?.oldValue === false && authentication.newValue === true)
         clearRejectedAccount();
       refreshSession().catch(() => {});

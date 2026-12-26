@@ -63,20 +63,20 @@ describe("popup locale direction", () => {
     expect(why.nextElementSibling.id).toBe("patreon-privacy-note");
   });
 
-  test("localizes the saved account status before both sign-in options", () => {
+  test("localizes the ended sign-in, the membership check and both membership links", () => {
     const messages = require("./_locales/pl/messages.json");
     chrome.i18n.getMessage.mockImplementation((key) => messages[key]?.message || "");
 
     require("./popup");
 
-    const status = document.getElementById("patreon-suspended-status");
-    expect(status.textContent).toBe(messages.popup_saved_account_unverified.message);
-    expect(status.getAttribute("role")).toBe("status");
-    expect(status.hidden).toBe(true);
-    for (const buttonId of ["patreon-login-btn", "github-login-btn"]) {
-      const button = document.getElementById(buttonId);
-      expect(status.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    }
+    const text = (id) => document.getElementById(id).textContent.trim();
+    expect(text("sign-in-ended-status")).toBe(messages.signInEnded_message.message);
+    expect(text("sign-in-again-btn")).toBe(messages.signInEnded_action.message);
+    expect(text("membership-refresh-hint")).toBe(messages.membershipRefresh_hint.message);
+    expect(text("membership-refresh-btn")).toBe(messages.membershipRefresh_action.message);
+    const links = [...document.querySelectorAll(".memberships-link")];
+    expect(links.map((link) => link.textContent.trim())).toEqual(Array(2).fill(messages.memberships_link.message));
+    for (const link of links) expect(link.href).toBe("https://www.patreon.com/returnyoutubedislike/membership");
   });
 
   test.each(["rtl", "ltr"])("uses %s locale direction while localizing the popup", (direction) => {

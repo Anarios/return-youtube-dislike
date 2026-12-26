@@ -46,13 +46,13 @@ describe("Belarusian localization", () => {
 
       try {
         ensurePanel();
-        renderSummary({ totalLikes: 1200, totalDislikes: 300, countriesRepresented: 12, uniqueIps: 45 });
+        renderSummary({ totalLikes: 1200, totalDislikes: 300, countriesRepresented: 12 });
 
         const text = (selector) => document.querySelector(selector).textContent;
         expect(text(".ryd-analytics__totals-likes")).toContain((1200).toLocaleString());
         expect(text(".ryd-analytics__totals-dislikes")).toContain((300).toLocaleString());
         const summary = text(".ryd-analytics__summary-meta");
-        for (const value of [1500, 12, 45]) {
+        for (const value of [1500, 12]) {
           expect(summary).toContain(value.toLocaleString());
         }
         expect(text(".ryd-analytics__period-label")).toContain(`Апошні перыяд: ${days} дз.`);

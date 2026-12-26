@@ -1,7 +1,7 @@
 import { createDiscussionRequestScope, requestDiscussion, subscribeDiscussionEvents } from "./client";
 import { SHORTS_LAUNCHER_ID, discussionRoute, findDiscussionSurface } from "./detector";
 import { discussionLanguage, discussionText as t } from "./localize";
-import { createDiscussionPanel } from "./panel";
+import { SIGNED_OUT, createDiscussionPanel } from "./panel";
 import { showDiscussionToast } from "./inbox";
 import { button, element, discussionLinkTarget, isDiscussionCommentId } from "./dom";
 import { isPrivateBrowsingContext } from "../private-browsing";
@@ -20,8 +20,9 @@ export function initDiscussion({ request = requestDiscussion } = {}) {
   let backdrop = null;
   let drawerOpenVideoId = null;
   let focusedCommentKey = null;
-  let session = { authenticated: false, profile: null, canPost: false, isModerator: false };
-  let capabilities = {};
+  let session = { ...SIGNED_OUT, pending: true };
+  let capabilities = null;
+  let capabilitiesVideoId = null;
   let inbox = null;
   let disposed = false;
   let navigationPending = false;
@@ -36,24 +37,38 @@ export function initDiscussion({ request = requestDiscussion } = {}) {
   let browsingGeneration = 0;
   let commentsHidden = true;
 
-  async function loadCapabilities() {
+  async function allowBrowsing() {
     const expected = ++browsingGeneration;
     if (commentsHidden) return;
+    const granted = await hasFeaturePermission("counts").catch(() => false);
+    if (!granted || disposed || expected !== browsingGeneration) return;
+    browsingAllowed = true;
+    refresh();
+  }
+
+  async function loadCapabilities(videoId) {
+    if (capabilitiesVideoId === videoId) return;
+    capabilitiesVideoId = videoId;
+    const expected = browsingGeneration;
     try {
-      if (!(await hasFeaturePermission("counts")) || disposed || expected !== browsingGeneration) return;
       const value = await request("capabilities");
       if (disposed || expected !== browsingGeneration) return;
-      browsingAllowed = true;
       capabilities = value || {};
       refresh();
     } catch (_) {}
   }
 
+  function resetCapabilities() {
+    capabilities = null;
+    capabilitiesVideoId = null;
+  }
+
   function applyCommentsSetting(hidden) {
     if (disposed || hidden === commentsHidden) return;
     commentsHidden = hidden;
+    resetCapabilities();
     if (hidden) refresh();
-    else void loadCapabilities();
+    else void allowBrowsing();
   }
 
   function commentsSettingChanged(changes, area) {
@@ -63,8 +78,9 @@ export function initDiscussion({ request = requestDiscussion } = {}) {
 
   function updateSession(value) {
     const changed =
-      ["authenticated", "canPost", "isModerator", "membershipTier"].some((key) => session?.[key] !== value?.[key]) ||
-      ["id", "nickname", "suspended"].some((key) => session?.profile?.[key] !== value?.profile?.[key]);
+      ["authenticated", "canPost", "isModerator", "membershipTier", "pending", "signInEnded"].some(
+        (key) => session?.[key] !== value?.[key],
+      ) || ["id", "nickname", "suspended"].some((key) => session?.profile?.[key] !== value?.profile?.[key]);
     session = value;
     if (changed) panel?.setSession(session);
     if (changed && session?.authenticated && inbox) panel?.setInbox(inbox);
@@ -80,13 +96,12 @@ export function initDiscussion({ request = requestDiscussion } = {}) {
     const expected = sessionGeneration;
     sessionRequest = (async () => {
       try {
-        if (
-          !(await hasFeaturePermission("account")) ||
-          disposed ||
-          document.visibilityState !== "visible" ||
-          expected !== sessionGeneration
-        )
+        const allowed = await hasFeaturePermission("account");
+        if (disposed || document.visibilityState !== "visible" || expected !== sessionGeneration) return;
+        if (!allowed) {
+          updateSession(SIGNED_OUT);
           return;
+        }
         const value = await request("session");
         if (!disposed && expected === sessionGeneration) updateSession(value);
       } catch (_) {
@@ -206,8 +221,9 @@ export function initDiscussion({ request = requestDiscussion } = {}) {
       clear();
     }
     const next =
-      browsingAllowed && !commentsHidden && capabilities.enabled === true ? findDiscussionSurface(route) : null;
-    if (!next) {
+      browsingAllowed && !commentsHidden && capabilities?.enabled !== false ? findDiscussionSurface(route) : null;
+    if (next && !capabilities) void loadCapabilities(next.videoId);
+    if (!next || capabilities?.enabled !== true) {
       clear();
       return;
     }
@@ -325,7 +341,7 @@ export function initDiscussion({ request = requestDiscussion } = {}) {
       inbox = event.data;
       panel?.setInbox(inbox);
     }
-    if (event.type === "toast" && session.authenticated) showDiscussionToast(event.data);
+    if (event.type === "toast" && session.authenticated && !commentsHidden) showDiscussionToast(event.data);
     if (event.type === "permissions") {
       const removed = event.data?.removed || [];
       const added = event.data?.added || [];
@@ -340,15 +356,15 @@ export function initDiscussion({ request = requestDiscussion } = {}) {
         return;
       }
       if (removed.some((category) => ["authenticationInfo", "personallyIdentifyingInfo"].includes(category))) {
-        updateSession({ authenticated: false, profile: null, canPost: false, isModerator: false });
+        updateSession(SIGNED_OUT);
       }
       if (removed.includes("browsingActivity")) {
         browsingGeneration++;
         browsingAllowed = false;
-        capabilities = {};
+        resetCapabilities();
         clear();
       }
-      if (added.includes("browsingActivity")) void loadCapabilities();
+      if (added.includes("browsingActivity")) void allowBrowsing();
       if (!browsingAllowed) {
         refreshPermissions();
         return;

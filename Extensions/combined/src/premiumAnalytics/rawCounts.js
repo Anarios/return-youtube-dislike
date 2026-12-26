@@ -60,8 +60,8 @@ export function renderRawCounts() {
   const dislikes = panel.querySelector("#ryd-analytics-raw-dislikes");
   const status = panel.querySelector("#ryd-analytics-raw-status");
 
-  if (likes) likes.textContent = formatCount(payload?.rawLikes ?? payload?.likes);
-  if (dislikes) dislikes.textContent = formatCount(payload?.rawDislikes ?? payload?.dislikes);
+  if (likes) likes.textContent = formatCount(payload?.rawLikes);
+  if (dislikes) dislikes.textContent = formatCount(payload?.rawDislikes);
   if (status) {
     status.textContent =
       isCurrent && loadState === "loading"

@@ -168,6 +168,20 @@ describe("popup account consent lifecycle", () => {
     expect(document.getElementById("patreon-user-avatar").hasAttribute("src")).toBe(false);
   }
 
+  function expectMembershipOffers(visible) {
+    const offers = document.querySelectorAll("#patreon-logged-out .memberships-link, #paid-features-why");
+    expect([...offers].map(({ hidden }) => hidden)).toEqual([!visible, !visible]);
+  }
+
+  function expectSignInEnded() {
+    expect(document.getElementById("patreon-logged-out").style.display).toBe("none");
+    expect(document.getElementById("patreon-user-name").textContent).toBe(cachedUser.fullName);
+    expect(document.getElementById("sign-in-ended").hidden).toBe(false);
+    expect(document.getElementById("patreon-tier").hidden).toBe(true);
+    expect(document.getElementById("membership-refresh").hidden).toBe(true);
+    expect(document.getElementById("membership-join").hidden).toBe(true);
+  }
+
   function expectPremiumVisibilityLabel(hasPremiumAnalytics) {
     const messages = require("./_locales/en/messages.json");
     const messageKey = hasPremiumAnalytics ? "hidePremiumAnalytics" : "hidePremiumTeaser";
@@ -260,12 +274,12 @@ describe("popup account consent lifecycle", () => {
       expect.any(Function),
     );
     expect(chrome.storage.sync.remove).not.toHaveBeenCalled();
-    await readCachedSession(
-      message === "patreon_session_invalid"
-        ? { patreonAuthenticated: false, patreonUser: cachedUser, patreonSessionToken: "test-token" }
-        : {},
-    );
-    expectLoggedOut();
+    await readCachedSession({
+      patreonAuthenticated: false,
+      patreonUser: cachedUser,
+      patreonSessionToken: "test-token",
+    });
+    expectSignInEnded();
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
@@ -317,22 +331,20 @@ describe("popup account consent lifecycle", () => {
     },
   );
 
-  test("rechecks a suspended credential and waits for recovery before displaying the saved profile", async () => {
+  test("rechecks an ended sign-in and restores the account when it is valid again", async () => {
     const saved = { patreonAuthenticated: false, patreonUser: cachedUser, patreonSessionToken: "test-token" };
-    const status = document.getElementById("patreon-suspended-status");
     let finishVerify;
     fetch.mockReturnValue(new Promise((resolve) => (finishVerify = resolve)));
     chrome.runtime.sendMessage.mockImplementation((request, callback) => callback?.({ success: true }));
 
     await readCachedSession(saved);
     await flushPromises();
-    expectLoggedOut();
-    expect(status.hidden).toBe(false);
+    expectSignInEnded();
     expect(fetch).toHaveBeenCalledTimes(1);
 
     finishVerify(verificationResponse({ valid: true, membershipTier: "premium" }));
     await flushPromises();
-    expectLoggedOut();
+    expectSignInEnded();
     expect(chrome.runtime.sendMessage).toHaveBeenCalledWith(
       { message: "patreon_membership_verified", sessionToken: "test-token", active: true, membershipTier: "premium" },
       expect.any(Function),
@@ -340,11 +352,11 @@ describe("popup account consent lifecycle", () => {
 
     await readCachedSession({ ...saved, patreonAuthenticated: true });
     expect(document.getElementById("patreon-user-name").textContent).toBe(cachedUser.fullName);
-    expect(status.hidden).toBe(true);
+    expect(document.getElementById("sign-in-ended").hidden).toBe(true);
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
-  test("keeps a suspended account signed out when verification returns HTTP 503", async () => {
+  test("keeps offering the sign-in when verification returns HTTP 503", async () => {
     jest.spyOn(console, "warn").mockImplementation(() => {});
     fetch.mockResolvedValue(verificationResponse({ valid: false, failureReason: "invalid" }, 503));
 
@@ -355,32 +367,47 @@ describe("popup account consent lifecycle", () => {
     });
     await flushPromises();
 
-    expectLoggedOut();
-    expect(document.getElementById("patreon-user-name").textContent).toBe("");
+    expectSignInEnded();
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(chrome.runtime.sendMessage).not.toHaveBeenCalled();
     expect(chrome.storage.sync.remove).not.toHaveBeenCalled();
   });
 
-  test("lets a suspended account explicitly clear its retained sign-in", async () => {
+  test("an open account page follows a sign-out and an ended sign-in from another browser", async () => {
     fetch.mockReturnValue(new Promise(() => {}));
-    const status = document.getElementById("patreon-suspended-status");
-    const slot = document.getElementById("patreon-suspended-actions");
-    const logout = document.getElementById("patreon-logout-btn");
+    const account = { patreonAuthenticated: true, patreonUser: cachedUser, patreonSessionToken: "test-token" };
+    const notify = (changes, area) =>
+      chrome.storage.onChanged.addListener.mock.calls.forEach(([listener]) => listener(changes, area));
+    await readCachedSession(account);
+    expect(document.getElementById("patreon-logged-in").style.display).toBe("block");
+
+    notify({ patreonAuthenticated: { oldValue: true, newValue: false } }, "sync");
+    await readCachedSession({ ...account, patreonAuthenticated: false });
+    expectSignInEnded();
+
+    notify({ patreonUser: { oldValue: cachedUser } }, "sync");
+    await readCachedSession({});
+    expectLoggedOut();
+    expect(document.getElementById("patreon-logged-out").style.display).toBe("block");
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    const reads = chrome.storage.sync.get.mock.calls.length;
+    notify({ colorTheme: { newValue: "neon" } }, "sync");
+    notify({ patreonUser: { newValue: cachedUser } }, "local");
+    expect(chrome.storage.sync.get).toHaveBeenCalledTimes(reads);
+  });
+
+  test("lets a member with an ended sign-in log out", async () => {
+    fetch.mockReturnValue(new Promise(() => {}));
     await readCachedSession({
       patreonAuthenticated: false,
       patreonUser: cachedUser,
       patreonSessionToken: "test-token",
     });
 
-    expect(status.hidden).toBe(false);
-    expect(slot.hidden).toBe(false);
-    expect(slot.closest("#patreon-logged-out")).not.toBeNull();
-    expect(slot.contains(logout)).toBe(true);
-    logout.click();
-
-    expect(status.hidden).toBe(true);
-    expect(slot.hidden).toBe(true);
+    expectSignInEnded();
+    document.getElementById("patreon-logout-btn").click();
+    expectLoggedOut();
     expect(chrome.storage.sync.remove).toHaveBeenCalledWith([
       "patreonAuthenticated",
       "patreonUser",
@@ -393,8 +420,67 @@ describe("popup account consent lifecycle", () => {
     localizeMembershipLabels();
     await readCachedSession({});
     expectPremiumVisibilityLabel(false);
-    expect(document.getElementById("patreon-suspended-status").hidden).toBe(true);
-    expect(document.getElementById("patreon-suspended-actions").hidden).toBe(true);
+  });
+
+  test.each([
+    [undefined, "patreon_oauth_login"],
+    ["github", "github_oauth_login"],
+  ])("signs in again with the provider %s in one click", async (authProvider, message) => {
+    fetch.mockReturnValue(new Promise(() => {}));
+    const user = { ...cachedUser, authProvider };
+    await readCachedSession({ patreonAuthenticated: false, patreonUser: user, patreonSessionToken: "test-token" });
+    chrome.runtime.sendMessage.mockImplementation((request, callback) => callback({ success: true, user }));
+    document.getElementById("sign-in-again-btn").click();
+    await flushPromises();
+    expect(chrome.runtime.sendMessage).toHaveBeenCalledWith({ message }, expect.any(Function));
+    expect(document.getElementById("sign-in-ended").hidden).toBe(true);
+  });
+
+  test.each([
+    ["none", false, undefined, true, true],
+    ["supporter", true, undefined, true, false],
+    ["commenter", true, undefined, true, false],
+    ["premium", true, undefined, false, false],
+    ["premium", true, "github", false, false],
+  ])(
+    "for %s with active=%s and provider=%s offers a membership check=%s and a join link=%s",
+    async (membershipTier, hasActiveMembership, authProvider, canRefresh, canJoin) => {
+      fetch.mockReturnValue(new Promise(() => {}));
+      const user = { ...cachedUser, membershipTier, hasActiveMembership, authProvider };
+      await readCachedSession({ patreonAuthenticated: true, patreonUser: user, patreonSessionToken: "test-token" });
+      expect(document.getElementById("membership-refresh").hidden).toBe(!canRefresh);
+      expect(document.getElementById("membership-join").hidden).toBe(!canJoin);
+      expect(document.getElementById("sign-in-ended").hidden).toBe(true);
+    },
+  );
+
+  test("checks the membership again without signing out and shows the new tier", async () => {
+    localizeMembershipLabels();
+    fetch.mockReturnValue(new Promise(() => {}));
+    const user = { ...cachedUser, membershipTier: "commenter", hasActiveMembership: true };
+    await readCachedSession({ patreonAuthenticated: true, patreonUser: user, patreonSessionToken: "test-token" });
+    chrome.runtime.sendMessage.mockImplementation((request, callback) =>
+      callback({ success: true, user: { ...user, membershipTier: "premium" } }),
+    );
+    document.getElementById("membership-refresh-btn").click();
+    await flushPromises();
+    expect(chrome.runtime.sendMessage.mock.calls.map(([request]) => request)).toEqual([
+      { message: "patreon_oauth_login" },
+    ]);
+    expect(chrome.storage.sync.remove).not.toHaveBeenCalled();
+    expect(document.getElementById("patreon-tier").textContent).toBe("Premium Supporter");
+    expect(document.getElementById("membership-refresh").hidden).toBe(true);
+  });
+
+  test.each([
+    [false, "sign-in-again-btn"],
+    [true, "membership-refresh-btn"],
+  ])("a page link focuses the matching account action with authenticated=%s", async (patreonAuthenticated, id) => {
+    window.location.hash = "#sign-in-again";
+    fetch.mockReturnValue(new Promise(() => {}));
+    const focus = jest.spyOn(document.getElementById(id), "focus");
+    await readCachedSession({ patreonAuthenticated, patreonUser: cachedUser, patreonSessionToken: "test-token" });
+    expect(focus).toHaveBeenCalledTimes(1);
   });
 
   test.each(["patreon-login-btn", "github-login-btn"])(
@@ -432,6 +518,13 @@ describe("popup account consent lifecycle", () => {
     expect(fetch).not.toHaveBeenCalled();
     expect(chrome.storage.sync.remove).not.toHaveBeenCalled();
     expectLoggedOut();
+    expectMembershipOffers(false);
+  });
+
+  test("offers memberships when no account is saved", async () => {
+    await readCachedSession({});
+    expectLoggedOut();
+    expectMembershipOffers(true);
   });
 
   test("hides account features on PII revocation without deleting the saved session", async () => {
@@ -444,6 +537,7 @@ describe("popup account consent lifecycle", () => {
     await flushPromises();
     expect(chrome.storage.sync.remove).not.toHaveBeenCalled();
     expectLoggedOut();
+    expectMembershipOffers(false);
   });
 
   test("clears saved account data on authenticationInfo revocation", () => {

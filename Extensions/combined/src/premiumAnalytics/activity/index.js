@@ -1,12 +1,13 @@
-import * as echarts from "echarts";
-
 import { analyticsState } from "../state";
-import { setActivityBucketLabel } from "../panel";
+import { createChart, disposeChart } from "../chartHost";
+import { formatDateRange, formatPointTime, usesUtcDays } from "../dates";
+import { describeChart, setActivityBucketLabel } from "../panel";
 import { clampRangeToBounds, combineBounds, computeChartBounds, updateGlobalBounds } from "./time";
 import { toEpoch, sanitizeCount } from "../utils";
 import { localize } from "../../utils";
 import { getTextColor, getMutedTextColor, getBorderColor, getSurfaceColor } from "../theme";
 import { logRangeSelection, logTimeBounds } from "../logging";
+import { BUCKET_SIZES_MS } from "../constants";
 
 let activityTranslator = (key, substitutions) => localize(key, substitutions);
 
@@ -52,7 +53,7 @@ export function ensureActivityChart() {
   if (!state.activityChart) {
     const container = state.panelElement.querySelector("#ryd-analytics-activity");
     if (!container) return null;
-    state.activityChart = echarts.init(container);
+    state.activityChart = createChart(container);
     state.activityChart.on("dataZoom", handleDataZoom);
   }
   return state.activityChart;
@@ -64,7 +65,7 @@ export function renderActivityChart(timeSeries) {
   if (!activityChart) return;
 
   const bucketLabel = timeSeries?.bucket;
-  const bucketMs = resolveBucketSize(bucketLabel) ?? state.latestBucketMs;
+  const bucketMs = BUCKET_SIZES_MS[bucketLabel] ?? state.latestBucketMs;
   const bucketDescription = formatBucketDescription(bucketLabel, bucketMs);
   const likesLabel = translateActivity("premiumAnalytics_modeLikes");
   const dislikesLabel = translateActivity("premiumAnalytics_modeDislikes");
@@ -200,6 +201,7 @@ export function renderActivityChart(timeSeries) {
   analyticsState.suppressZoomEvents = true;
   activityChart.setOption({
     backgroundColor: "transparent",
+    useUTC: usesUtcDays(state.latestBucketMs),
     tooltip: { trigger: "axis" },
     legend: { top: 0, data: [likesLabel, dislikesLabel], textStyle: { color: getTextColor() } },
     grid: { left: 40, right: 20, top: 30, bottom: 70 },
@@ -209,6 +211,7 @@ export function renderActivityChart(timeSeries) {
       max: axisBounds.max,
       axisLabel: { color: getMutedTextColor(), hideOverlap: true },
       axisLine: { lineStyle: { color: getBorderColor() } },
+      axisPointer: { label: { formatter: ({ value }) => formatPointTime(value, state.latestBucketMs) } },
     },
     yAxis: {
       type: "value",
@@ -240,6 +243,21 @@ export function renderActivityChart(timeSeries) {
     dataZoom,
   });
   analyticsState.suppressZoomEvents = false;
+  describeChart("#ryd-analytics-activity", describeActivity(seriesPoints));
+}
+
+function describeActivity(points) {
+  const { shownRange, latestBucketMs, latestBucketLabel } = analyticsState;
+  const total = (key) => points.reduce((sum, point) => sum + point[key], 0).toLocaleString();
+  return [
+    translateActivity("premiumAnalytics_activityTitle"),
+    latestBucketLabel,
+    formatDateRange(shownRange, latestBucketMs),
+    translateActivity("premiumAnalytics_totalsLikes", [total("likes")]),
+    translateActivity("premiumAnalytics_totalsDislikes", [total("dislikes")]),
+  ]
+    .filter(Boolean)
+    .join(". ");
 }
 
 export function clearActivityChart() {
@@ -298,7 +316,7 @@ export function refreshActivityTheme() {
 export function disposeActivityChart() {
   if (analyticsState.activityChart) {
     analyticsState.activityChart.off?.("dataZoom", handleDataZoom);
-    analyticsState.activityChart.dispose();
+    disposeChart(analyticsState.activityChart);
     analyticsState.activityChart = null;
   }
 }
@@ -333,6 +351,7 @@ function createDataZoom(bounds, selection, singlePoint) {
     type: "inside",
     xAxisIndex: 0,
     throttle: 0,
+    zoomLock: true,
   };
 
   const { min, max } = bounds;
@@ -358,19 +377,6 @@ function createDataZoom(bounds, selection, singlePoint) {
   }
 
   return [slider, inside];
-}
-
-function resolveBucketSize(label) {
-  switch (label) {
-    case "hour":
-      return 60 * 60 * 1000;
-    case "day":
-      return 24 * 60 * 60 * 1000;
-    case "week":
-      return 7 * 24 * 60 * 60 * 1000;
-    default:
-      return null;
-  }
 }
 
 function formatBucketDescription(label, bucketMs) {

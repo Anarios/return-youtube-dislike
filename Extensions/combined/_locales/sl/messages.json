@@ -69,7 +69,7 @@
     "message": "Oblika zapisa števil:"
   },
   "patreonLoggedOutMessage": {
-    "message": "Premium funkcije so na voljo podpornikom na Patreonu"
+    "message": "Člani Commenter lahko objavljajo komentarje RYD. Člani Premium dobijo tudi analitiko videoposnetkov."
   },
   "patreonLogin": {
     "message": "Prijava s Patreonom"
@@ -321,7 +321,16 @@
     "message": "$1 nevšečkov"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Zajetih $1 odzivov iz $2 držav ($3 enoličnih naslovov IP)"
+    "message": "Zajetih $1 odzivov iz $2 držav"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Neobdelana števila zajemajo vse glasove uporabnikov razširitve. Te vsote zajemajo samo prikazane datume."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "V tem obdobju ni dovolj glasov za grafikon ali zemljevid."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Glasovi pred $1 nimajo datuma in niso prikazani."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Glasov na uro"
@@ -359,14 +368,8 @@
   "premiumAnalytics_loading": {
     "message": "Nalaganje vpogledov ..."
   },
-  "premiumAnalytics_errorReauth": {
-    "message": "Za odklep analitike znova avtorizirajte Patreon."
-  },
   "premiumAnalytics_errorInactive": {
-    "message": "Premium analitika je na voljo aktivnim podpornikom na Patreonu."
-  },
-  "premiumAnalytics_errorSession": {
-    "message": "Seja je potekla. Znova se prijavite s Patreonom."
+    "message": "Za ta račun nismo našli članstva Premium. Ste se pravkar pridružili ali prešli na višjo stopnjo? Članstvo znova preverite v oknu razširitve."
   },
   "premiumAnalytics_errorBackend": {
     "message": "Zaledje analitike trenutno ni dosegljivo."
@@ -439,9 +442,6 @@
   },
   "premiumTeaser_statusError": {
     "message": "Podatkov o nevšečkih zdaj ni bilo mogoče naložiti. Poskusite znova naložiti stran."
-  },
-  "premiumTierNotice_message": {
-    "message": "Vaše članstvo na Patreonu ne vključuje stopnje Premium. Nadgradite svoj prispevek in odklenite napredno analitiko videov."
   },
   "changelog_cta_primary": {
     "message": "Nadgradi na Patreonu"
@@ -980,9 +980,6 @@
   "consent_voter_timing": {
     "message": "ID glasovanja se pošlje samo ob glasovanju ali odzivu. Vaši odzivi na komentarje se shranijo v tej napravi."
   },
-  "popup_saved_account_unverified": {
-    "message": "Vašega shranjenega računa ni bilo mogoče preveriti. Za nov poskus znova odprite pojavno okno."
-  },
   "popup_signin_next_click": {
     "message": "Potreben je še en klik: spodaj izberite gumb za prijavo, da pregledate dovoljenja računa v Firefoxu in nadaljujete."
   },
@@ -1036,5 +1033,26 @@
   },
   "data_consent_scope": {
     "message": "RYD deluje samo na YouTubu. Če to dovolite, ne dobi dostopa do nobenega drugega spletnega mesta."
+  },
+  "signInEnded_message": {
+    "message": "Vaša prijava je potekla. Za nadaljevanje se znova prijavite."
+  },
+  "signInEnded_action": {
+    "message": "Znova se prijavi"
+  },
+  "membershipRefresh_hint": {
+    "message": "Ste se že pridružili ali prešli na višjo stopnjo?"
+  },
+  "membershipRefresh_action": {
+    "message": "Znova preveri članstvo"
+  },
+  "memberships_link": {
+    "message": "Oglejte si članstva"
+  },
+  "discussion_suspended": {
+    "message": "Vaš dostop do komentiranja je začasno ustavljen. Še vedno lahko berete in se odzivate."
+  },
+  "discussion_hiddenByModerator": {
+    "message": "Skril moderator"
   }
 }

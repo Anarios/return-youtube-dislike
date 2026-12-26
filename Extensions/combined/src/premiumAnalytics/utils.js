@@ -1,8 +1,29 @@
-import { COUNTRY_DISPLAY_NAMES } from "./constants";
+import { ENGLISH_COUNTRY_NAMES } from "./constants";
+
+let countryNames = null;
+
+export function getEnglishCountryName(countryCode, countryName) {
+  return ENGLISH_COUNTRY_NAMES.get(normalizeCountryCode(countryCode)) ?? countryName;
+}
 
 export function getCountryDisplayName(countryCode, countryName) {
-  const code = typeof countryCode === "string" ? countryCode.trim().toUpperCase() : "";
-  return COUNTRY_DISPLAY_NAMES.get(code) ?? countryName;
+  const code = normalizeCountryCode(countryCode);
+  const names = getLocalizedCountryNames();
+  if (names.language.startsWith("en") && ENGLISH_COUNTRY_NAMES.has(code)) return ENGLISH_COUNTRY_NAMES.get(code);
+  return (/^[A-Z]{2}$/.test(code) && names.display.of(code)) || countryName;
+}
+
+function normalizeCountryCode(countryCode) {
+  return typeof countryCode === "string" ? countryCode.trim().toUpperCase() : "";
+}
+
+function getLocalizedCountryNames() {
+  const requested = globalThis.chrome?.i18n?.getUILanguage?.();
+  if (countryNames === null || countryNames.requested !== requested) {
+    const display = new Intl.DisplayNames(requested, { type: "region", fallback: "none" });
+    countryNames = { requested, display, language: display.resolvedOptions().locale };
+  }
+  return countryNames;
 }
 
 export function sanitizeCount(value) {

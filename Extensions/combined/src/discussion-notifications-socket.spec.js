@@ -197,7 +197,7 @@ test("a real hub stays closed without a nickname, opens once one is saved and cl
     await ready;
     expect(connectionFactory).toHaveBeenCalledTimes(1);
     expect(paths.filter((path) => path === "/notifications/ticket")).toHaveLength(1);
-    client.clearSession(true);
+    client.clearSession({ blockAccount: true });
     await closed;
     expect(peers).toHaveLength(1);
     expect(paths.filter((path) => path === "/notifications/ticket")).toHaveLength(1);

@@ -91,6 +91,11 @@ for (const nativeTokens of [false, true]) {
       await expect(panel).toBeVisible();
       await expect(panel).toHaveAttribute("aria-busy", "false");
       await expect(panel.locator("canvas").first()).toBeVisible();
+      const rangeWindow = panel.locator("#ryd-analytics-range-window");
+      await expect(rangeWindow).toHaveText(/^All time · /);
+      expect(analyticsQueries).toEqual([expect.objectContaining({ rangeDays: "0" })]);
+      await panel.locator('.ryd-range[data-range="30"]').click();
+      await expect(rangeWindow).toHaveText(/^First 30 days · /);
       const controlLayout = () =>
         panel.evaluate((element) => ({
           panel: element.getBoundingClientRect().toJSON(),
@@ -164,11 +169,11 @@ for (const nativeTokens of [false, true]) {
       await adapter.page.mouse.down();
       await adapter.page.mouse.move(sliderX + plotWidth / 6, sliderY, { steps: 10 });
       await adapter.page.mouse.up();
-      await expect(panel.locator(".ryd-analytics__window-hint")).toHaveText("Custom selection");
+      await expect(rangeWindow).toHaveText(/^Custom selection · /);
       await expect.poll(() => analyticsQueries.at(-1)).toHaveProperty("selectedRangeStartUtc");
       await adapter.page.locator('.ryd-range[data-range="30"]').click();
       await expect(panel.locator('.ryd-range[data-range="30"]')).toHaveClass(/is-active/);
-      await expect(panel.locator(".ryd-analytics__window-hint")).toHaveText("First 30 days");
+      await expect(rangeWindow).toHaveText(/^First 30 days/);
       await expect.poll(() => analyticsQueries.at(-1)).toMatchObject({ rangeDays: "30", rangeAnchor: "first" });
       expect(analyticsQueries.at(-1)).not.toHaveProperty("selectedRangeStartUtc");
       expect(adapter.backend.blockedRequests).toEqual([]);

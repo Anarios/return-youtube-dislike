@@ -87,7 +87,7 @@
     "message": "فرمت اعداد:"
   },
   "patreonLoggedOutMessage": {
-    "message": "ویژگی‌های پریمیوم برای حامیان Patreon در دسترس است"
+    "message": "اعضای Commenter می‌توانند در RYD نظر ارسال کنند. اعضای Premium به تحلیل ویدیو نیز دسترسی دارند."
   },
   "patreonLogin": {
     "message": "ورود با Patreon"
@@ -321,7 +321,16 @@
     "message": "$1 نپسند"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "ثبت $1 تعامل از $2 کشور ($3 IP یکتا)"
+    "message": "ثبت $1 تعامل از $2 کشور"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "تعدادهای خام همه آرای کاربران افزونه را در بر می‌گیرند. این مجموع‌ها فقط تاریخ‌های نمایش‌داده‌شده را در بر می‌گیرند."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "در این دوره رأی کافی برای نمودار یا نقشه وجود ندارد."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "آرای پیش از $1 تاریخ ندارند و نمایش داده نمی‌شوند."
   },
   "premiumAnalytics_bucketHour": {
     "message": "آرا در ساعت"
@@ -359,14 +368,8 @@
   "premiumAnalytics_loading": {
     "message": "در حال بارگذاری تحلیل‌ها…"
   },
-  "premiumAnalytics_errorReauth": {
-    "message": "لطفاً برای باز کردن قفل تحلیل‌ها، مجدداً در Patreon احراز هویت کنید."
-  },
   "premiumAnalytics_errorInactive": {
-    "message": "تحلیل‌های پریمیوم برای حامیان فعال Patreon در دسترس است."
-  },
-  "premiumAnalytics_errorSession": {
-    "message": "نشست منقضی شد. دوباره با Patreon وارد شوید."
+    "message": "عضویت Premium برای این حساب پیدا نشد. تازه عضو شده‌اید یا ارتقا داده‌اید؟ عضویت خود را در پنجرهٔ افزونه دوباره بررسی کنید."
   },
   "premiumAnalytics_errorBackend": {
     "message": "سرویس تحلیل‌ها در سمت سرور در حال حاضر در دسترس نیست."
@@ -439,9 +442,6 @@
   },
   "premiumTeaser_statusError": {
     "message": "در حال حاضر نتوانستیم داده‌های نپسند را بارگذاری کنیم. صفحه را دوباره بارگذاری کنید."
-  },
-  "premiumTierNotice_message": {
-    "message": "عضویت Patreon شما شامل سطح Premium نیست. برای باز کردن قفل تحلیل‌های پیشرفته ویدیو، حمایت مالی خود را ارتقا دهید."
   },
   "changelog_cta_primary": {
     "message": "ارتقا در Patreon"
@@ -980,9 +980,6 @@
   "consent_voter_timing": {
     "message": "شناسه رأی‌دادن شما فقط هنگام رأی یا واکنش فرستاده می‌شود. واکنش‌های خودتان به دیدگاه‌ها در این دستگاه به خاطر سپرده می‌شوند."
   },
-  "popup_saved_account_unverified": {
-    "message": "نتوانستیم حساب ذخیره‌شده‌تان را تأیید کنیم. برای تلاش مجدد، پنجره بازشو را دوباره باز کنید."
-  },
   "popup_signin_next_click": {
     "message": "یک کلیک دیگر لازم است: دکمه ورود را در پایین انتخاب کنید تا مجوزهای حساب Firefox را بررسی کنید و ادامه دهید."
   },
@@ -1036,5 +1033,26 @@
   },
   "data_consent_scope": {
     "message": "RYD فقط روی YouTube کار می‌کند. با دادن این اجازه، RYD به هیچ وب‌سایت دیگری دسترسی پیدا نمی‌کند."
+  },
+  "signInEnded_message": {
+    "message": "ورود شما منقضی شده است. برای ادامه دوباره وارد شوید."
+  },
+  "signInEnded_action": {
+    "message": "ورود دوباره"
+  },
+  "membershipRefresh_hint": {
+    "message": "قبلاً عضو شده‌اید یا ارتقا داده‌اید؟"
+  },
+  "membershipRefresh_action": {
+    "message": "بررسی دوبارهٔ عضویت"
+  },
+  "memberships_link": {
+    "message": "مشاهدهٔ عضویت‌ها"
+  },
+  "discussion_suspended": {
+    "message": "دسترسی شما برای ارسال نظر تعلیق شده است. همچنان می‌توانید بخوانید و واکنش نشان دهید."
+  },
+  "discussion_hiddenByModerator": {
+    "message": "توسط ناظر پنهان شده است"
   }
 }

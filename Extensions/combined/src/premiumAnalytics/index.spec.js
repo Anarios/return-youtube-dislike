@@ -30,6 +30,8 @@ jest.mock("./panel", () => ({
   applyPanelView: jest.fn(),
   setPanelExpanded: jest.fn(),
   cancelPanelRetry: jest.fn(),
+  applyResultState: jest.fn(),
+  clearPanelContent: jest.fn(),
 }));
 
 jest.mock("./rawCounts", () => ({
@@ -105,6 +107,7 @@ const {
 } = panelMocks;
 
 const { updateCountryList: mockUpdateCountryList } = listsMocks;
+const { loadRawCounts: mockLoadRawCounts } = jest.requireMock("./rawCounts");
 
 const {
   renderActivityChart: mockRenderActivityChart,
@@ -190,8 +193,13 @@ describe("premiumAnalytics", () => {
     jest.clearAllMocks();
     random = jest.spyOn(Math, "random").mockReturnValue(0);
     mockGetApiEndpoint.mockImplementation((path) => `https://api.example${path}`);
+    mockToEpoch.mockImplementation(jest.requireActual("./utils").toEpoch);
     mockHasAuthenticationDataPermission.mockResolvedValue(true);
     mockUsesFirefoxDataCollectionConsent.mockReturnValue(false);
+    analyticsState.rangePreset = 0;
+    analyticsState.preferencesLoaded = true;
+    analyticsState.requestPending = false;
+    analyticsState.result = null;
     resetStateForVideo();
     resetSessionState();
     analyticsState.sessionToken = "token";
@@ -244,6 +252,7 @@ describe("premiumAnalytics", () => {
 
   afterEach(() => {
     teardownPremiumAnalytics();
+    mockSetLoadingState.mockReset();
     random.mockRestore();
     mockGetVideoId.mockImplementation(defaultGetVideoId);
     document.documentElement.removeAttribute("dark");
@@ -251,24 +260,466 @@ describe("premiumAnalytics", () => {
     delete global.chrome;
   });
 
-  it.each([`/watch?v=${WATCH_VIDEO_ID}`, `/shorts/${WATCH_VIDEO_ID}`])(
-    "starts analytics immediately when navigating to %s",
-    async (path) => {
-      const originalUrl = window.location.href;
-      window.history.replaceState(null, "", path);
-      mockGetVideoId.mockImplementation(jest.requireActual("../utils").getVideoId);
-      try {
-        initPremiumAnalytics();
+  it("starts analytics immediately on a watch page and sends nothing for Shorts", async () => {
+    const originalUrl = window.location.href;
+    window.history.replaceState(null, "", `/watch?v=${WATCH_VIDEO_ID}`);
+    mockGetVideoId.mockImplementation(jest.requireActual("../utils").getVideoId);
+    try {
+      initPremiumAnalytics();
 
-        expect(fetch).toHaveBeenCalledTimes(1);
-        expect(new URL(fetch.mock.calls[0][0]).pathname).toContain(WATCH_VIDEO_ID);
-        await flushPromises();
-        expect(mockRenderSummary).toHaveBeenCalledTimes(1);
-      } finally {
-        window.history.replaceState(null, "", originalUrl);
-      }
-    },
-  );
+      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(new URL(fetch.mock.calls[0][0]).pathname).toContain(WATCH_VIDEO_ID);
+      expect(new URL(fetch.mock.calls[0][0]).searchParams.get("rangeDays")).toBe("0");
+      await flushPromises();
+      expect(mockRenderSummary).toHaveBeenCalledTimes(1);
+
+      mockEnsurePanel.mockClear();
+      mockLoadRawCounts.mockClear();
+      window.history.replaceState(null, "", "/shorts/zyxwvutsrqp");
+      document.dispatchEvent(new Event("yt-navigate-finish"));
+      updatePremiumSession({ token: "renewed", active: true, membershipTier: "premium" });
+      await flushPromises();
+      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(mockEnsurePanel).not.toHaveBeenCalled();
+      expect(mockLoadRawCounts).not.toHaveBeenCalled();
+      expect(mockDisposeActivityChart).toHaveBeenCalled();
+    } finally {
+      window.history.replaceState(null, "", originalUrl);
+    }
+  });
+
+  function useStorage(saved = {}) {
+    const storage = { read: null, listener: null, set: jest.fn() };
+    chrome.storage = {
+      sync: {
+        get: jest.fn((_keys, callback) => {
+          storage.read = () => callback(saved);
+        }),
+        set: storage.set,
+      },
+      onChanged: {
+        addListener: jest.fn((listener) => {
+          storage.listener = listener;
+        }),
+        removeListener: jest.fn(),
+      },
+    };
+    return storage;
+  }
+
+  function requestedParams(call = -1) {
+    return Object.fromEntries(new URL(fetch.mock.calls.at(call)[0]).searchParams);
+  }
+
+  function openVideo(videoId) {
+    mockGetVideoId.mockReturnValue(videoId);
+    document.dispatchEvent(new Event("yt-navigate-finish"));
+  }
+
+  it.each([
+    [{}, { rangeDays: "0", rangeAnchor: "first" }],
+    [
+      { premiumAnalyticsRange: 90, premiumAnalyticsRangeAnchor: "last" },
+      { rangeDays: "90", rangeAnchor: "last" },
+    ],
+    [
+      { premiumAnalyticsRange: 13, premiumAnalyticsRangeAnchor: "middle" },
+      { rangeDays: "0", rangeAnchor: "first" },
+    ],
+  ])("sends one request with the remembered range %j", async (saved, expected) => {
+    mockGetVideoId.mockReturnValue(WATCH_VIDEO_ID);
+    const storage = useStorage(saved);
+    initPremiumAnalytics();
+    expect(fetch).not.toHaveBeenCalled();
+    storage.read();
+    await flushPromises();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(requestedParams()).toMatchObject(expected);
+  });
+
+  it("remembers a range chosen before the saved one was read", async () => {
+    mockGetVideoId.mockReturnValue(WATCH_VIDEO_ID);
+    const storage = useStorage({ premiumAnalyticsRange: 90 });
+    initPremiumAnalytics();
+    const { onRangePreset, onRangeAnchorChange } = mockConfigurePanelCallbacks.mock.calls.at(-1)[0];
+    onRangePreset(30);
+    expect(storage.set).toHaveBeenLastCalledWith({ premiumAnalyticsRange: 30, premiumAnalyticsRangeAnchor: "first" });
+    storage.read();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(requestedParams().rangeDays).toBe("30");
+    onRangeAnchorChange("last");
+    expect(storage.set).toHaveBeenLastCalledWith({ premiumAnalyticsRange: 30, premiumAnalyticsRangeAnchor: "last" });
+    openVideo("video123456");
+    expect(requestedParams()).toMatchObject({ rangeDays: "30", rangeAnchor: "last" });
+  });
+
+  it.each([
+    [{ premiumAnalyticsView: "raw" }, { premiumAnalyticsView: { newValue: "full" } }],
+    [{ premiumAnalyticsView: "hidden" }, { premiumAnalyticsView: { newValue: "full" } }],
+    [{ hidePremiumTeaser: true }, { hidePremiumTeaser: { newValue: false } }],
+  ])("requests analytics for a panel saved as %j only when it opens", async (saved, opened) => {
+    mockGetVideoId.mockReturnValue(WATCH_VIDEO_ID);
+    const storage = useStorage(saved);
+    initPremiumAnalytics();
+    storage.read();
+    openVideo("video123456");
+    updatePremiumSession({ token: "renewed", active: true, membershipTier: "premium" });
+    await flushPromises();
+    expect(fetch).not.toHaveBeenCalled();
+
+    storage.listener(opened, "sync");
+    storage.listener(opened, "sync");
+    await flushPromises();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch.mock.calls[0][0]).toContain("video123456");
+  });
+
+  it.each([
+    ["hidden", { premiumAnalyticsView: "hidden" }],
+    ["dismissed", { hidePremiumTeaser: true }],
+  ])("loads raw counts for a %s panel only when it is shown again", (_name, saved) => {
+    mockGetVideoId.mockReturnValue(WATCH_VIDEO_ID);
+    const storage = useStorage(saved);
+    initPremiumAnalytics();
+    expect(mockLoadRawCounts).not.toHaveBeenCalled();
+    storage.read();
+    openVideo("video123456");
+    openVideo("video123456");
+    updatePremiumSession({ token: "renewed", active: true, membershipTier: "premium" });
+    expect(mockLoadRawCounts).not.toHaveBeenCalled();
+
+    const shown = { premiumAnalyticsView: { newValue: "raw" }, hidePremiumTeaser: { newValue: false } };
+    storage.listener(shown, "sync");
+    expect(mockLoadRawCounts).toHaveBeenCalledTimes(1);
+    expect(mockLoadRawCounts).toHaveBeenCalledWith("video123456");
+  });
+
+  it("forgets the countries of the old range before the map is redrawn for a new one", async () => {
+    initOnWatchPage();
+    requestAnalytics();
+    await flushPromises();
+    analyticsState.latestCountries = [{ countryCode: "PL", likes: 9, dislikes: 1 }];
+    analyticsState.latestSubdivisions = [{ countryCode: "US", likes: 9, dislikes: 1 }];
+    mockRenderMap.mockClear();
+    fetch.mockReturnValue(new Promise(() => {}));
+    const { onRangePreset, onModeChange } = mockConfigurePanelCallbacks.mock.calls.at(-1)[0];
+
+    onRangePreset(30);
+    onModeChange("likes");
+
+    expect(mockRenderMap).toHaveBeenCalledTimes(1);
+    expect(analyticsState.latestCountries).toEqual([]);
+    expect(analyticsState.latestSubdivisions).toEqual([]);
+  });
+
+  it("cancels a running request when the next video opens behind a collapsed panel", () => {
+    initOnWatchPage();
+    fetch.mockReturnValue(new Promise(() => {}));
+    requestAnalytics();
+    const { signal } = fetch.mock.calls[0][1];
+    const { onPanelViewChange } = mockConfigurePanelCallbacks.mock.calls.at(-1)[0];
+    onPanelViewChange("raw");
+    openVideo(WATCH_VIDEO_ID);
+    expect(signal.aborted).toBe(true);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(mockSetLoadingState).toHaveBeenLastCalledWith(false);
+  });
+
+  const ZOOM = { from: Date.UTC(2025, 0, 2), to: Date.UTC(2025, 0, 15) };
+
+  function trackLoadingState() {
+    mockSetLoadingState.mockImplementation((isLoading) => {
+      analyticsState.isLoading = isLoading;
+    });
+  }
+
+  it("asks again when the panel is reopened after a failed request, but not after a finished one", async () => {
+    trackLoadingState();
+    const success = await fetch();
+    fetch.mockClear();
+    fetch.mockResolvedValueOnce(errorResponse(500, "analytics_failure")).mockResolvedValueOnce(success);
+    const storage = useStorage();
+    initOnWatchPage();
+    storage.read();
+    requestAnalytics();
+    await flushPromises();
+    const { onPanelViewChange } = mockConfigurePanelCallbacks.mock.calls.at(-1)[0];
+
+    onPanelViewChange("raw");
+    expect(fetch).toHaveBeenCalledTimes(1);
+    onPanelViewChange("full");
+    storage.listener({ premiumAnalyticsView: { newValue: "full" } }, "sync");
+    await flushPromises();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(mockRenderSummary).toHaveBeenCalledTimes(1);
+
+    onPanelViewChange("raw");
+    onPanelViewChange("full");
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("waits in a background tab until the tab is visible", () => {
+    const hidden = jest.spyOn(document, "hidden", "get").mockReturnValue(true);
+    try {
+      mockGetVideoId.mockReturnValue(WATCH_VIDEO_ID);
+      initPremiumAnalytics();
+      document.dispatchEvent(new Event("visibilitychange"));
+      expect(fetch).not.toHaveBeenCalled();
+
+      hidden.mockReturnValue(false);
+      document.dispatchEvent(new Event("visibilitychange"));
+      document.dispatchEvent(new Event("visibilitychange"));
+      expect(fetch).toHaveBeenCalledTimes(1);
+    } finally {
+      hidden.mockRestore();
+    }
+  });
+
+  it.each([
+    ["a zoom", 100, 0],
+    ["a busy retry", 900, 1],
+  ])("postpones %s that is still waiting when the tab is hidden", async (_name, delay, sent) => {
+    jest.useFakeTimers();
+    trackLoadingState();
+    const hidden = jest.spyOn(document, "hidden", "get").mockReturnValue(false);
+    try {
+      initOnWatchPage();
+      requestAnalytics();
+      await jest.advanceTimersByTimeAsync(0);
+      fetch.mockClear();
+      mockSafeJson.mockResolvedValue({ error: "analytics_busy" });
+      fetch.mockResolvedValueOnce(rateLimitResponse());
+
+      mockRegisterZoomSelectionListener.mock.calls.at(-1)[0](ZOOM);
+      await jest.advanceTimersByTimeAsync(delay);
+      hidden.mockReturnValue(true);
+      document.dispatchEvent(new Event("visibilitychange"));
+      await jest.advanceTimersByTimeAsync(5000);
+      expect(fetch).toHaveBeenCalledTimes(sent);
+      expect(analyticsState.isLoading).toBe(false);
+
+      hidden.mockReturnValue(false);
+      document.dispatchEvent(new Event("visibilitychange"));
+      expect(fetch).toHaveBeenCalledTimes(sent + 1);
+      expect(requestedParams().selectedRangeStartUtc).toBe("2025-01-02T00:00:00.000Z");
+    } finally {
+      hidden.mockRestore();
+      jest.useRealTimers();
+    }
+  });
+
+  it.each([
+    ["the same video is opened again", () => openVideo("video123456")],
+    [
+      "the sign-in is confirmed",
+      () => updatePremiumSession({ token: "token", active: true, membershipTier: "premium" }),
+    ],
+    [
+      "the sign-in is renewed",
+      () => updatePremiumSession({ token: "renewed", active: true, membershipTier: "premium" }),
+    ],
+  ])("fills the panel again once when YouTube rebuilt the sidebar and %s", async (_name, event) => {
+    initOnWatchPage();
+    const panel = document.createElement("section");
+    document.body.append(panel);
+    analyticsState.panelElement = panel;
+    openVideo("video123456");
+    expect(fetch).not.toHaveBeenCalled();
+    requestAnalytics();
+    await flushPromises();
+    fetch.mockClear();
+    mockDisposeActivityChart.mockClear();
+    mockDisposeMapChart.mockClear();
+    mockRenderActivityChart.mockClear();
+
+    panel.remove();
+    event();
+    await flushPromises();
+
+    expect(mockDisposeActivityChart).toHaveBeenCalled();
+    expect(mockDisposeMapChart).toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(mockRenderActivityChart).toHaveBeenCalledTimes(1);
+  });
+
+  it("never names the dates of a zoom above the data of another period", async () => {
+    jest.useFakeTimers();
+    try {
+      initOnWatchPage();
+      requestAnalytics();
+      await jest.advanceTimersByTimeAsync(0);
+      expect(analyticsState.shownRange).not.toBeNull();
+      analyticsState.expandedChart = "activity";
+      [mockDisposeActivityChart, mockDisposeMapChart, panelMocks.clearPanelContent].forEach((mock) => mock.mockClear());
+      fetch.mockResolvedValueOnce(errorResponse(500, "analytics_failure"));
+
+      mockRegisterZoomSelectionListener.mock.calls.at(-1)[0](ZOOM);
+      expect(analyticsState.shownRange).toBeNull();
+      await jest.advanceTimersByTimeAsync(400);
+
+      expect(analyticsState.shownRange).toBeNull();
+      expect(analyticsState.result).toBeNull();
+      expect(analyticsState.expandedChart).toBeNull();
+      expect(mockDisposeActivityChart).toHaveBeenCalled();
+      expect(mockDisposeMapChart).toHaveBeenCalled();
+      expect(panelMocks.clearPanelContent).toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("keeps the dates and the preset when the slider reports the range already shown", async () => {
+    initOnWatchPage();
+    requestAnalytics();
+    await flushPromises();
+    const shown = analyticsState.shownRange;
+
+    mockRegisterZoomSelectionListener.mock.calls.at(-1)[0]({ ...analyticsState.selectionRange });
+
+    expect(shown).not.toBeNull();
+    expect(analyticsState.shownRange).toBe(shown);
+    expect(analyticsState.usingCustomRange).toBe(false);
+  });
+
+  it.each([
+    ["during the delay after a zoom", 100, 0],
+    ["while the server is answering", 400, 1],
+    ["while a busy server is waited for", 900, 1],
+  ])("sends nothing more when the panel is collapsed %s and repeats the zoom later", async (_name, delay, sent) => {
+    jest.useFakeTimers();
+    trackLoadingState();
+    try {
+      initOnWatchPage();
+      requestAnalytics();
+      await jest.advanceTimersByTimeAsync(0);
+      fetch.mockClear();
+      mockSafeJson.mockResolvedValue({ error: "analytics_busy" });
+      fetch.mockImplementationOnce(() => new Promise((resolve) => setTimeout(resolve, 300, rateLimitResponse())));
+      const { onPanelViewChange } = mockConfigurePanelCallbacks.mock.calls.at(-1)[0];
+
+      mockRegisterZoomSelectionListener.mock.calls.at(-1)[0](ZOOM);
+      await jest.advanceTimersByTimeAsync(delay);
+      onPanelViewChange("raw");
+      await jest.advanceTimersByTimeAsync(5000);
+      expect(fetch).toHaveBeenCalledTimes(sent);
+      expect(analyticsState.isLoading).toBe(false);
+
+      onPanelViewChange("full");
+      expect(fetch).toHaveBeenCalledTimes(sent + 1);
+      expect(requestedParams().selectedRangeStartUtc).toBe("2025-01-02T00:00:00.000Z");
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it.each(["video change", "latest days"])("drops a zoom after %s and returns to the chosen range", async (next) => {
+    jest.useFakeTimers();
+    try {
+      initOnWatchPage();
+      const { onRangePreset, onRangeAnchorChange } = mockConfigurePanelCallbacks.mock.calls.at(-1)[0];
+      onRangePreset(90);
+      const onSelection = mockRegisterZoomSelectionListener.mock.calls.at(-1)[0];
+      onSelection(ZOOM);
+      await jest.advanceTimersByTimeAsync(400);
+      expect(requestedParams()).toHaveProperty("selectedRangeStartUtc");
+
+      if (next === "video change") openVideo(WATCH_VIDEO_ID);
+      else onRangeAnchorChange("last");
+
+      expect(requestedParams().rangeDays).toBe("90");
+      expect(analyticsState.currentRange).toBe(90);
+      expect(analyticsState.usingCustomRange).toBe(false);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it.each(["running", "failed"])("shows nothing of the previous video while the next request is %s", async (status) => {
+    initOnWatchPage();
+    requestAnalytics();
+    await flushPromises();
+    expect(analyticsState.result).toBe("charts");
+    expect(analyticsState.shownRange).not.toBeNull();
+    [mockDisposeActivityChart, mockDisposeMapChart, panelMocks.clearPanelContent].forEach((mock) => mock.mockClear());
+    mockRenderActivityChart.mockClear();
+    if (status === "running") fetch.mockReturnValueOnce(new Promise(() => {}));
+    else fetch.mockResolvedValueOnce(errorResponse(503, "analytics_timeout"));
+
+    openVideo(WATCH_VIDEO_ID);
+    await flushPromises();
+
+    expect(mockDisposeActivityChart).toHaveBeenCalled();
+    expect(mockDisposeMapChart).toHaveBeenCalled();
+    expect(panelMocks.clearPanelContent).toHaveBeenCalled();
+    expect(mockRenderActivityChart).not.toHaveBeenCalled();
+    expect(analyticsState.result).toBeNull();
+    expect(analyticsState.shownRange).toBeNull();
+  });
+
+  function respondWithVotes(totalLikes, totalDislikes) {
+    const range = { from: "2026-12-01T10:00:00Z", to: "2026-12-05T10:00:00Z" };
+    fetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        timeSeries: {
+          bucket: "hour",
+          points: [],
+          totalRangeStartUtc: range.from,
+          totalRangeEndUtc: range.to,
+          selectedRangeStartUtc: range.from,
+          selectedRangeEndUtc: range.to,
+        },
+        geo: { topLikes: [], topDislikes: [], countries: [] },
+        summary: { totalLikes, totalDislikes },
+      }),
+    });
+  }
+
+  it.each([
+    [0, 0, "few"],
+    [6, 3, "few"],
+    [6, 4, "charts"],
+  ])("shows the totals of %i likes and %i dislikes with the result %s", async (likes, dislikes, result) => {
+    respondWithVotes(likes, dislikes);
+    requestAnalytics();
+    await flushPromises();
+
+    expect(analyticsState.result).toBe(result);
+    expect(mockRenderSummary).toHaveBeenCalledWith({ totalLikes: likes, totalDislikes: dislikes });
+    const charts = Number(result === "charts");
+    expect(mockRenderActivityChart).toHaveBeenCalledTimes(charts);
+    expect(mockRenderMap).toHaveBeenCalledTimes(charts);
+  });
+
+  it("keeps the chart of a zoom with few votes so that it can be zoomed out", async () => {
+    respondWithVotes(2, 0);
+    requestAnalytics({ selection: { from: Date.UTC(2026, 11, 1), to: Date.UTC(2026, 11, 2) } });
+    await flushPromises();
+    expect(analyticsState.result).toBe("charts");
+    expect(mockRenderActivityChart).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows no dates for a video without dated votes", async () => {
+    const now = "2026-12-26T10:00:00Z";
+    fetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({ timeSeries: { bucket: "hour", selectedRangeStartUtc: now, selectedRangeEndUtc: now } }),
+    });
+    requestAnalytics();
+    await flushPromises();
+    expect(analyticsState.result).toBe("few");
+    expect(analyticsState.shownRange).toBeNull();
+  });
+
+  it("closes an expanded chart with Escape", () => {
+    initPremiumAnalytics();
+    const { onChartExpand } = mockConfigurePanelCallbacks.mock.calls.at(-1)[0];
+    onChartExpand("map");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "a" }));
+    expect(analyticsState.expandedChart).toBe("map");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(analyticsState.expandedChart).toBeNull();
+  });
 
   it("persists display changes, closes enlarged charts, and resizes on reopening", () => {
     const set = jest.fn();
@@ -660,9 +1111,33 @@ describe("premiumAnalytics", () => {
     }
   });
 
+  it("repeats a failed request when the active range is clicked, but not a running or finished one", async () => {
+    trackLoadingState();
+    mockSafeJson.mockResolvedValue({ error: "analytics_failure" });
+    const success = await fetch();
+    fetch.mockClear();
+    fetch.mockResolvedValueOnce(errorResponse(500, "analytics_failure")).mockResolvedValueOnce(success);
+    initOnWatchPage();
+    const { onRangePreset } = mockConfigurePanelCallbacks.mock.calls.at(-1)[0];
+    onRangePreset(30);
+    onRangePreset(30);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await flushPromises();
+    expect(mockSetFooterMessage).toHaveBeenLastCalledWith(getMessage("premiumAnalytics_errorBackend"));
+
+    onRangePreset(30);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(requestedParams().rangeDays).toBe("30");
+    await flushPromises();
+    expect(mockRenderSummary).toHaveBeenCalledTimes(1);
+
+    onRangePreset(30);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
   it.each([
-    [401, "invalid_session", "premiumAnalytics_errorSession"],
-    [409, "session_upgrade_required", "premiumAnalytics_errorReauth"],
+    [401, "invalid_session", "signInEnded_message"],
+    [409, "session_upgrade_required", "signInEnded_message"],
     [null, null, "premiumAnalytics_errorNetwork"],
   ])("handles a failed retry with status %j through the usual error path", async (status, error, message) => {
     jest.useFakeTimers();
@@ -691,6 +1166,33 @@ describe("premiumAnalytics", () => {
     } finally {
       logError.mockRestore();
       jest.useRealTimers();
+    }
+  });
+
+  it.each([
+    [401, "session_expired"],
+    [401, "invalid_session"],
+    [409, "session_upgrade_required"],
+  ])("reports a session rejected with %i %s once and never sends it again", async (status, error) => {
+    mockSafeJson.mockResolvedValue({ error });
+    fetch.mockResolvedValue(errorResponse(status, error));
+    const token = analyticsState.sessionToken;
+    const sendMessage = jest.fn();
+    const originalChrome = global.chrome;
+    global.chrome = { ...originalChrome, runtime: { ...originalChrome?.runtime, sendMessage } };
+    try {
+      requestAnalytics();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(sendMessage.mock.calls.map(([request]) => request)).toEqual([
+        { message: "patreon_session_rejected", sessionToken: token },
+      ]);
+      analyticsState.currentVideoId = "othervideo1";
+      requestAnalytics();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(mockSetFooterMessage).toHaveBeenLastCalledWith(getMessage("signInEnded_message"));
+    } finally {
+      global.chrome = originalChrome;
     }
   });
 

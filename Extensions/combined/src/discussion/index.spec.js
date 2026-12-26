@@ -857,3 +857,68 @@ test("a failed session recovery can be retried by later activity", async () => {
   await flush();
   expect(call.mock.calls.filter(([operation]) => operation === "session")).toHaveLength(2);
 });
+
+describe("capability requests", () => {
+  const capabilityReads = (call) => call.mock.calls.filter(([operation]) => operation === "capabilities").length;
+
+  test("start only once a video with RYD comments is found", async () => {
+    answerNativeState({ disabled: false });
+    const call = jest.fn(request);
+    feature = initDiscussion({ request: call });
+    await flush();
+    jest.advanceTimersByTime(4000);
+    await flush();
+    expect(capabilityReads(call)).toBe(0);
+
+    answerNativeState({ disabled: true });
+    jest.advanceTimersByTime(4000);
+    await flush();
+    expect(capabilityReads(call)).toBe(1);
+    expect(document.getElementById("ryd-discussion-panel")).not.toBeNull();
+  });
+
+  test("a failure is not repeated for the same video", async () => {
+    const call = jest.fn((operation) =>
+      operation === "capabilities" ? Promise.reject(new Error("Unavailable")) : request(operation),
+    );
+    feature = initDiscussion({ request: call });
+    for (let second = 0; second < 10; second++) {
+      await flush();
+      jest.advanceTimersByTime(1000);
+    }
+    expect(capabilityReads(call)).toBe(1);
+  });
+});
+
+test.each([
+  [false, 1],
+  [true, 0],
+])("with comments hidden=%s a reply shows %i pop-ups", async (hidden, count) => {
+  storedSettings = { hideRydComments: hidden };
+  feature = initDiscussion({ request });
+  await flush();
+  const event = (type, data) => eventListener({ message: "ryd_discussion_event", type, data });
+  event("session", { authenticated: true, canPost: true, profile: null });
+  event("toast", {
+    id: ROOT_COMMENT,
+    type: "reply",
+    actorNickname: "Friend",
+    videoId: VIDEO,
+    commentId: REPLY_COMMENT,
+  });
+  expect(document.querySelectorAll(".ryd-discussion-toast")).toHaveLength(count);
+});
+
+test("the comments box waits for the account state before it offers a membership", async () => {
+  let answer;
+  const call = (operation) =>
+    operation === "session" ? new Promise((resolve) => (answer = resolve)) : request(operation);
+  feature = initDiscussion({ request: call });
+  await flush();
+  const composer = document.querySelector(".ryd-discussion-composer");
+  expect(composer.hidden).toBe(true);
+  answer({ authenticated: false, canPost: false, isModerator: false, profile: null, signInEnded: true });
+  await flush();
+  expect(composer.querySelector("[data-action='sign-in-again']")).not.toBeNull();
+  expect(composer.querySelector("a")).toBeNull();
+});

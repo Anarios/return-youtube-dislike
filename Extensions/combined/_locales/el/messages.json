@@ -69,7 +69,7 @@
     "message": "Μορφή αριθμών:"
   },
   "patreonLoggedOutMessage": {
-    "message": "Οι premium λειτουργίες είναι διαθέσιμες για υποστηρικτές στο Patreon"
+    "message": "Τα μέλη Commenter μπορούν να δημοσιεύουν σχόλια RYD. Τα μέλη Premium έχουν επιπλέον αναλύσεις βίντεο."
   },
   "patreonLogin": {
     "message": "Σύνδεση με Patreon"
@@ -300,7 +300,16 @@
     "message": "$1 dislikes"
   },
   "premiumAnalytics_summaryMeta": {
-    "message": "Καταγράφηκαν $1 αλληλεπιδράσεις από $2 χώρες ($3 μοναδικές IP)"
+    "message": "Καταγράφηκαν $1 αλληλεπιδράσεις από $2 χώρες"
+  },
+  "premiumAnalytics_countsHelp": {
+    "message": "Οι ανεπεξέργαστοι αριθμοί περιλαμβάνουν όλες τις ψήφους των χρηστών της επέκτασης. Αυτά τα σύνολα περιλαμβάνουν μόνο τις ημερομηνίες που εμφανίζονται."
+  },
+  "premiumAnalytics_tooFewVotes": {
+    "message": "Δεν υπάρχουν αρκετές ψήφοι σε αυτή την περίοδο για γράφημα ή χάρτη."
+  },
+  "premiumAnalytics_undatedVotes": {
+    "message": "Οι ψήφοι πριν από τις $1 δεν έχουν ημερομηνία και δεν εμφανίζονται."
   },
   "premiumAnalytics_bucketHour": {
     "message": "Ψήφοι ανά ώρα"
@@ -338,14 +347,8 @@
   "premiumAnalytics_loading": {
     "message": "Φόρτωση στατιστικών…"
   },
-  "premiumAnalytics_errorReauth": {
-    "message": "Εξουσιοδοτήστε ξανά το Patreon για να ξεκλειδώσετε τα στατιστικά."
-  },
   "premiumAnalytics_errorInactive": {
-    "message": "Τα premium στατιστικά είναι διαθέσιμα για ενεργούς υποστηρικτές στο Patreon."
-  },
-  "premiumAnalytics_errorSession": {
-    "message": "Η συνεδρία έληξε. Συνδεθείτε ξανά με το Patreon."
+    "message": "Δεν βρήκαμε συνδρομή Premium για αυτόν τον λογαριασμό. Μόλις γίνατε μέλος ή αναβαθμίσατε; Ελέγξτε ξανά τη συνδρομή σας στο αναδυόμενο παράθυρο της επέκτασης."
   },
   "premiumAnalytics_errorBackend": {
     "message": "Η υπηρεσία στατιστικών δεν είναι διαθέσιμη αυτή τη στιγμή."
@@ -418,9 +421,6 @@
   },
   "premiumTeaser_statusError": {
     "message": "Δεν ήταν δυνατή η φόρτωση των δεδομένων dislikes. Δοκιμάστε να ανανεώσετε τη σελίδα."
-  },
-  "premiumTierNotice_message": {
-    "message": "Η συνδρομή σου στο Patreon δεν περιλαμβάνει το επίπεδο Premium. Αναβάθμισε τη στήριξή σου για να ξεκλειδώσεις προηγμένα στατιστικά βίντεο."
   },
   "changelog_cta_primary": {
     "message": "Αναβάθμιση στο Patreon"
@@ -980,9 +980,6 @@
   "consent_voter_timing": {
     "message": "Το αναγνωριστικό ψηφοφορίας αποστέλλεται μόνο όταν ψηφίζετε ή αντιδράτε. Οι δικές σας αντιδράσεις σε σχόλια αποθηκεύονται σε αυτή τη συσκευή."
   },
-  "popup_saved_account_unverified": {
-    "message": "Δεν ήταν δυνατή η επαλήθευση του αποθηκευμένου λογαριασμού σας. Για νέα προσπάθεια, ανοίξτε ξανά το αναδυόμενο παράθυρο."
-  },
   "popup_signin_next_click": {
     "message": "Χρειάζεται άλλο ένα κλικ: επιλέξτε παρακάτω το κουμπί σύνδεσης για να ελέγξετε τα δικαιώματα λογαριασμού του Firefox και να συνεχίσετε."
   },
@@ -1036,5 +1033,26 @@
   },
   "data_consent_scope": {
     "message": "Το RYD λειτουργεί μόνο στο YouTube. Αν το επιτρέψετε, δεν του δίνεται πρόσβαση σε κανέναν άλλο ιστότοπο."
+  },
+  "signInEnded_message": {
+    "message": "Η σύνδεσή σας έληξε. Συνδεθείτε ξανά για να συνεχίσετε."
+  },
+  "signInEnded_action": {
+    "message": "Σύνδεση ξανά"
+  },
+  "membershipRefresh_hint": {
+    "message": "Έχετε ήδη γίνει μέλος ή αναβαθμίσει;"
+  },
+  "membershipRefresh_action": {
+    "message": "Νέος έλεγχος συνδρομής"
+  },
+  "memberships_link": {
+    "message": "Δείτε τις συνδρομές"
+  },
+  "discussion_suspended": {
+    "message": "Η δυνατότητά σας να σχολιάζετε έχει ανασταλεί. Μπορείτε ακόμη να διαβάζετε και να αντιδράτε."
+  },
+  "discussion_hiddenByModerator": {
+    "message": "Αποκρύφτηκε από συντονιστή"
   }
 }

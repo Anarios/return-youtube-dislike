@@ -62,8 +62,15 @@
       <section id="patreon-section" class="popup-card">
         <div id="patreon-logged-out" style="display: none">
           <p id="signin-next-click" hidden>__MSG_popup_signin_next_click__</p>
-          <p id="patreon-suspended-status" role="status" hidden>__MSG_popup_saved_account_unverified__</p>
           <p class="account-lead" title="__MSG_patreonLoggedOutMessage__">__MSG_patreonLoggedOutMessage__</p>
+          <a
+            data-membership-offer
+            class="memberships-link"
+            href="https://www.patreon.com/returnyoutubedislike/membership"
+            target="_blank"
+            rel="noopener noreferrer"
+            >__MSG_memberships_link__</a
+          >
           <button
             class="m3-btn m3-primary account-button"
             id="patreon-login-btn"
@@ -77,7 +84,7 @@
             </svg>
             __MSG_patreonLogin__
           </button>
-          <p id="paid-features-why">__MSG_paidFeaturesWhy__</p>
+          <p id="paid-features-why" data-membership-offer>__MSG_paidFeaturesWhy__</p>
           <p id="patreon-privacy-note">__MSG_patreonPrivacyNote__</p>
           <p class="account-lead account-lead-secondary" title="__MSG_githubLoggedOutMessage__">
             __MSG_githubLoggedOutMessage__
@@ -85,7 +92,6 @@
           <button class="m3-btn account-button" id="github-login-btn" title="__MSG_githubLogin__">
             __MSG_githubLogin__
           </button>
-          <div id="patreon-suspended-actions" hidden></div>
         </div>
         <div id="patreon-logged-in" style="display: none">
           <div class="account-profile">
@@ -95,6 +101,37 @@
               <p id="patreon-tier"></p>
             </div>
             <button class="m3-btn" id="patreon-logout-btn" title="__MSG_patreonLogout__">__MSG_patreonLogout__</button>
+          </div>
+          <div id="sign-in-ended" class="account-action" hidden>
+            <p id="sign-in-ended-status" role="status">__MSG_signInEnded_message__</p>
+            <button
+              type="button"
+              class="m3-btn m3-primary account-button"
+              id="sign-in-again-btn"
+              aria-describedby="sign-in-ended-status"
+            >
+              __MSG_signInEnded_action__
+            </button>
+          </div>
+          <div id="membership-refresh" class="account-action" hidden>
+            <p id="membership-refresh-hint">__MSG_membershipRefresh_hint__</p>
+            <button
+              type="button"
+              class="m3-btn account-button"
+              id="membership-refresh-btn"
+              aria-describedby="membership-refresh-hint"
+            >
+              __MSG_membershipRefresh_action__
+            </button>
+          </div>
+          <div id="membership-join" class="account-action" hidden>
+            <a
+              class="memberships-link"
+              href="https://www.patreon.com/returnyoutubedislike/membership"
+              target="_blank"
+              rel="noopener noreferrer"
+              >__MSG_memberships_link__</a
+            >
           </div>
         </div>
       </section>
