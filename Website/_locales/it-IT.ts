@@ -62,6 +62,8 @@ export default {
       method: "Metodo richiesta: ",
       headers: "Intestazioni: ",
       response: "Risposta: ",
+      archivedCounts:
+        "Gli ultimi conteggi di Mi piace e Non mi piace registrati da YouTube a inizio 2022. Se non ce ne sono, i campi non compaiono nella risposta.",
       error1: 'Un ID YouTube non valido restituirà un codice 404 "Not Found"',
       error2:
         'Un ID YouTube formattato incorrettamente restituirà 400 "Bad Request"',

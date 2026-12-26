@@ -65,6 +65,8 @@ export default {
       method: "Método de la consulta: ",
       headers: "Encabezados: ",
       response: "Respuesta: ",
+      archivedCounts:
+        "Los últimos recuentos de «Me gusta» y «No me gusta» registrados de YouTube a principios de 2022. Si no hay ninguno, los campos no aparecen en la respuesta.",
       error1:
         'Un ID de YouTube no existente mostrará el código de estado 404 "Not Found" (no encontrado).',
       error2:

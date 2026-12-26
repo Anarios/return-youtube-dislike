@@ -66,6 +66,8 @@ export default {
       method: "Sorğu Metodu: ",
       headers: "Başlıqlar: ",
       response: "Nəticə: ",
+      archivedCounts:
+        "2022-ci ilin əvvəlində YouTube-dan qeydə alınmış son bəyənmə və bəyənməmə sayları. Belə saylar yoxdursa, bu sahələr cavabda olmur.",
       error1: 'Yanlış YouTube ID-si 404 "Tapılmadı" olaraq qaytarılır.',
       error2:
         'Səhv formatlaşdırılmış YouTube ID-si 400 "Yanlış Sorğu" olaraq qaytarılır.',

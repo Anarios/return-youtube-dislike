@@ -64,6 +64,8 @@ export default {
       method: "Způsob žádosti: ",
       headers: "Hlavičky: ",
       response: "Odpověď: ",
+      archivedCounts:
+        "Poslední počty lajků a dislajků zaznamenané z YouTube na začátku roku 2022. Pokud žádné nejsou, pole v odpovědi chybí.",
       error1: 'Neplatné YouTube ID vrátí stavový kód 404 "Not Found"',
       error2:
         'Nesprávně formátované YouTube ID vrátí stavový kód 400 "Bad Request"',

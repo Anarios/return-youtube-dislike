@@ -34,13 +34,20 @@
       {
       <br />
       &nbsp;"id": "kxOuG8jMIgI",<br />
-      &nbsp;"dateCreated": "2021-12-20T12:25:54.418014Z",<br />
-      &nbsp;"likes": 27326,<br />
-      &nbsp;"dislikes": 498153,<br />
-      &nbsp;"rating": 1.212014408444885,<br />
-      &nbsp;"viewCount": 3149885,<br />
+      &nbsp;"dateCreated": "2022-04-09T21:44:20.5103Z",<br />
+      &nbsp;"likes": 31885,<br />
+      &nbsp;"archivedLikes": 30131,<br />
+      &nbsp;"archivedDislikes": 547831,<br />
+      &nbsp;"dislikes": 579721,<br />
+      &nbsp;"rating": 1.2085329444119253,<br />
+      &nbsp;"viewCount": 3762293,<br />
       &nbsp;"deleted": false<br />
       }
+    </div>
+    <div class="mt-4 ml-2">
+      <code dir="ltr">archivedLikes, archivedDislikes</code>
+      <br />
+      {{ t("$vuetify.api.fetching.archivedCounts") }}
     </div>
     <br />
     <v-alert border="start" color="orange" variant="tonal" type="info" class="mb-0">

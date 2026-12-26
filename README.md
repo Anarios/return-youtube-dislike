@@ -59,12 +59,16 @@ Example to get votes of a given YouTube video ID:
   "likes": 31885,
   "rawDislikes": 31946,
   "rawLikes": 457,
+  "archivedLikes": 30131,
+  "archivedDislikes": 547831,
   "dislikes": 579721,
   "rating": 1.2085329444119253,
   "viewCount": 3762293,
   "deleted": false
 }
 ```
+
+`archivedLikes` and `archivedDislikes` are the last like and dislike counts recorded from YouTube in early 2022. Both fields are left out when there are none.
 
 A non-existent YouTube ID will return status code _404_ "Not Found".  
 An incorrectly formatted YouTube ID will return status code _400_ "Bad Request".

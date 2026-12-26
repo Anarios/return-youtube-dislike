@@ -65,6 +65,8 @@ export default {
       method: "Verzoekmethode:: ",
       headers: "Koppen: ",
       response: "Antwoord: ",
+      archivedCounts:
+        "De laatste aantallen likes en dislikes die begin 2022 van YouTube zijn vastgelegd. Als die er niet zijn, ontbreken de velden in het antwoord.",
       error1:
         'Een ongeldige YouTube-ID retourneert statuscode 404 "Niet gevonden"',
       error2:

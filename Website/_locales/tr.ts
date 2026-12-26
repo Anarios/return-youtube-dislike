@@ -66,6 +66,8 @@ export default {
       method: "İstek Yöntemi: ",
       headers: "Header'lar: ",
       response: "Sonuç: ",
+      archivedCounts:
+        "2022 başında YouTube'dan kaydedilen son beğeni ve beğenmeme sayıları. Kayıt yoksa bu alanlar yanıtta yer almaz.",
       error1: 'Geçersiz bir YouTube ID\'si, 404 "Not Found" olarak döndürülür.',
       error2:
         'Yanlış biçimlendirilmiş bir YouTube ID\'si, 400 "Bad Request" olarak döndürülür.',
