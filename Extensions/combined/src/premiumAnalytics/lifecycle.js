@@ -7,7 +7,6 @@ import {
   updateModeButtons,
   applyChartExpansionState,
   applyPanelView,
-  setLoadingState,
   setPanelExpanded,
   cancelPanelRetry,
 } from "./panel";
@@ -24,7 +23,13 @@ import { loadRawCounts, resetRawCounts } from "./rawCounts";
 
 import { EXPANDABLE_SECTIONS } from "./constants";
 import { clearAnalytics } from "./render";
-import { cancelAnalyticsRequests, requestAnalytics, scheduleSelectionFetch, normalizeSelection } from "./requests";
+import {
+  cancelAnalyticsRequests,
+  normalizeSelection,
+  postponeAnalytics,
+  requestAnalytics,
+  scheduleSelectionFetch,
+} from "./requests";
 import { setTeaserSuppressed, TEASER_SUPPRESSION_REASON_PREMIUM } from "./teaser";
 import { observeTheme } from "./theme";
 
@@ -81,17 +86,11 @@ function applySavedRange(range, anchor) {
 
 function loadAnalytics() {
   if (!analyticsState.preferencesLoaded || !isPanelOpen() || document.hidden) {
-    cancelAnalyticsRequests();
     postponeAnalytics();
     return;
   }
   analyticsState.requestPending = false;
   requestAnalytics();
-}
-
-function postponeAnalytics() {
-  analyticsState.requestPending = true;
-  setLoadingState(false);
 }
 
 function loadPostponedAnalytics() {
@@ -196,6 +195,16 @@ function initPremiumAnalytics() {
   handleNavigation();
 }
 
+function restorePanel() {
+  const removedByPage = analyticsState.panelElement?.isConnected === false;
+  if (removedByPage) {
+    analyticsState.panelElement = null;
+    clearAnalytics();
+  }
+  ensurePanel();
+  return removedByPage;
+}
+
 function handleNavigation() {
   const videoId = resolveVideoId();
   if (!videoId) {
@@ -204,7 +213,7 @@ function handleNavigation() {
   }
 
   if (videoId === analyticsState.currentVideoId) {
-    ensurePanel();
+    if (restorePanel()) loadAnalytics();
     loadRawCounts(videoId);
     return;
   }
@@ -382,13 +391,13 @@ function updatePremiumSession({ token, active, membershipTier }) {
     return;
   }
 
-  if (resolveVideoId()) ensurePanel();
+  const panelReplaced = resolveVideoId() != null && restorePanel();
 
   const tokenChanged = analyticsState.sessionToken && analyticsState.sessionToken !== previousToken;
   const tierUpgraded = previousTier !== "premium" && analyticsState.membershipTier === "premium";
   const activated = (!wasActive && analyticsState.sessionActive) || tierUpgraded;
 
-  if ((tokenChanged || activated) && analyticsState.currentVideoId) {
+  if ((tokenChanged || activated || panelReplaced) && analyticsState.currentVideoId) {
     loadAnalytics();
     loadRawCounts(analyticsState.currentVideoId);
   }

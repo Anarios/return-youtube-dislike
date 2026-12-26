@@ -438,6 +438,73 @@ describe("premiumAnalytics", () => {
     }
   });
 
+  it.each([
+    ["a zoom", 100, 0],
+    ["a busy retry", 900, 1],
+  ])("postpones %s that is still waiting when the tab is hidden", async (_name, delay, sent) => {
+    jest.useFakeTimers();
+    trackLoadingState();
+    const hidden = jest.spyOn(document, "hidden", "get").mockReturnValue(false);
+    try {
+      initOnWatchPage();
+      requestAnalytics();
+      await jest.advanceTimersByTimeAsync(0);
+      fetch.mockClear();
+      mockSafeJson.mockResolvedValue({ error: "analytics_busy" });
+      fetch.mockResolvedValueOnce(rateLimitResponse());
+
+      mockRegisterZoomSelectionListener.mock.calls.at(-1)[0](ZOOM);
+      await jest.advanceTimersByTimeAsync(delay);
+      hidden.mockReturnValue(true);
+      document.dispatchEvent(new Event("visibilitychange"));
+      await jest.advanceTimersByTimeAsync(5000);
+      expect(fetch).toHaveBeenCalledTimes(sent);
+      expect(analyticsState.isLoading).toBe(false);
+
+      hidden.mockReturnValue(false);
+      document.dispatchEvent(new Event("visibilitychange"));
+      expect(fetch).toHaveBeenCalledTimes(sent + 1);
+      expect(requestedParams().selectedRangeStartUtc).toBe("2025-01-02T00:00:00.000Z");
+    } finally {
+      hidden.mockRestore();
+      jest.useRealTimers();
+    }
+  });
+
+  it.each([
+    ["the same video is opened again", () => openVideo("video123456")],
+    [
+      "the sign-in is confirmed",
+      () => updatePremiumSession({ token: "token", active: true, membershipTier: "premium" }),
+    ],
+    [
+      "the sign-in is renewed",
+      () => updatePremiumSession({ token: "renewed", active: true, membershipTier: "premium" }),
+    ],
+  ])("fills the panel again once when YouTube rebuilt the sidebar and %s", async (_name, event) => {
+    initOnWatchPage();
+    const panel = document.createElement("section");
+    document.body.append(panel);
+    analyticsState.panelElement = panel;
+    openVideo("video123456");
+    expect(fetch).not.toHaveBeenCalled();
+    requestAnalytics();
+    await flushPromises();
+    fetch.mockClear();
+    mockDisposeActivityChart.mockClear();
+    mockDisposeMapChart.mockClear();
+    mockRenderActivityChart.mockClear();
+
+    panel.remove();
+    event();
+    await flushPromises();
+
+    expect(mockDisposeActivityChart).toHaveBeenCalled();
+    expect(mockDisposeMapChart).toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(mockRenderActivityChart).toHaveBeenCalledTimes(1);
+  });
+
   it("never names the dates of a zoom above the data of another period", async () => {
     jest.useFakeTimers();
     try {

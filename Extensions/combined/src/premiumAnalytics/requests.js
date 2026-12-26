@@ -29,6 +29,12 @@ function cancelAnalyticsRequests() {
   return request != null && !request.finished;
 }
 
+function postponeAnalytics() {
+  cancelAnalyticsRequests();
+  analyticsState.requestPending = true;
+  setLoadingState(false);
+}
+
 function requestAnalytics({ selection } = {}, delay = 0) {
   cancelAnalyticsRequests();
   const state = analyticsState;
@@ -201,7 +207,8 @@ function retryAfterMs(response) {
 function scheduleRequest(request, callback, delay) {
   request.timer = setTimeout(() => {
     request.timer = null;
-    callback();
+    if (document.hidden) postponeAnalytics();
+    else callback();
   }, delay);
 }
 
@@ -267,7 +274,7 @@ function showFailure(message) {
   setFooterMessage(message);
 }
 
-export { cancelAnalyticsRequests, requestAnalytics, scheduleSelectionFetch, normalizeSelection };
+export { cancelAnalyticsRequests, normalizeSelection, postponeAnalytics, requestAnalytics, scheduleSelectionFetch };
 
 function resolveAnchor() {
   const anchor = typeof analyticsState.rangeAnchor === "string" ? analyticsState.rangeAnchor.toLowerCase() : "";
