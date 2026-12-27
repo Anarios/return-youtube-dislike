@@ -59,12 +59,16 @@ https://returnyoutubedislikeapi.com/swagger/index.html
   "likes": 31885,
   "rawDislikes": 31946,
   "rawLikes": 457,
+  "archivedLikes": 30131,
+  "archivedDislikes": 547831,
   "dislikes": 579721,
   "rating": 1.2085329444119253,
   "viewCount": 3762293,
   "deleted": false
 }
 ```
+
+`archivedLikes` と `archivedDislikes` は、2022年初めにYouTubeから記録された最後の高評価数と低評価数です。記録がない場合は、どちらのフィールドも含まれません。
 
 存在しないYouTube IDの場合は、ステータスコード _404_（"Not Found"）が返されます。  
 形式が正しくないYouTube IDの場合は、ステータスコード _400_（"Bad Request"）が返されます。
