@@ -7,84 +7,84 @@
 [![Discord](https://img.shields.io/discord/909435648170160229?label=Discord&style=flat&logo=discord)](https://discord.gg/UMxyMmCgfF)
 [![License](https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat)](https://github.com/Anarios/return-youtube-dislike/blob/main/LICENSE)
 
-他の言語で読む: [English](README.md), [العربية](READMEar.md), [Azərbaycan dili](READMEaz.md), [български](READMEbg.md), [繁體中文](READMEtw.md), [简体中文](READMEcn.md), [Danish](READMEda.md), [Deutsch](READMEde.md), [Español](READMEes.md), [Français](READMEfr.md), [Ελληνικά](READMEgr.md), [Magyar](READMEhu.md), [Bahasa Indonesia](READMEid.md), [日本語](READMEja.md), [한국어](READMEkr.md), [Nederlands](READMEnl.md), [Polski](READMEpl.md), [Português do Brasil](READMEpt_BR.md), [русский](READMEru.md), [Svenska](READMEsv.md), [Türkçe](READMEtr.md), [українська](READMEuk.md), [Tiếng Việt](READMEvi.md), [Slovenščina](READMEsl.md)
+他の言語で読む：[English](README.md), [فارسی](READMEfa.md), [العربية](READMEar.md), [Azərbaycan dili](READMEaz.md), [беларуская](READMEbe.md), [български](READMEbg.md), [繁體中文](READMEtw.md), [简体中文](READMEcn.md), [Danish](READMEda.md), [Deutsch](READMEde.md), [Español](READMEes.md), [Français](READMEfr.md), [Italiano](READMEit.md), [Ελληνικά](READMEgr.md), [Magyar](READMEhu.md), [Bahasa Indonesia](READMEid.md), [日本語](READMEja.md), [한국어](READMEkr.md), [Nederlands](READMEnl.md), [Polski](READMEpl.md), [Português do Brasil](READMEpt_BR.md), [русский](READMEru.md), [Svenska](READMEsv.md), [Türkçe](READMEtr.md), [українська](READMEuk.md), [Tiếng Việt](READMEvi.md), [Slovenščina](READMEsl.md), [Slovenčina](READMEsk.md)
 
 # Return YouTube Dislike
 
 <p align="center">
-    <b>Return YouTube DislikeはYouTubeの低評価を表示するためのオープンソースな拡張機能です。</b><br>
-    ChromeとFireFoxで拡張機能を利用可能です。<br>
-    また、他のブラウザでもJS Userscriptを利用できます。<br><br>
+    <b>Return YouTube Dislikeは、YouTubeの低評価数を再び表示するオープンソースの拡張機能です。</b><br>
+    ChromeおよびFirefox向けのWeb拡張機能として利用できます。<br>
+    また、その他のブラウザ向けにもJSユーザースクリプトとして提供しています。<br><br>
     <img width="400px" src="https://user-images.githubusercontent.com/18729296/141743755-2be73297-250e-4cd1-ac93-8978c5a39d10.png"/>
 </p>
 
 ## これまでの経緯
 
-2021 年 10 月 10 日、Google は YouTube の低評価を非表示にすると[発表しました](https://blog.youtube/news-and-events/update-to-youtube/)。
+2021年11月10日、GoogleはYouTubeの低評価数を非表示にすることを[発表しました](https://blog.youtube/news-and-events/update-to-youtube/)。
 
-そして 2021 年 12 月 13 日、YouTube API からも低評価が[削除](<(https://support.google.com/youtube/thread/134791097/update-to-youtube-dislike-counts)>)され、動画のクオリティを判断する手段がなくなってしまいました。
+さらに2021年12月13日、YouTube APIから `dislike` フィールドが[削除され](https://support.google.com/youtube/thread/134791097/update-to-youtube-dislike-counts)、動画を視聴する前にコンテンツの質を判断する手段が失われました。
 
-## What it Does
+## 仕組み
 
-<!-- この部分の翻訳が微妙? -->
+YouTube APIから低評価の統計データが削除されたことに伴い、当プロジェクトのバックエンドでは、スクレイピングされた低評価データと、拡張機能ユーザーのデータから統計的に推計された値を組み合わせて使用する仕組みに切り替えました。
 
-YouTube API から低評価が削除されたことにより、バックエンドは拡張機能のユーザーをもとにスクレイピングされたデータと組み合わせて表示するように切り替わりました
-
-[FAQ](https://github.com/Anarios/return-youtube-dislike/blob/main/Docs/FAQ.md)
+[FAQ](https://github.com/Anarios/return-youtube-dislike/blob/main/Docs/FAQja.md)
 
 ## 低評価が重要な理由
 
-ウェブサイトに詳細が書かれています: [returnyoutubedislike.com](https://www.returnyoutubedislike.com/)
+詳細は公式サイトをご覧ください：[returnyoutubedislike.com](https://www.returnyoutubedislike.com/)
 
-## API ドキュメント
+## APIドキュメント
 
-サードパーティは以下の制限のもとで API を利用できます:
+このオープンAPIの第三者による利用は、以下の制限のもとで許可されています：
 
-- **帰属**: [returnyoutubedislike.com](https://returnyoutubedislike.com/) へのリンクを明確に表記してください。
-- **レート制限**: クライアントごとに 1 分あたり 100 回、1 日あたり 10000 回という制限があります。制限に達すると*429*コードが返されます。
+- **帰属表示**：[returnyoutubedislike.com](https://returnyoutubedislike.com/)へのリンクを記載し、本プロジェクトからの情報であることを明確に表示してください。
+- **レート制限**：クライアントごとに1分あたり100回、1日あたり10,000回のレート制限が設けられています。制限に達すると、アプリケーション側でリクエストを控える必要があることを示すステータスコード _429_ が返されます。
 
-API は以下の Base URL でアクセスできます:
+APIには以下のベースURLからアクセスできます：
 https://returnyoutubedislikeapi.com
 
-利用可能なエンドポイントはこちらを参照してください:
+利用可能なエンドポイントの一覧はこちらでご覧いただけます：
 https://returnyoutubedislikeapi.com/swagger/index.html
 
-### 評価を取得
+### 投票データの取得
 
-API を利用して YouTube video ID から評価を取得する例です:
+指定したYouTube動画IDの投票データを取得する例：
 `/votes?videoId=kxOuG8jMIgI`
 
 ```json
 {
   "id": "kxOuG8jMIgI",
-  "dateCreated": "2021-12-20T12:25:54.418014Z",
-  "likes": 27326,
-  "dislikes": 498153,
-  "rating": 1.212014408444885,
-  "viewCount": 3149885,
+  "dateCreated": "2022-04-09T21:44:20.5103Z",
+  "likes": 31885,
+  "rawDislikes": 31946,
+  "rawLikes": 457,
+  "dislikes": 579721,
+  "rating": 1.2085329444119253,
+  "viewCount": 3762293,
   "deleted": false
 }
 ```
 
-存在しない YouTube ID の場合 _404_ "Not Found" が返されます。
-不正なフォーマットの YouTube ID の場合 _400_ "Bad Request"が返されます。
+存在しないYouTube IDの場合は、ステータスコード _404_（"Not Found"）が返されます。  
+形式が正しくないYouTube IDの場合は、ステータスコード _400_（"Bad Request"）が返されます。
 
 <!---
-## API ドキュメント
+## APIドキュメント
 
-APIの完全なドキュメントは公式サイトを参照してください。
+すべてのドキュメントは公式サイトでご覧いただけます。
 [https://returnyoutubedislike.com/docs/](https://returnyoutubedislike.com/docs/) -->
 
-## 貢献する
+## プロジェクトへの貢献
 
-こちらの[contribution guide](CONTRIBUTING.md)を読んでください。
+[コントリビューションガイド](https://github.com/Anarios/return-youtube-dislike/blob/main/CONTRIBUTINGja.md)をご覧ください。
 
-## プロジェクトを支援!
+## プロジェクトを支援！
 
-以下のリンクに寄付をしてこのプロジェクトを支援できます:
+以下のリンクからのご寄付で、このプロジェクトを支援いただけます：
 
 [寄付](https://returnyoutubedislike.com/donate)
 
 ## スポンサー
 
-[Become our sponsor](https://www.patreon.com/join/returnyoutubedislike/checkout?rid=8008601)
+[スポンサーになってリポジトリとウェブサイトに掲載されましょう](https://www.patreon.com/join/returnyoutubedislike/checkout?rid=8008601)
