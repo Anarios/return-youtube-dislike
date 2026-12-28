@@ -67,7 +67,7 @@
     "world-atlas": "^2.0.2"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.2",
+    "@babel/core": "^8.1.9",
     "@babel/preset-env": "^8.0.7",
     "@playwright/test": "1.62.0",
     "babel-loader": "^10.1.1",
