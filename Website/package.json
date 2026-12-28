@@ -30,7 +30,7 @@
     "eslint": "10.16.0",
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-prettier": "5.5.7",
-    "eslint-plugin-vue": "10.12.1",
+    "eslint-plugin-vue": "10.14.0",
     "globals": "17.14.0",
     "prettier": "3.10.1",
     "vite-plugin-vuetify": "2.1.3",
