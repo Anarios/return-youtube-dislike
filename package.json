@@ -69,7 +69,7 @@
   "devDependencies": {
     "@babel/core": "^8.1.2",
     "@babel/preset-env": "^8.0.7",
-    "@playwright/test": "1.62.0",
+    "@playwright/test": "1.66.1",
     "babel-loader": "^10.1.1",
     "babel-plugin-rewire": "^1.2.0",
     "copy-webpack-plugin": "^14.0.0",
