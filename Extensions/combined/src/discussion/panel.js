@@ -1037,6 +1037,7 @@ export function createDiscussionPanel({
   }
 
   function showReport(comment, host) {
+    const { reportKey } = session;
     const form = element("form", "ryd-discussion-form");
     const label = element("label", "ryd-discussion-label", t("reportReason"));
     const reason = element("select", "ryd-discussion-select");
@@ -1060,25 +1061,28 @@ export function createDiscussionPanel({
     const submit = button(t("reportSend"), null, "ryd-discussion-button ryd-discussion-primary");
     submit.type = "submit";
     submit.dataset.action = "send-report";
+    const cancel = button(t("cancel"), () => view.remove());
     const actions = element("div", "ryd-discussion-form-actions");
-    actions.append(
-      button(t("cancel"), () => view.remove()),
-      submit,
-    );
+    actions.append(cancel, submit);
+    const setSending = (sending) => {
+      cancel.disabled = sending;
+      submit.disabled = sending;
+    };
     form.append(element("h4", "ryd-discussion-subtitle", t("reportTitle")), label, detailsLabel, message, actions);
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (submit.disabled) return;
-      submit.disabled = true;
+      setSending(true);
       try {
         await request("report", {
           id: comment.id,
           reason: `${reason.value}${details.value.trim() ? `: ${details.value.trim()}` : ""}`,
+          reportKey,
         });
         if (current()) view.replaceChildren(element("p", "ryd-discussion-status", t("reportDone")));
       } catch (error) {
-        message.textContent = discussionError(error);
-        submit.disabled = false;
+        message.textContent = error?.code === "comment_unavailable" ? t("commentUnavailable") : discussionError(error);
+        setSending(false);
       }
     });
     view.append(form);

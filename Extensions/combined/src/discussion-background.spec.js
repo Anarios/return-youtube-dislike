@@ -1691,32 +1691,100 @@ describe("discussion worker boundary", () => {
       expect(h.voteClient.getRegisteredUser).not.toHaveBeenCalled();
     };
 
+    const SIGNED_IN_REPORT = { ...REPORT, reportKey: PROFILE_ID };
+    const reportAs = ({ reportKey }) => ({ ...REPORT, ...(reportKey && { reportKey }) });
+    const expectAccountReport = (h, credential) => {
+      const reports = reportsOf(h);
+      expect(reports).toHaveLength(1);
+      expect(reports[0].body).toEqual({ reason: REPORT.reason });
+      expect(reports[0].options.headers.Authorization).toBe(`Bearer ${credential}`);
+    };
+    const saveNextAccount = (h) => {
+      const oldValue = h.sync.data.patreonSessionToken;
+      Object.assign(h.sync.data, savedAccount({ patreonSessionToken: "next-token" }));
+      h.client.onStorageChanged({ patreonSessionToken: { oldValue, newValue: "next-token" } }, "sync");
+    };
+
     test.each([
-      ["signed out", {}],
-      ["the sign-in has ended", savedAccount({ patreonAuthenticated: false })],
-    ])("a report names neither an account nor the voter when %s", async (_, saved) => {
-      const h = harness({ sync: storageArea(saved) });
+      ["signed out", {}, true],
+      ["the sign-in has ended", savedAccount({ patreonAuthenticated: false }), true],
+      ["the form was opened before the sign-in was known", savedAccount(), true],
+      ["only reading is allowed", savedAccount(), false],
+    ])("a report without an account key leaves the saved sign-in unread when %s", async (_, saved, accountAllowed) => {
+      const h = harness({
+        sync: storageArea(saved),
+        featureConsent: async (feature) => feature === "counts" || accountAllowed,
+      });
       expect((await h.send("report", REPORT)).ok).toBe(true);
+      expect(h.sync.get).not.toHaveBeenCalled();
       expect(h.calls).toHaveLength(1);
       expectAnonymousReport(h);
       h.client.stop();
     });
 
-    test("reading access alone is enough, and the saved account stays unread", async () => {
-      const h = harness({ authenticated: true, featureConsent: async (feature) => feature === "counts" });
-      expect((await h.send("report", REPORT)).ok).toBe(true);
-      expect(h.sync.get).not.toHaveBeenCalled();
+    test.each([
+      ["succeeds", { ok: true, status: 200, json: async () => ({ authenticated: true }) }],
+      ["fails", { ok: false, status: 401, json: async () => ({ code: "authentication_required" }) }],
+    ])("a report without an account does not wait for a new sign-in whose check %s", async (_, answer) => {
+      const me = deferred();
+      const h = harness({ fetchOverride: (path) => (path === "/me" ? me.promise : undefined) });
+      saveNextAccount(h);
+      await flush();
+      const pending = h.send("report", REPORT);
+      await flush();
+      const sentDuringCheck = reportsOf(h).length;
+      me.resolve(answer);
+      expect((await pending).ok).toBe(true);
+      await settle();
+      expectAnonymousReport(h);
+      expect(sentDuringCheck).toBe(1);
+      h.client.stop();
+    });
+
+    test.each([
+      ["with a nickname", {}],
+      ["without a nickname", { profile: null }],
+    ])("a report carries an unchanged account %s, also after a worker restart", async (_, account) => {
+      const first = harness({ authenticated: true, account });
+      const confirmed = (await first.send("session")).data;
+      first.client.stop();
+      const h = harness({ authenticated: true, account });
+      expect((await h.send("report", { ...REPORT, reportKey: confirmed.reportKey })).ok).toBe(true);
+      expectAccountReport(h, "account-token");
+      expect(JSON.stringify([h.local.data, h.sync.data, h.calls])).not.toContain(confirmed.reportKey);
+      h.client.stop();
+    });
+
+    test.each([
+      ["with nicknames", { id: PROFILE_ID, nickname: "First" }, { id: ID, nickname: "Second" }],
+      ["without nicknames", null, null],
+    ])("a report opened by one account leaves out the next one, %s", async (_, firstProfile, nextProfile) => {
+      const h = harness({
+        authenticated: true,
+        fetchOverride: (path, options) =>
+          path === "/me"
+            ? {
+                ok: true,
+                status: 200,
+                json: async () => ({
+                  authenticated: true,
+                  profile: options.headers.Authorization === "Bearer next-token" ? nextProfile : firstProfile,
+                }),
+              }
+            : undefined,
+      });
+      const report = reportAs((await h.send("session")).data);
+      saveNextAccount(h);
+      expect((await h.send("session")).data.authenticated).toBe(true);
+      expect((await h.send("report", report)).ok).toBe(true);
       expectAnonymousReport(h);
       h.client.stop();
     });
 
-    test("a signed-in report carries the account", async () => {
+    test.each([1, "x".repeat(65)])("a report with the malformed account key %j is refused", async (reportKey) => {
       const h = harness({ authenticated: true });
-      expect((await h.send("report", REPORT)).ok).toBe(true);
-      const reports = reportsOf(h);
-      expect(reports).toHaveLength(1);
-      expect(reports[0].body).toEqual({ reason: REPORT.reason });
-      expect(reports[0].options.headers.Authorization).toBe("Bearer account-token");
+      expect((await h.send("report", { ...REPORT, reportKey })).error.code).toBe("invalid_request");
+      expect(h.calls).toHaveLength(0);
       h.client.stop();
     });
 
@@ -1728,7 +1796,10 @@ describe("discussion worker boundary", () => {
             ? { ok: false, status: 403, json: async () => ({ code: "account_suspended" }) }
             : undefined,
       });
-      expect((await h.send("report", REPORT)).error).toMatchObject({ code: "account_suspended", status: 403 });
+      expect((await h.send("report", SIGNED_IN_REPORT)).error).toMatchObject({
+        code: "account_suspended",
+        status: 403,
+      });
       expect(reportsOf(h)).toHaveLength(1);
       h.client.stop();
     });
@@ -1747,7 +1818,7 @@ describe("discussion worker boundary", () => {
       ],
     ])("a report goes out without the account when the sign-in is %s", async (_, answer) => {
       const h = harness({ authenticated: true, fetchOverride: (path) => (path === "/me" ? answer() : undefined) });
-      expect((await h.send("report", REPORT)).ok).toBe(true);
+      expect((await h.send("report", SIGNED_IN_REPORT)).ok).toBe(true);
       expectAnonymousReport(h);
       h.client.stop();
       await settle();
@@ -1767,26 +1838,21 @@ describe("discussion worker boundary", () => {
       interrupt(h, () => {
         accountAllowed = false;
       });
-      expect((await h.send("report", REPORT)).ok).toBe(true);
+      expect((await h.send("report", SIGNED_IN_REPORT)).ok).toBe(true);
       expectAnonymousReport(h);
       h.client.stop();
     });
 
-    test.each([
-      ["signed in", true],
-      ["signed out", false],
-    ])("a report started %s ignores an account saved during the access check", async (_, authenticated) => {
+    test("a signed-in report ignores an account saved during the access check", async () => {
       const access = deferred();
       let checks = 0;
       const h = harness({
-        authenticated,
+        authenticated: true,
         featureConsent: (feature) => (feature === "counts" && checks++ === 0 ? access.promise : Promise.resolve(true)),
       });
-      const pending = h.send("report", REPORT);
+      const pending = h.send("report", SIGNED_IN_REPORT);
       await flush();
-      const oldValue = h.sync.data.patreonSessionToken;
-      Object.assign(h.sync.data, savedAccount({ patreonSessionToken: "next-token" }));
-      h.client.onStorageChanged({ patreonSessionToken: { oldValue, newValue: "next-token" } }, "sync");
+      saveNextAccount(h);
       access.resolve(true);
       expect((await pending).ok).toBe(true);
       expectAnonymousReport(h);
@@ -1798,7 +1864,7 @@ describe("discussion worker boundary", () => {
       expect((await h.send("session")).data.authenticated).toBe(true);
       await flush();
       h.sync.data.patreonSessionToken = "next-token";
-      expect((await h.send("report", REPORT)).ok).toBe(true);
+      expect((await h.send("report", SIGNED_IN_REPORT)).ok).toBe(true);
       expectAnonymousReport(h);
       h.client.stop();
     });
@@ -1810,11 +1876,10 @@ describe("discussion worker boundary", () => {
         authenticated: true,
         fetchOverride: (path) => (held && path === "/me" ? me.promise : undefined),
       });
-      const pending = h.send("report", REPORT);
+      const pending = h.send("report", SIGNED_IN_REPORT);
       await flush();
       held = false;
-      h.sync.data.patreonSessionToken = "next-token";
-      h.client.onStorageChanged({ patreonSessionToken: { oldValue: "account-token", newValue: "next-token" } }, "sync");
+      saveNextAccount(h);
       me.resolve({ ok: true, status: 200, json: async () => ({ authenticated: true }) });
       expect((await pending).ok).toBe(true);
       expectAnonymousReport(h);
@@ -1827,7 +1892,7 @@ describe("discussion worker boundary", () => {
         authenticated: true,
         fetchOverride: (path) => (path === "/me" ? me.promise : undefined),
       });
-      const pending = h.send("report", REPORT);
+      const pending = h.send("report", SIGNED_IN_REPORT);
       await flush();
       await h.send("cancelScope");
       me.resolve({ ok: true, status: 200, json: async () => ({ authenticated: true }) });

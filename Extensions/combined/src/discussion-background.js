@@ -42,7 +42,7 @@ const OPERATIONS = {
   editComment: ["id", "text"],
   deleteComment: ["id"],
   react: ["id", "value", "playbackPosition"],
-  report: ["id", "reason"],
+  report: ["id", "reason", "reportKey"],
   reports: ["cursor", "status"],
   dismissReport: ["id", "reason"],
   moderateComment: ["id", "hidden", "reason"],
@@ -143,6 +143,7 @@ function validateRequest(api, request, sender) {
     ["text", 2000],
     ["nickname", 32],
     ["reason", 1000],
+    ["reportKey", 64],
     ["cursor", 2048],
   ]) {
     if (payload[key] != null && (typeof payload[key] !== "string" || payload[key].length > max))
@@ -207,6 +208,7 @@ function safeSession(data) {
     canPost: data.canPost === true,
     isModerator: data.isModerator === true,
     membershipTier: MEMBERSHIP_TIERS.includes(data.membershipTier) ? data.membershipTier : "none",
+    reportKey: profile?.id,
   };
 }
 
@@ -773,6 +775,10 @@ export function createDiscussionBackground({
         token = verification ? "" : nextToken;
         try {
           const updatedSession = safeSession(await request("/me", { auth: nextToken, expected }));
+          if (updatedSession.authenticated && !updatedSession.reportKey) {
+            updatedSession.reportKey = await fingerprintAccount(nextToken);
+            assertCurrent(expected);
+          }
           if (verification) {
             if (!updatedSession.authenticated) return session;
             await clearRejectedAccount();
@@ -1002,9 +1008,12 @@ export function createDiscussionBackground({
     if (operation === "comment") return withLocalReactions(await sendPublic(`/comments/${id}`), true, scope);
     if (operation === "react") return react(payload, generation, scope);
     if (operation === "report") {
-      const account = (await hasFeatureConsent("account")) ? await refreshSession().catch(() => null) : null;
+      const { reportKey } = payload;
+      const account =
+        reportKey && (await hasFeatureConsent("account")) ? await refreshSession().catch(() => null) : null;
       assertBrowsing();
-      const sendReport = account?.authenticated && queuedGeneration === generation ? send : sendPublic;
+      const sameAccount = account?.authenticated && account.reportKey === reportKey && queuedGeneration === generation;
+      const sendReport = sameAccount ? send : sendPublic;
       return sendReport(`/comments/${id}/reports`, { method: "POST", body: { reason: payload.reason } });
     }
     if (operation !== "session" && !(await hasFeatureConsent("account")))

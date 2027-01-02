@@ -386,6 +386,7 @@ async function runHermeticDiscussionSmoke({
       await row(comment.id)
         .locator(":scope > .ryd-discussion-inline-editor textarea")
         .fill(`Artifact moderation ${label}`);
+      sentReports.length = 0;
       await row(comment.id).locator(':scope > .ryd-discussion-inline-editor [data-action="send-report"]').click();
       const reports = await poll(
         () => request("/moderation/reports", { account: "moderator" }),
@@ -393,6 +394,10 @@ async function runHermeticDiscussionSmoke({
         "Report absent from moderator queue",
       );
       const reportId = reports.items.find((item) => item.comment.id === comment.id).id;
+      assert.deepEqual(
+        sentReports.map((sent) => [sent.headers.authorization, Object.keys(sent.body)]),
+        [[`Bearer ${accounts.other.sessionToken}`, ["reason"]]],
+      );
       await setAccount("moderator");
       await root().locator('[data-action="moderation"]').click();
       const report = () => root().locator(`[data-report-id="${reportId}"]`);

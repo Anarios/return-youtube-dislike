@@ -99,7 +99,6 @@ export function discussionError(error) {
     comments_disabled_required: "unavailable",
     video_not_eligible: "unavailable",
     comment_not_found: "commentUnavailable",
-    comment_unavailable: "commentUnavailable",
     not_found: "commentUnavailable",
     rate_limited: "rateLimited",
     conflict: "conflict",

@@ -78,7 +78,7 @@ export function initDiscussion({ request = requestDiscussion } = {}) {
 
   function updateSession(value) {
     const changed =
-      ["authenticated", "canPost", "isModerator", "membershipTier", "pending", "signInEnded"].some(
+      ["authenticated", "canPost", "isModerator", "membershipTier", "pending", "signInEnded", "reportKey"].some(
         (key) => session?.[key] !== value?.[key],
       ) || ["id", "nickname", "suspended"].some((key) => session?.profile?.[key] !== value?.profile?.[key]);
     session = value;
