@@ -948,7 +948,7 @@
     "message": "Aktywność przeglądania"
   },
   "consent_browsing_body": {
-    "message": "Tylko identyfikator filmu YouTube, który otwierasz, aby wczytać jego oceny negatywne i komentarze RYD. Nigdy Twoja historia przeglądania ani inne witryny."
+    "message": "Identyfikator filmu YouTube, który otwierasz, aby wczytać jego oceny negatywne i komentarze RYD. Jeśli zgłosisz komentarz, także identyfikator tego komentarza, powód i wpisane informacje. Nigdy Twoja historia przeglądania ani inne witryny."
   },
   "consent_content_label": {
     "message": "Treść witryn"
@@ -975,7 +975,7 @@
     "message": "Dane autoryzacji i sesji niezbędne do logowania i korzystania z funkcji konta."
   },
   "consent_scope": {
-    "message": "RYD nie zbiera niczego poza youtube.com i nie uzyskuje dostępu do Twojego konta YouTube. Nie otrzymuje nazwy ani e-maila, dopóki się nie zalogujesz."
+    "message": "RYD nie zbiera niczego poza youtube.com i nie uzyskuje dostępu do Twojego konta YouTube. Nie otrzymuje nazwy ani e-maila, dopóki się nie zalogujesz lub nie wpiszesz ich w zgłoszeniu."
   },
   "consent_settings": {
     "message": "Te uprawnienia możesz w każdej chwili zmienić w ustawieniach dodatków przeglądarki Firefox (about:addons)."

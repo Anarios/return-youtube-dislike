@@ -948,7 +948,7 @@
     "message": "Baxış fəaliyyəti"
   },
   "consent_browsing_body": {
-    "message": "Yalnız açdığınız YouTube videosunun ID-si, onun bəyənməmələrini və RYD şərhlərini yükləmək üçün. Heç vaxt nə brauzer tarixçəniz, nə də digər veb-saytlar."
+    "message": "Açdığınız YouTube videosunun ID-si, onun bəyənməmələrini və RYD şərhlərini yükləmək üçün. Şərhdən şikayət etsəniz, həmin şərhin ID-si, göstərdiyiniz səbəb və yazdığınız təfərrüatlar da. Heç vaxt nə brauzer tarixçəniz, nə də digər veb-saytlar."
   },
   "consent_content_label": {
     "message": "Veb-sayt məzmunu"
@@ -975,7 +975,7 @@
     "message": "Daxil olmaq və hesab funksiyalarından istifadə etmək üçün tələb olunan avtorizasiya və sessiya məlumatları."
   },
   "consent_scope": {
-    "message": "RYD youtube.com xaricində heç nə toplamır və YouTube hesabınıza daxil olmur. Daxil olmayınca ad və ya e-poçt almır."
+    "message": "RYD youtube.com xaricində heç nə toplamır və YouTube hesabınıza daxil olmur. Daxil olmayınca və ya şikayətdə özünüz yazmayınca ad və ya e-poçt almır."
   },
   "consent_settings": {
     "message": "Bu icazələri istənilən vaxt Firefox-un əlavələr ayarlarında (about:addons) dəyişə bilərsiniz."

@@ -948,7 +948,7 @@
     "message": "Hoạt động duyệt web"
   },
   "consent_browsing_body": {
-    "message": "Chỉ ID của video YouTube bạn mở, để tải lượt không thích và bình luận RYD của video đó. Không bao giờ là lịch sử duyệt web của bạn hay các trang web khác."
+    "message": "ID của video YouTube bạn mở, để tải lượt không thích và bình luận RYD của video đó. Nếu bạn báo cáo một bình luận, gồm cả ID của bình luận đó, lý do và mọi thông tin bạn nhập. Không bao giờ là lịch sử duyệt web của bạn hay các trang web khác."
   },
   "consent_content_label": {
     "message": "Nội dung trang web"
@@ -975,7 +975,7 @@
     "message": "Dữ liệu ủy quyền và phiên cần để đăng nhập và sử dụng các tính năng tài khoản."
   },
   "consent_scope": {
-    "message": "RYD không thu thập gì ngoài youtube.com và không truy cập tài khoản YouTube của bạn. RYD không nhận tên hay email trừ khi bạn đăng nhập."
+    "message": "RYD không thu thập gì ngoài youtube.com và không truy cập tài khoản YouTube của bạn. RYD không nhận tên hay email trừ khi bạn đăng nhập hoặc tự nhập vào báo cáo."
   },
   "consent_settings": {
     "message": "Bạn có thể thay đổi các quyền này bất cứ lúc nào trong phần cài đặt tiện ích của Firefox (about:addons)."

@@ -948,7 +948,7 @@
     "message": "Aktivita prohlížení"
   },
   "consent_browsing_body": {
-    "message": "Pouze ID videa na YouTube, které otevřete, k načtení jeho počtů nelíbí se a komentářů RYD. Nikdy vaše historie prohlížení ani jiné webové stránky."
+    "message": "ID videa na YouTube, které otevřete, k načtení jeho počtů nelíbí se a komentářů RYD. Pokud nahlásíte komentář, také ID tohoto komentáře, důvod a podrobnosti, které napíšete. Nikdy vaše historie prohlížení ani jiné webové stránky."
   },
   "consent_content_label": {
     "message": "Obsah webových stránek"
@@ -975,7 +975,7 @@
     "message": "Autorizační údaje a údaje relace potřebné k přihlášení a používání funkcí účtu."
   },
   "consent_scope": {
-    "message": "RYD nic neshromažďuje mimo youtube.com a nemá přístup k vašemu účtu YouTube. Bez přihlášení neobdrží jméno ani e-mail."
+    "message": "RYD nic neshromažďuje mimo youtube.com a nemá přístup k vašemu účtu YouTube. Bez přihlášení neobdrží jméno ani e-mail, pokud je sami nenapíšete do nahlášení."
   },
   "consent_settings": {
     "message": "Tato oprávnění můžete kdykoli změnit v nastavení doplňků Firefoxu (about:addons)."

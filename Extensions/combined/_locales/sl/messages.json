@@ -948,7 +948,7 @@
     "message": "Dejavnost brskanja"
   },
   "consent_browsing_body": {
-    "message": "Samo ID videoposnetka YouTube, ki ga odprete, za nalaganje njegovih nevšečkov in komentarjev RYD. Nikoli vaša zgodovina brskanja ali druga spletna mesta."
+    "message": "ID videoposnetka YouTube, ki ga odprete, za nalaganje njegovih nevšečkov in komentarjev RYD. Če prijavite komentar, tudi ID tega komentarja, razlog in podrobnosti, ki jih vpišete. Nikoli vaša zgodovina brskanja ali druga spletna mesta."
   },
   "consent_content_label": {
     "message": "Vsebina spletnih mest"
@@ -975,7 +975,7 @@
     "message": "Podatki o pooblastitvi in seji, potrebni za prijavo in uporabo funkcij računa."
   },
   "consent_scope": {
-    "message": "RYD ne zbira ničesar zunaj youtube.com in ne dostopa do vašega računa YouTube. Brez prijave ne prejme imena ali e-pošte."
+    "message": "RYD ne zbira ničesar zunaj youtube.com in ne dostopa do vašega računa YouTube. Brez prijave v račun ne prejme imena ali e-pošte, razen če ju sami vpišete v prijavo komentarja."
   },
   "consent_settings": {
     "message": "Ta dovoljenja lahko kadar koli spremenite v nastavitvah dodatkov v Firefoxu (about:addons)."

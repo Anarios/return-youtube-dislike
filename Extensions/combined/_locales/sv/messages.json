@@ -948,7 +948,7 @@
     "message": "Surfaktivitet"
   },
   "consent_browsing_body": {
-    "message": "Bara ID:t för YouTube-videon som du öppnar, för att läsa in dess ogilla och RYD-kommentarer. Aldrig din surfhistorik eller andra webbplatser."
+    "message": "ID:t för YouTube-videon som du öppnar, för att läsa in dess ogilla och RYD-kommentarer. Om du rapporterar en kommentar, även den kommentarens ID, orsaken och den information du skriver. Aldrig din surfhistorik eller andra webbplatser."
   },
   "consent_content_label": {
     "message": "Webbplatsinnehåll"
@@ -975,7 +975,7 @@
     "message": "De auktoriserings- och sessionsuppgifter som behövs för att logga in och använda kontofunktioner."
   },
   "consent_scope": {
-    "message": "RYD samlar inget utanför youtube.com och kommer inte åt ditt YouTube-konto. Inget namn eller e-post tas emot om du inte loggar in."
+    "message": "RYD samlar inget utanför youtube.com och kommer inte åt ditt YouTube-konto. Inget namn eller e-post tas emot om du inte loggar in eller skriver det i en rapport."
   },
   "consent_settings": {
     "message": "Du kan när som helst ändra de här behörigheterna i Firefox tilläggsinställningar (about:addons)."
