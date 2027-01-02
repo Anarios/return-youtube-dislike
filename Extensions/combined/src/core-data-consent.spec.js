@@ -287,7 +287,7 @@ describe("Firefox feature data permissions", () => {
     ["https://api.example/api/discussion/videos/abcdefghijk/comments", "POST", "account"],
     ["https://api.example/api/discussion/comments/1", "PUT", "account"],
     ["https://api.example/api/discussion/comments/1/replies", "POST", "account"],
-    ["https://api.example/api/discussion/comments/1/reports", "POST", "account"],
+    ["https://api.example/api/discussion/comments/1/reports", "PUT", "account"],
   ])("route %s (%s) enforces %s even through a count wrapper", async (input, method, feature) => {
     await expect(fetchWithFeatureConsent("counts", input, { method }, fetchImpl)).rejects.toThrow("consent");
     expect(fetchImpl).not.toHaveBeenCalled();
@@ -314,6 +314,20 @@ describe("Firefox feature data permissions", () => {
       ).rejects.toThrow("consent");
       expect(fetchImpl).toHaveBeenCalledTimes(1);
     }
+  });
+
+  test("a comment report works with only browsing access unless it carries an account", async () => {
+    const url = "https://api.example/api/discussion/comments/1/reports";
+    const report = { method: "POST", body: JSON.stringify({ reason: "spam" }) };
+    granted = [];
+    await expect(fetchWithCoreConsent(url, report, fetchImpl)).rejects.toThrow("consent");
+    granted = ["browsingActivity"];
+    await fetchWithCoreConsent(url, report, fetchImpl);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    await expect(
+      fetchWithCoreConsent(url, { ...report, headers: { Authorization: "Bearer synthetic" } }, fetchImpl),
+    ).rejects.toThrow("consent");
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
   test("revocation aborts only requests needing that category and discards late bodies", async () => {

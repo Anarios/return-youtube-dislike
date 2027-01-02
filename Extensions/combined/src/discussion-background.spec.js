@@ -1656,22 +1656,139 @@ describe("discussion worker boundary", () => {
     h.client.stop();
   });
 
-  test.each(["createComment", "editComment", "report"])(
-    "%s needs account permission before account reads",
-    async (operation) => {
-      const h = harness({ authenticated: true, featureConsent: async (feature) => feature !== "account" });
-      const payload =
-        operation === "createComment"
-          ? { videoId: VIDEO_ID, text: "Draft", requestId: ID }
-          : operation === "editComment"
-            ? { id: ID, text: "Draft" }
-            : { id: ID, reason: "Reason" };
-      expect((await h.send(operation, payload)).error.code).toBe("account_consent_required");
-      expect(h.sync.get).not.toHaveBeenCalled();
-      expect(h.fetchImpl).not.toHaveBeenCalled();
+  test.each([
+    ["createComment", { videoId: VIDEO_ID, text: "Draft", requestId: ID }],
+    ["editComment", { id: ID, text: "Draft" }],
+  ])("%s needs account permission before account reads", async (operation, payload) => {
+    const h = harness({ authenticated: true, featureConsent: async (feature) => feature !== "account" });
+    expect((await h.send(operation, payload)).error.code).toBe("account_consent_required");
+    expect(h.sync.get).not.toHaveBeenCalled();
+    expect(h.fetchImpl).not.toHaveBeenCalled();
+    h.client.stop();
+  });
+
+  describe("comment reports", () => {
+    const REPORT = { id: ID, reason: "abuse: Insulting" };
+    const reportsOf = (h) => h.calls.filter((call) => call.path === `/comments/${ID}/reports`);
+    const expectAnonymousReport = (h) => {
+      const reports = reportsOf(h);
+      expect(reports).toHaveLength(1);
+      expect(reports[0].body).toEqual({ reason: REPORT.reason });
+      expect(reports[0].options).toMatchObject({
+        method: "POST",
+        credentials: "omit",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+      });
+      expect(Object.keys(reports[0].options.headers)).toHaveLength(2);
+      expect(h.voteClient.ensureRegistered).not.toHaveBeenCalled();
+      expect(h.voteClient.getRegisteredUser).not.toHaveBeenCalled();
+    };
+
+    test("a signed-out report names neither an account nor the voter", async () => {
+      const h = harness();
+      expect((await h.send("report", REPORT)).ok).toBe(true);
+      expect(h.calls).toHaveLength(1);
+      expectAnonymousReport(h);
       h.client.stop();
-    },
-  );
+    });
+
+    test("reading access alone is enough, and the saved account stays unread", async () => {
+      const h = harness({ authenticated: true, featureConsent: async (feature) => feature === "counts" });
+      expect((await h.send("report", REPORT)).ok).toBe(true);
+      expect(h.sync.get).not.toHaveBeenCalled();
+      expectAnonymousReport(h);
+      h.client.stop();
+    });
+
+    test("a signed-in report carries the account", async () => {
+      const h = harness({ authenticated: true });
+      expect((await h.send("report", REPORT)).ok).toBe(true);
+      const reports = reportsOf(h);
+      expect(reports).toHaveLength(1);
+      expect(reports[0].body).toEqual({ reason: REPORT.reason });
+      expect(reports[0].options.headers.Authorization).toBe("Bearer account-token");
+      h.client.stop();
+    });
+
+    test("a refusal of a signed-in report is shown and not repeated without the account", async () => {
+      const h = harness({
+        authenticated: true,
+        fetchOverride: (path) =>
+          path.endsWith("/reports")
+            ? { ok: false, status: 403, json: async () => ({ code: "account_suspended" }) }
+            : undefined,
+      });
+      expect((await h.send("report", REPORT)).error).toMatchObject({ code: "account_suspended", status: 403 });
+      expect(reportsOf(h)).toHaveLength(1);
+      h.client.stop();
+    });
+
+    test.each([
+      ["rejected", () => ({ ok: false, status: 401, json: async () => ({ code: "authentication_required" }) })],
+      [
+        "unavailable",
+        () => ({ ok: false, status: 503, json: async () => ({ code: "session_validation_unavailable" }) }),
+      ],
+      [
+        "unreachable",
+        () => {
+          throw new TypeError("Failed to fetch");
+        },
+      ],
+    ])("a report goes out without the account when the sign-in is %s", async (_, answer) => {
+      const h = harness({ authenticated: true, fetchOverride: (path) => (path === "/me" ? answer() : undefined) });
+      expect((await h.send("report", REPORT)).ok).toBe(true);
+      expectAnonymousReport(h);
+      h.client.stop();
+      await settle();
+    });
+
+    test("a report goes out without the account when the sign-in has ended", async () => {
+      const sync = storageArea({
+        patreonAuthenticated: false,
+        patreonSessionToken: "account-token",
+        patreonUser: { membershipTier: "commenter", hasActiveMembership: true },
+      });
+      const h = harness({ sync });
+      expect((await h.send("report", REPORT)).ok).toBe(true);
+      expect(h.calls).toHaveLength(1);
+      expectAnonymousReport(h);
+      h.client.stop();
+    });
+
+    test("a report started before an account change is not attributed to the next account", async () => {
+      const me = deferred();
+      let held = true;
+      const h = harness({
+        authenticated: true,
+        fetchOverride: (path) => (held && path === "/me" ? me.promise : undefined),
+      });
+      const pending = h.send("report", REPORT);
+      await flush();
+      held = false;
+      h.sync.data.patreonSessionToken = "next-token";
+      h.client.onStorageChanged({ patreonSessionToken: { oldValue: "account-token", newValue: "next-token" } }, "sync");
+      me.resolve({ ok: true, status: 200, json: async () => ({ authenticated: true }) });
+      expect((await pending).ok).toBe(true);
+      expectAnonymousReport(h);
+      h.client.stop();
+    });
+
+    test("leaving the video while the sign-in loads cancels the report", async () => {
+      const me = deferred();
+      const h = harness({
+        authenticated: true,
+        fetchOverride: (path) => (path === "/me" ? me.promise : undefined),
+      });
+      const pending = h.send("report", REPORT);
+      await flush();
+      await h.send("cancelScope");
+      me.resolve({ ok: true, status: 200, json: async () => ({ authenticated: true }) });
+      expect((await pending).error.code).toBe("navigation_changed");
+      expect(reportsOf(h)).toHaveLength(0);
+      h.client.stop();
+    });
+  });
 
   test("cold initialization restores only consented accounts and healthy activity does no notification polling", async () => {
     const anonymous = harness();

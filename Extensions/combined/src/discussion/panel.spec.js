@@ -302,7 +302,22 @@ test("inactive members retain their own edit/delete controls while another accou
   panel.setSession({ ...session, profile: { id: REPLY, nickname: "Other" } });
   expect(root.querySelector("[data-action='edit']")).toBeNull();
   panel.setSession({ authenticated: false, profile: null });
-  expect(root.querySelector("[data-action='report']")).toBeNull();
+  expect(root.querySelector("[data-action='edit']")).toBeNull();
+  expect(root.querySelector("[data-action='delete']")).toBeNull();
+});
+
+test("a signed-out reader can report a comment that has not been removed", async () => {
+  const root = await mount({}, [comment(), comment({ id: REPLY, hidden: true, author: null, text: "" })]);
+  expect(root.querySelectorAll("[data-action='report']")).toHaveLength(1);
+  root.querySelector("[data-action='report']").click();
+  const form = root.querySelector(".ryd-discussion-inline-editor form");
+  form.querySelector("select").value = "abuse";
+  form.querySelector("textarea").value = " Insulting ";
+  request.mockResolvedValueOnce({ id: REPLY });
+  form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  await flush();
+  expect(request).toHaveBeenLastCalledWith("report", { id: ROOT, reason: "abuse: Insulting" });
+  expect(root.querySelector(".ryd-discussion-inline-editor").textContent).toBe(english.discussion_reportDone.message);
 });
 
 test("a nickname request finishing after logout cannot restore the previous account composer", async () => {

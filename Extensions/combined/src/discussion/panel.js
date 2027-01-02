@@ -1025,11 +1025,9 @@ export function createDiscussionPanel({
         remove.dataset.action = "delete";
         actions.append(remove);
       }
-      if (session.authenticated) {
-        const report = button(t("report"), () => showReport(comment, controls));
-        report.dataset.action = "report";
-        actions.append(report);
-      }
+      const report = button(t("report"), () => showReport(comment, controls));
+      report.dataset.action = "report";
+      actions.append(report);
     }
     if (!comment.parentId) {
       rootReplyHandlers.set(comment.id, thread);

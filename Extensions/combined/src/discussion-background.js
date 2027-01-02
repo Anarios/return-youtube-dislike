@@ -970,6 +970,19 @@ export function createDiscussionBackground({
     return work;
   }
 
+  async function report({ id, reason }, scope, assertBrowsing) {
+    const queuedEpoch = accountEpoch;
+    if (await hasFeatureConsent("account")) await refreshSession().catch(() => {});
+    assertBrowsing();
+    const hasAccount = session.authenticated && queuedEpoch === accountEpoch;
+    return request(`/comments/${id}/reports`, {
+      method: "POST",
+      body: { reason },
+      scope,
+      ...(hasAccount ? {} : { auth: "", accountBound: false, feature: "counts" }),
+    });
+  }
+
   async function execute(operation, payload, scope) {
     const queuedEpoch = accountEpoch;
     const browsingEpoch = permissionEpochs.counts;
@@ -998,6 +1011,7 @@ export function createDiscussionBackground({
       return withLocalReactions(await publicRead(`/comments/${payload.rootId}/replies${query}`), false, scope);
     if (operation === "comment") return withLocalReactions(await publicRead(`/comments/${id}`), true, scope);
     if (operation === "react") return react(payload, generation, scope);
+    if (operation === "report") return report(payload, scope, assertBrowsing);
     if (operation !== "session" && !(await hasFeatureConsent("account")))
       throw new DiscussionError("account_consent_required");
     await refreshSession();
@@ -1027,8 +1041,6 @@ export function createDiscussionBackground({
         return send(`/comments/${id}`, { method: "PATCH", body: { text: payload.text }, expected });
       case "deleteComment":
         return send(`/comments/${id}`, { method: "DELETE", expected });
-      case "report":
-        return send(`/comments/${id}/reports`, { method: "POST", body: { reason: payload.reason }, expected });
       case "reports":
         return request(
           `/moderation/reports?status=${payload.status || "open"}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
