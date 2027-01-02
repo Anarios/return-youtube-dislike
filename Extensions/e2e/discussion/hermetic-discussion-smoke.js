@@ -331,6 +331,23 @@ async function runHermeticDiscussionSmoke({
         });
     }
 
+    async function rejectSavedSignIn() {
+      const rejected = context.waitForEvent("response", {
+        predicate: (response) => response.url() === `${ORIGIN}/api/discussion/me` && response.status() === 401,
+        timeout: TIMEOUT_MS,
+      });
+      await worker.evaluate(
+        (sessionToken) => chrome.storage.local.set({ rydDiscussionTestAuth: { sessionToken } }),
+        `expired-${crypto.randomUUID()}`,
+      );
+      await rejected;
+      await poll(
+        () => operation("session"),
+        (value) => value.ok && !value.data.authenticated,
+        "Rejected sign-in did not end",
+      );
+    }
+
     async function anonymousReport(comment, label, catalog) {
       const details = `Anonymous report ${label}`;
       const editor = row(comment.id).locator(":scope > .ryd-discussion-inline-editor");
@@ -338,6 +355,8 @@ async function runHermeticDiscussionSmoke({
       await row(comment.id).locator(':scope > .ryd-discussion-comment-actions [data-action="report"]').click();
       await editor.locator("select").selectOption("abuse");
       await editor.locator("textarea").fill(details);
+      await rejectSavedSignIn();
+      await expect(editor.locator("textarea")).toHaveValue(details);
       await editor.locator('[data-action="send-report"]').click();
       await expect(editor).toHaveText(catalog.discussion_reportDone.message);
       await screenshot(`${label}-anonymous-report`);

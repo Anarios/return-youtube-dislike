@@ -10,10 +10,9 @@ import { readPlaybackPosition } from "../../../common/playback-position";
 export const SIGNED_OUT = { authenticated: false, canPost: false, isModerator: false, profile: null };
 const REACTION_CONSENT_FEATURE = "voteOptIn";
 const MAX_FOCUS_ANCESTORS = 32;
-const ANONYMOUS_IDENTITY = "anonymous";
 
 function sessionIdentity(session) {
-  return session?.authenticated ? session.profile?.id || "authenticated" : ANONYMOUS_IDENTITY;
+  return session?.authenticated ? session.profile?.id || "authenticated" : "anonymous";
 }
 
 export function createDiscussionPanel({
@@ -101,7 +100,6 @@ export function createDiscussionPanel({
   const rootReplyHandlers = new Map();
   const reactionRows = new Map();
   const commentPresentations = new WeakMap();
-  const reportedComments = new WeakMap();
   const localCommentVersions = new Map();
   const localReactionVersions = new Map();
   let commentMutationSequence = 0;
@@ -1084,37 +1082,15 @@ export function createDiscussionPanel({
       }
     });
     view.append(form);
-    reportedComments.set(view, comment);
     host.replaceChildren(view);
-  }
-
-  function openReports() {
-    return [...list.querySelectorAll(".ryd-discussion-report-editor")].map((view) => ({
-      view,
-      comment: reportedComments.get(view),
-    }));
-  }
-
-  function restoreReport({ view, comment }) {
-    if (comment.deleted || comment.hidden) return;
-    if (comment.parentId) rootReplyHandlers.get(comment.parentId)?.merge([comment]);
-    findRow(comment.id)?.querySelector(":scope > .ryd-discussion-inline-editor").append(view);
-  }
-
-  function findRow(id) {
-    return [...list.querySelectorAll("[data-comment-id]")].find((row) => row.dataset.commentId === id);
   }
 
   function renderComments(preserve = false) {
     if (!preserve) {
-      const restoreFocus = retainFocus();
-      const reports = openReports();
       for (const thread of rootReplyHandlers.values()) thread.clearPaths();
       rootReplyHandlers.clear();
       reactionRows.clear();
       list.replaceChildren(...items.map((item) => commentRow(item)));
-      reports.forEach(restoreReport);
-      restoreFocus();
       return;
     }
     const ids = new Set(items.map((item) => item.id));
@@ -1168,8 +1144,6 @@ export function createDiscussionPanel({
         : null;
       const nextItems = append ? [...items, ...received] : received;
       if (focusedRoot && !nextItems.some((item) => item.id === focusedRoot.id)) nextItems.push(focusedRoot);
-      const reportedRoots = new Set(openReports().map(({ comment }) => comment.parentId || comment.id));
-      nextItems.push(...items.filter((item) => reportedRoots.has(item.id)));
       items = [...new Map(nextItems.map((item) => [item.id, item])).values()];
       cursor = result.nextCursor;
       renderComments(preserve);
@@ -1276,7 +1250,7 @@ export function createDiscussionPanel({
   }
 
   function focusRenderedComment(id) {
-    const focused = findRow(id);
+    const focused = [...list.querySelectorAll("[data-comment-id]")].find((item) => item.dataset.commentId === id);
     if (!focused) return false;
     for (const thread of rootReplyHandlers.values())
       if (thread.get(id)) {
@@ -1362,20 +1336,19 @@ export function createDiscussionPanel({
           draftGeneration++;
           drafts.clear();
           postingIds.clear();
-          if (draftIdentity !== ANONYMOUS_IDENTITY) for (const { view } of openReports()) view.remove();
         }
       }
       accountGeneration++;
       moderationSequence++;
+      const staysSignedOut = !session.authenticated && !next?.authenticated;
       session = next || SIGNED_OUT;
       inbox.setSession(session);
-      const staysAnonymous = previousIdentity === ANONYMOUS_IDENTITY && nextIdentity === ANONYMOUS_IDENTITY;
-      if (staysAnonymous)
+      if (staysSignedOut)
         for (const notice of list.querySelectorAll(
           ".ryd-discussion-inline-editor > :not(.ryd-discussion-report-editor)",
         ))
           notice.remove();
-      renderSession(staysAnonymous);
+      renderSession(staysSignedOut);
       if (previousIdentity !== nextIdentity) load();
     },
     setInbox(value) {

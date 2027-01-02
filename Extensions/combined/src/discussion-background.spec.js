@@ -1793,6 +1793,16 @@ describe("discussion worker boundary", () => {
       h.client.stop();
     });
 
+    test("a report leaves out an account that replaced the known one before its notification arrived", async () => {
+      const h = harness({ authenticated: true });
+      expect((await h.send("session")).data.authenticated).toBe(true);
+      await flush();
+      h.sync.data.patreonSessionToken = "next-token";
+      expect((await h.send("report", REPORT)).ok).toBe(true);
+      expectAnonymousReport(h);
+      h.client.stop();
+    });
+
     test("a report started before an account change is not attributed to the next account", async () => {
       const me = deferred();
       let held = true;

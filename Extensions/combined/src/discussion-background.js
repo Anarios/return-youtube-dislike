@@ -972,6 +972,7 @@ export function createDiscussionBackground({
 
   async function execute(operation, payload, scope) {
     const queuedEpoch = accountEpoch;
+    const queuedGeneration = generation;
     const browsingEpoch = permissionEpochs.counts;
     const assertBrowsing = () => {
       if (VIDEO_OPERATIONS.has(operation) && browsingEpoch !== permissionEpochs.counts)
@@ -1001,14 +1002,9 @@ export function createDiscussionBackground({
     if (operation === "comment") return withLocalReactions(await sendPublic(`/comments/${id}`), true, scope);
     if (operation === "react") return react(payload, generation, scope);
     if (operation === "report") {
-      const hasAccount =
-        (await hasFeatureConsent("account")) &&
-        (await refreshSession().then(
-          () => session.authenticated,
-          () => false,
-        ));
+      const account = (await hasFeatureConsent("account")) ? await refreshSession().catch(() => null) : null;
       assertBrowsing();
-      const sendReport = hasAccount && queuedEpoch === accountEpoch ? send : sendPublic;
+      const sendReport = account?.authenticated && queuedGeneration === generation ? send : sendPublic;
       return sendReport(`/comments/${id}/reports`, { method: "POST", body: { reason: payload.reason } });
     }
     if (operation !== "session" && !(await hasFeatureConsent("account")))

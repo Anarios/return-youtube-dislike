@@ -346,86 +346,127 @@ describe("a comment report while the account state changes", () => {
     return settle;
   };
 
-  test.each([
+  const withoutAccount = [
     ["signed out", signedOut],
     ["ended", ended],
-    ["signed in", otherSession],
-  ])("keeps the unfinished form and its focus when the sign-in turns out %s", async (_, next) => {
-    const root = await mount({ session: unknown });
-    const form = openReport(root, "Half an explanation");
-    form.querySelector("textarea").focus();
-    panel.setSession(next);
-    expect(document.activeElement).toBe(form.querySelector("textarea"));
-    await flush();
-    expect(editor(root).querySelector("form")).toBe(form);
-    expect(form.querySelector("select").value).toBe("abuse");
-    expect(form.querySelector("textarea").value).toBe("Half an explanation");
-    expect(document.activeElement).toBe(form.querySelector("textarea"));
-  });
-
-  test.each([
-    ["signed out", signedOut],
-    ["ended", ended],
-    ["signed in", otherSession],
-  ])("shows the result of a report on its way when the sign-in turns out %s", async (_, next) => {
-    const root = await mount({ session: unknown });
-    const form = openReport(root, "Insulting");
-    const refused = sendReport(form);
-    panel.setSession(next);
-    refused.reject({ code: "rate_limited", status: 429 });
-    await flush();
-    expect(editor(root).textContent).toContain(discussionText("rateLimited"));
-    expect(form.querySelector("textarea").value).toBe("Insulting");
-
-    const accepted = sendReport(form);
-    panel.setSession(unknown);
-    panel.setSession(next);
-    accepted.resolve({ id: REPLY });
-    await flush();
-    expect(editor(root).textContent).toBe(discussionText("reportDone"));
-  });
-
-  test.each([
-    ["signed out", signedOut],
-    ["signed in", otherSession],
-  ])("keeps a report about a reply when the sign-in turns out %s", async (_, next) => {
-    const root = await mount({ session: unknown }, [comment({ replyCount: 1 })]);
+  ];
+  const noNickname = { ...otherSession, profile: null };
+  const loadReplies = async (root) => {
     request.mockResolvedValueOnce({ items: [comment({ id: REPLY, parentId: ROOT, text: "A reply" })] });
     root.querySelector("[data-action='load-replies']").click();
     await flush();
+  };
+  const refresh = async (root, items) => {
+    request.mockResolvedValue({ items, nextCursor: null });
+    root.querySelector(".ryd-discussion-toolbar > .ryd-discussion-button").click();
+    await flush();
+  };
+  const finishReport = async (form) => {
+    sendReport(form).resolve({ id: REPLY });
+    await flush();
+  };
+
+  test.each(withoutAccount)(
+    "keeps the unfinished form and its focus when the sign-in turns out %s",
+    async (_, next) => {
+      const root = await mount({ session: unknown });
+      const form = openReport(root, "Half an explanation");
+      form.querySelector("textarea").focus();
+      panel.setSession(next);
+      await flush();
+      expect(editor(root).querySelector("form")).toBe(form);
+      expect(form.querySelector("select").value).toBe("abuse");
+      expect(form.querySelector("textarea").value).toBe("Half an explanation");
+      expect(document.activeElement).toBe(form.querySelector("textarea"));
+    },
+  );
+
+  test.each(withoutAccount)(
+    "shows the result of a report on its way when the sign-in turns out %s",
+    async (_, next) => {
+      const root = await mount({ session: unknown });
+      const form = openReport(root, "Insulting");
+      const refused = sendReport(form);
+      panel.setSession(next);
+      refused.reject({ code: "rate_limited", status: 429 });
+      await flush();
+      expect(editor(root).textContent).toContain(discussionText("rateLimited"));
+      expect(form.querySelector("textarea").value).toBe("Insulting");
+
+      const accepted = sendReport(form);
+      panel.setSession(unknown);
+      panel.setSession(next);
+      accepted.resolve({ id: REPLY });
+      await flush();
+      expect(editor(root).textContent).toBe(discussionText("reportDone"));
+    },
+  );
+
+  test.each(withoutAccount)("keeps a report about a reply when the sign-in turns out %s", async (_, next) => {
+    const root = await mount({ session: unknown }, [comment({ replyCount: 1 })]);
+    await loadReplies(root);
     const form = openReport(root, "About the reply", REPLY);
     panel.setSession(next);
     await flush();
     expect(editor(root, REPLY).querySelector("form")).toBe(form);
   });
 
-  test("keeps a report about a comment that the reloaded first page no longer holds", async () => {
-    const root = await mount({ session: unknown });
-    const form = openReport(root, "From a later page");
-    request.mockImplementation(async () => ({ items: [comment({ id: REPLY })], nextCursor: null }));
+  test("leaves only the Replies button when the sign-in succeeds during a report about a reply", async () => {
+    const root = await mount({ session: unknown }, [comment({ replyCount: 1 })]);
+    await loadReplies(root);
+    openReport(root, "About the reply", REPLY);
     panel.setSession(otherSession);
     await flush();
-    expect(editor(root).querySelector("form")).toBe(form);
+    expect(root.querySelector("[data-action='send-report']")).toBeNull();
+    expect(row(root, REPLY)).toBeNull();
+    expect(root.querySelector("[data-action='load-replies']").hidden).toBe(false);
   });
 
-  test("gives the signed-in owner the edit controls while another comment's report stays open", async () => {
-    const root = await mount({ session: unknown }, [
-      comment({ author: { id: REPLY, nickname: "Somebody" } }),
-      comment({ id: REPLY }),
-    ]);
-    const form = openReport(root, "Insulting");
-    panel.setSession(session);
-    await flush();
-    expect(row(root, REPLY).querySelector("[data-action='edit']")).not.toBeNull();
-    expect(editor(root).querySelector("form")).toBe(form);
-  });
-
-  test("drops one account's unfinished report when that account leaves", async () => {
-    const root = await mount({ session: otherSession });
-    openReport(root, "Written by the first account");
-    panel.setSession({ ...session, profile: { id: REPLY, nickname: "Third" } });
+  test.each([
+    ["while the next sign-in is checked", otherSession, [unknown]],
+    ["when another member signs in", otherSession, [{ ...session, profile: { id: REPLY, nickname: "Third" } }]],
+    ["when neither member has a nickname", noNickname, [unknown, { ...noNickname, canPost: true }]],
+  ])("drops a member's unfinished report %s", async (_, first, states) => {
+    const root = await mount({ session: first });
+    openReport(root, "Written by the first member");
+    for (const state of states) panel.setSession(state);
     await flush();
     expect(editor(root).childElementCount).toBe(0);
+  });
+
+  test("Refresh removes a reported comment that is gone", async () => {
+    const root = await mount();
+    await finishReport(openReport(root, "Insulting"));
+    await refresh(root, []);
+    expect(row(root)).toBeNull();
+  });
+
+  test("Refresh removes a reported reply that is gone", async () => {
+    const root = await mount({}, [comment({ replyCount: 1 })]);
+    await loadReplies(root);
+    await finishReport(openReport(root, "Insulting", REPLY));
+    await refresh(root, [comment({ replyCount: 0 })]);
+    expect(row(root)).not.toBeNull();
+    expect(row(root, REPLY)).toBeNull();
+  });
+
+  test("More keeps the order of Newest after a report under Top", async () => {
+    const [newest, middle, oldest] = [4, 5, 6].map((digit) =>
+      comment({ id: ROOT.replace(/^.{8}/, String(digit).repeat(8)), text: `Comment ${digit}` }),
+    );
+    const root = await mount({}, [oldest]);
+    openReport(root, "Insulting", oldest.id);
+    request.mockResolvedValueOnce({ items: [newest], nextCursor: "next" });
+    root.querySelector("[data-sort='new']").click();
+    await flush();
+    request.mockResolvedValueOnce({ items: [middle, oldest], nextCursor: null });
+    root.querySelector(".ryd-discussion-more").click();
+    await flush();
+    expect([...root.querySelectorAll("[data-comment-id]")].map((item) => item.dataset.commentId)).toEqual([
+      newest.id,
+      middle.id,
+      oldest.id,
+    ]);
   });
 
   test("removes a reply notice that the finished check made outdated", async () => {
