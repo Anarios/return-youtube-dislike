@@ -948,7 +948,7 @@
     "message": "탐색 활동"
   },
   "consent_browsing_body": {
-    "message": "내가 여는 YouTube 동영상의 ID만 해당 동영상의 싫어요 수와 RYD 댓글을 불러오는 데 사용합니다. 방문 기록이나 다른 웹사이트는 절대 포함하지 않습니다."
+    "message": "내가 여는 YouTube 동영상의 ID를 해당 동영상의 싫어요 수와 RYD 댓글을 불러오는 데 사용합니다. 댓글을 신고하면 해당 댓글의 ID, 사유, 입력한 추가 정보도 전송합니다. 방문 기록이나 다른 웹사이트는 절대 포함하지 않습니다."
   },
   "consent_content_label": {
     "message": "웹사이트 콘텐츠"
@@ -975,7 +975,7 @@
     "message": "로그인하고 계정 기능을 사용하는 데 필요한 인증 및 세션 데이터입니다."
   },
   "consent_scope": {
-    "message": "RYD는 youtube.com 외부에서 아무것도 수집하지 않으며 YouTube 계정에 접근하지 않습니다. 로그인하지 않으면 이름이나 이메일을 받지 않습니다."
+    "message": "RYD는 youtube.com 외부에서 아무것도 수집하지 않으며 YouTube 계정에 접근하지 않습니다. 로그인하거나 신고에 직접 입력하지 않으면 이름이나 이메일을 받지 않습니다."
   },
   "consent_settings": {
     "message": "이 권한은 Firefox 부가 기능 설정(about:addons)에서 언제든지 변경할 수 있습니다."

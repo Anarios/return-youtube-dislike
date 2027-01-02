@@ -948,7 +948,7 @@
     "message": "瀏覽活動"
   },
   "consent_browsing_body": {
-    "message": "僅限您開啟的 YouTube 影片 ID，用於載入該影片的不喜歡數和 RYD 留言。絕不包括您的瀏覽紀錄或其他網站。"
+    "message": "您開啟的 YouTube 影片 ID，用於載入該影片的不喜歡數和 RYD 留言。如果您檢舉留言，還包括該留言的 ID、原因以及您填寫的詳情。絕不包括您的瀏覽紀錄或其他網站。"
   },
   "consent_content_label": {
     "message": "網站內容"
@@ -975,7 +975,7 @@
     "message": "登入及使用帳號功能所需的授權與工作階段資料。"
   },
   "consent_scope": {
-    "message": "RYD 不收集 youtube.com 以外的任何內容，也不會存取您的 YouTube 帳號。除非您登入，否則不會收到您的姓名或電子郵件。"
+    "message": "RYD 不收集 youtube.com 以外的任何內容，也不會存取您的 YouTube 帳號。除非您登入或在檢舉中自行填寫，否則不會收到您的姓名或電子郵件。"
   },
   "consent_settings": {
     "message": "您可以隨時在 Firefox 的附加元件設定（about:addons）中變更這些權限。"

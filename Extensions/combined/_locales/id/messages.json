@@ -948,7 +948,7 @@
     "message": "Aktivitas penjelajahan"
   },
   "consent_browsing_body": {
-    "message": "Hanya ID video YouTube yang Anda buka, untuk memuat jumlah tidak suka dan komentar RYD-nya. Tidak pernah mencakup riwayat penjelajahan Anda atau situs web lain."
+    "message": "ID video YouTube yang Anda buka, untuk memuat jumlah tidak suka dan komentar RYD-nya. Jika Anda melaporkan komentar, juga ID komentar itu, alasan Anda, dan detail apa pun yang Anda ketik. Tidak pernah mencakup riwayat penjelajahan Anda atau situs web lain."
   },
   "consent_content_label": {
     "message": "Konten situs web"
@@ -975,7 +975,7 @@
     "message": "Data otorisasi dan sesi yang diperlukan untuk masuk dan menggunakan fitur akun."
   },
   "consent_scope": {
-    "message": "RYD tidak mengumpulkan apa pun di luar youtube.com dan tidak mengakses akun YouTube Anda. RYD tidak menerima nama atau email kecuali Anda masuk."
+    "message": "RYD tidak mengumpulkan apa pun di luar youtube.com dan tidak mengakses akun YouTube Anda. RYD tidak menerima nama atau email kecuali Anda masuk atau mengetiknya dalam laporan."
   },
   "consent_settings": {
     "message": "Anda dapat mengubah izin ini kapan saja di pengaturan pengaya Firefox (about:addons)."

@@ -66,8 +66,13 @@ when you return. This local record is not synchronized, so a reaction made on an
 It is cleared when the identifier changes and, in Firefox, when the "Website activity" or "Browsing activity"
 permission is revoked. Replies
 and likes can create notifications for the recipient's RYD profile. Notifications include the relevant discussion,
-actor nickname or grouped reaction count, timestamps, and read status. Reports and moderation records include the
-account making the report or taking the action, the reported content or target, the reason, and timestamps.
+actor nickname or grouped reaction count, timestamps, and read status. Moderation records include the account taking
+the action, its target, the reason, and a timestamp.
+
+You can report an RYD comment without an account. A report sends the comment's ID, the reason you select, and any
+details you type, but not the random installation identifier. If you are signed in, it also sends your account session,
+and the service stores your account with the report when it can confirm the session. The service also logs each report
+with the video ID, the IP address, and the time, and keeps these logs for about 90 days.
 
 Deleting your own comment clears its stored text and removes its author and text from public display, but a record
 of the comment remains. Moderation may hide content while retaining it for review. Signing out or removing the
@@ -98,17 +103,19 @@ a reaction.
 Firefox does not require any data permission to install the extension. Each feature asks for the Firefox permission it
 needs when you turn it on, and you can change these permissions at any time in Firefox's add-on settings:
 
-- "Browsing activity": the YouTube video ID, used to load dislike counts, RYD comments, and Premium analytics. Votes
-  and reactions also need it.
+- "Browsing activity": the YouTube video ID, used to load dislike counts, RYD comments, and Premium analytics. Votes,
+  reactions and reports of RYD comments also need it. A report also sends the comment's ID, your reason, and any details
+  you type.
 - "Website content": the like count shown on the video, used to improve the dislike estimate.
 - "Website activity": your votes and RYD comment reactions, sent with the random installation identifier.
 - "Authentication information" and "Personally identifying information": needed together to sign in and use account
-  features, including your profile, notifications, Premium analytics, and posting, editing or reporting comments.
+  features, including your profile, notifications, Premium analytics, and posting or editing comments. You can report
+  comments without them.
 
 Declining or revoking a permission turns off only the features that need it; the extension stays installed. Revoking
-"Browsing activity" stops counts, comments, votes, reactions, and Premium analytics without signing you out. Revoking
-"Website content" stops sending the like count. Revoking "Website activity" stops votes and reactions. Revoking the
-account permissions works as described under "Optional account and premium data".
+"Browsing activity" stops counts, comments, reports, votes, reactions, and Premium analytics without signing you out.
+Revoking "Website content" stops sending the like count. Revoking "Website activity" stops votes and reactions. Revoking
+the account permissions works as described under "Optional account and premium data".
 
 If you allow the extension in Firefox private windows, private windows show dislike counts only, using the "Browsing
 activity" permission granted in a normal window. They do not send the like count, and voting, reactions, accounts,

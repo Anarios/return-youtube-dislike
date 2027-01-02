@@ -845,6 +845,24 @@ test("unchanged activity session replies preserve the active comment draft and f
   expect(document.activeElement).toBe(textarea);
 });
 
+test("a second account without a nickname closes the first one's unfinished report", async () => {
+  const account = { authenticated: true, canPost: true, profile: null, reportKey: "first" };
+  feature = initDiscussion({
+    request: async (operation) =>
+      operation === "session"
+        ? account
+        : operation === "comments"
+          ? { items: [{ id: ROOT_COMMENT, videoId: VIDEO, text: "Comment", createdAt: "2026-10-25T12:00:00Z" }] }
+          : request(operation),
+  });
+  await flush();
+  document.querySelector("[data-action='report']").click();
+  eventListener({ message: "ryd_discussion_event", type: "session", data: { ...account, reportKey: "second" } });
+  await flush();
+  expect(document.querySelector("[data-action='report']")).not.toBeNull();
+  expect(document.querySelector("[data-action='send-report']")).toBeNull();
+});
+
 test("a failed session recovery can be retried by later activity", async () => {
   let failed = true;
   const call = jest.fn((operation) =>

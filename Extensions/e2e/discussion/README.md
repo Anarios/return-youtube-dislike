@@ -29,9 +29,10 @@ It checks light and dark fallback styles without native YouTube color variables,
 a 390-pixel viewport, Shorts Escape/Enter handling, enabled native comments exclusion,
 and rendering regardless of the video's audience setting.
 
-It also exercises report submission, moderator hide/ban/dismiss, resolved report
-history, and restoration/unbanning. Incoming replies and likes must produce a real
-worker WebSocket `NotificationsChanged` frame and a corresponding runtime inbox
+It also exercises report submission with an account and without one, after the saved
+sign-in is rejected while the form is open, moderator hide/ban/dismiss, resolved
+report history, and restoration/unbanning. Incoming replies and likes must produce a
+real worker WebSocket `NotificationsChanged` frame and a corresponding runtime inbox
 event before the runner explicitly reads the inbox. A test-only WebSocket observer
 forwards the native constructor unchanged and records only connection sequence,
 event target, and revision. Inbox UI mark-read is verified against the local API.
@@ -43,7 +44,7 @@ legacy extension API traffic to its fake server, blocks external name resolution
 before browser startup, and cleans up its temporary artifact and profile. The
 compiled discussion runtime continues to use its explicitly configured local API.
 
-Each attempt records a sanitized JSON result, operation ledger, and 36 screenshots.
+Each attempt records a sanitized JSON result, operation ledger, and 40 screenshots.
 The report labels this evidence as hermetic. It does not prove behavior against live
 YouTube, live OAuth accounts, actual YouTube language switching, cross-tab toast
 deduplication, Firefox, or Safari. Use the separate `live-discussion-contract.js`

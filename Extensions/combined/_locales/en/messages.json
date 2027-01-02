@@ -774,7 +774,7 @@
     "message": "Browsing activity"
   },
   "consent_browsing_body": {
-    "message": "Only the ID of the YouTube video you open, to load its dislikes and RYD comments. Never your browsing history or other websites."
+    "message": "The ID of the YouTube video you open, to load its dislikes and RYD comments. If you report a comment, also that comment's ID, your reason and any details you type. Never your browsing history or other websites."
   },
   "consent_content_label": {
     "message": "Website content"
@@ -801,7 +801,7 @@
     "message": "The authorization and session data needed to sign in and use account features."
   },
   "consent_scope": {
-    "message": "RYD collects nothing outside youtube.com and does not access your YouTube account. It receives no name or email unless you sign in."
+    "message": "RYD collects nothing outside youtube.com and does not access your YouTube account. It receives no name or email unless you sign in or type one into a report."
   },
   "consent_settings": {
     "message": "You can change these permissions at any time in Firefox’s add-on settings (about:addons)."

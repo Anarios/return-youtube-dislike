@@ -948,7 +948,7 @@
     "message": "Böngészési tevékenység"
   },
   "consent_browsing_body": {
-    "message": "Csak a megnyitott YouTube-videó azonosítója, a hozzá tartozó nemtetszések és RYD-hozzászólások betöltéséhez. Soha a böngészési előzményeid vagy más webhelyek."
+    "message": "A megnyitott YouTube-videó azonosítója, a hozzá tartozó nemtetszések és RYD-hozzászólások betöltéséhez. Ha jelentesz egy hozzászólást, annak azonosítója, az indok és a beírt részletek is. Soha a böngészési előzményeid vagy más webhelyek."
   },
   "consent_content_label": {
     "message": "Webhelytartalom"
@@ -975,7 +975,7 @@
     "message": "A bejelentkezéshez és a fiókfunkciók használatához szükséges engedélyezési és munkamenetadatok."
   },
   "consent_scope": {
-    "message": "Az RYD a youtube.com oldalon kívül semmit nem gyűjt, és nem fér hozzá a YouTube-fiókodhoz. Bejelentkezés nélkül nevet és e-mail-címet sem kap."
+    "message": "Az RYD a youtube.com oldalon kívül semmit nem gyűjt, és nem fér hozzá a YouTube-fiókodhoz. Bejelentkezés nélkül nevet és e-mail-címet sem kap, hacsak te nem írod be egy jelentésbe."
   },
   "consent_settings": {
     "message": "Ezeket az engedélyeket bármikor módosíthatod a Firefox kiegészítőbeállításaiban (about:addons)."

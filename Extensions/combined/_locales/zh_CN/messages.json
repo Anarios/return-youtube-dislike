@@ -948,7 +948,7 @@
     "message": "浏览活动"
   },
   "consent_browsing_body": {
-    "message": "仅限您打开的 YouTube 视频的 ID，用于加载该视频的不喜欢数和 RYD 评论。绝不包括您的浏览历史或其他网站。"
+    "message": "您打开的 YouTube 视频的 ID，用于加载该视频的不喜欢数和 RYD 评论。如果您举报评论，还包括该评论的 ID、原因以及您填写的详情。绝不包括您的浏览历史或其他网站。"
   },
   "consent_content_label": {
     "message": "网站内容"
@@ -975,7 +975,7 @@
     "message": "登录和使用账户功能所需的授权及会话数据。"
   },
   "consent_scope": {
-    "message": "RYD 不收集 youtube.com 以外的任何内容，也不会访问您的 YouTube 账户。除非您登录，否则不会收到您的姓名或电子邮件。"
+    "message": "RYD 不收集 youtube.com 以外的任何内容，也不会访问您的 YouTube 账户。除非您登录或在举报中自行填写，否则不会收到您的姓名或电子邮件。"
   },
   "consent_settings": {
     "message": "您可以随时在 Firefox 的附加组件设置（about:addons）中更改这些权限。"

@@ -948,7 +948,7 @@
     "message": "Atividade de navegação"
   },
   "consent_browsing_body": {
-    "message": "Apenas o ID do vídeo do YouTube que você abre, para carregar os Não gostei e os comentários do RYD desse vídeo. Nunca seu histórico de navegação nem outros sites."
+    "message": "O ID do vídeo do YouTube que você abre, para carregar os Não gostei e os comentários do RYD desse vídeo. Se você denunciar um comentário, também o ID desse comentário, o motivo e os detalhes que você escrever. Nunca seu histórico de navegação nem outros sites."
   },
   "consent_content_label": {
     "message": "Conteúdo de sites"
@@ -975,7 +975,7 @@
     "message": "Os dados de autorização e sessão necessários para entrar e usar os recursos da conta."
   },
   "consent_scope": {
-    "message": "O RYD não coleta nada fora do youtube.com e não acessa sua conta do YouTube. Não recebe nome ou e-mail a menos que você entre."
+    "message": "O RYD não coleta nada fora do youtube.com e não acessa sua conta do YouTube. Não recebe nome ou e-mail a menos que você entre ou os escreva em uma denúncia."
   },
   "consent_settings": {
     "message": "Você pode alterar essas permissões a qualquer momento nas configurações de extensões do Firefox (about:addons)."

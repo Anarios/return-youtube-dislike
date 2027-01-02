@@ -287,7 +287,7 @@ describe("Firefox feature data permissions", () => {
     ["https://api.example/api/discussion/videos/abcdefghijk/comments", "POST", "account"],
     ["https://api.example/api/discussion/comments/1", "PUT", "account"],
     ["https://api.example/api/discussion/comments/1/replies", "POST", "account"],
-    ["https://api.example/api/discussion/comments/1/reports", "POST", "account"],
+    ["https://api.example/api/discussion/comments/1/reports", "PUT", "account"],
   ])("route %s (%s) enforces %s even through a count wrapper", async (input, method, feature) => {
     await expect(fetchWithFeatureConsent("counts", input, { method }, fetchImpl)).rejects.toThrow("consent");
     expect(fetchImpl).not.toHaveBeenCalled();
@@ -297,23 +297,22 @@ describe("Firefox feature data permissions", () => {
   });
 
   test.each([
-    "/api/discussion/capabilities",
-    "/api/discussion/videos/abcdefghijk/comments",
-    "/api/discussion/comments/1/replies",
-    "/api/discussion/comments/1",
-  ])("anonymous read %s works with only browsing access", async (path) => {
-    await fetchWithCoreConsent("https://api.example" + path, {}, fetchImpl);
+    ["/api/discussion/capabilities", {}],
+    ["/api/discussion/videos/abcdefghijk/comments", {}],
+    ["/api/discussion/comments/1/replies", {}],
+    ["/api/discussion/comments/1", {}],
+    ["/api/discussion/comments/1/reports", { method: "POST", body: JSON.stringify({ reason: "spam" }) }],
+  ])("%s works with only browsing access unless it carries an account", async (path, options) => {
+    const url = "https://api.example" + path;
+    granted = [];
+    await expect(fetchWithCoreConsent(url, options, fetchImpl)).rejects.toThrow("consent");
+    granted = ["browsingActivity"];
+    await fetchWithCoreConsent(url, options, fetchImpl);
     expect(fetchImpl).toHaveBeenCalledTimes(1);
-    if (path !== "/api/discussion/capabilities") {
-      await expect(
-        fetchWithCoreConsent(
-          "https://api.example" + path,
-          { headers: { Authorization: "Bearer synthetic" } },
-          fetchImpl,
-        ),
-      ).rejects.toThrow("consent");
-      expect(fetchImpl).toHaveBeenCalledTimes(1);
-    }
+    await expect(
+      fetchWithCoreConsent(url, { ...options, headers: { Authorization: "Bearer synthetic" } }, fetchImpl),
+    ).rejects.toThrow("consent");
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
   test("revocation aborts only requests needing that category and discards late bodies", async () => {

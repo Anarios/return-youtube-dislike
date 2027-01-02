@@ -948,7 +948,7 @@
     "message": "Gezinme etkinliği"
   },
   "consent_browsing_body": {
-    "message": "Yalnızca açtığınız YouTube videosunun kimliği, beğenmemelerini ve RYD yorumlarını yüklemek için. Gezinme geçmişiniz veya diğer web siteleri asla dahil edilmez."
+    "message": "Açtığınız YouTube videosunun kimliği, beğenmemelerini ve RYD yorumlarını yüklemek için. Bir yorumu şikayet ederseniz o yorumun kimliği, nedeniniz ve yazdığınız ayrıntılar da. Gezinme geçmişiniz veya diğer web siteleri asla dahil edilmez."
   },
   "consent_content_label": {
     "message": "Web sitesi içeriği"
@@ -975,7 +975,7 @@
     "message": "Giriş yapmak ve hesap özelliklerini kullanmak için gereken yetkilendirme ve oturum verileri."
   },
   "consent_scope": {
-    "message": "RYD youtube.com dışında hiçbir şey toplamaz ve YouTube hesabınıza erişmez. Giriş yapmadığınız sürece ad veya e-posta almaz."
+    "message": "RYD youtube.com dışında hiçbir şey toplamaz ve YouTube hesabınıza erişmez. Giriş yapmadığınız veya bir şikayete kendiniz yazmadığınız sürece ad veya e-posta almaz."
   },
   "consent_settings": {
     "message": "Bu izinleri istediğiniz zaman Firefox’un eklenti ayarlarından (about:addons) değiştirebilirsiniz."

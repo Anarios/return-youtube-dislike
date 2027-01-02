@@ -180,13 +180,11 @@ function requestFeature(input, options = {}) {
   if (/\/api\/discussion\//.test(path)) {
     const resource = path.replace(/^.*\/api\/discussion/, "");
     if (method === "GET" && resource === "/capabilities") return "counts";
-    if (
+    const isCommentRead =
       method === "GET" &&
-      (/^\/videos\/[^/]+\/comments$/.test(resource) || /^\/comments\/[^/]+(?:\/replies)?$/.test(resource))
-    ) {
-      const headers = new Headers(options.headers ?? input?.headers);
-      return headers.has("Authorization") ? "account" : "counts";
-    }
+      (/^\/videos\/[^/]+\/comments$/.test(resource) || /^\/comments\/[^/]+(?:\/replies)?$/.test(resource));
+    const isReport = method === "POST" && /^\/comments\/[^/]+\/reports$/.test(resource);
+    if (isCommentRead || isReport) return "counts";
     return "account";
   }
   if (method === "GET" && ["/votes", "/configs/selectors"].includes(path)) return "counts";
