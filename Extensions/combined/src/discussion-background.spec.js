@@ -1667,6 +1667,13 @@ describe("discussion worker boundary", () => {
     h.client.stop();
   });
 
+  const savedAccount = (overrides = {}) => ({
+    patreonAuthenticated: true,
+    patreonSessionToken: "account-token",
+    patreonUser: { membershipTier: "commenter", hasActiveMembership: true },
+    ...overrides,
+  });
+
   describe("comment reports", () => {
     const REPORT = { id: ID, reason: "abuse: Insulting" };
     const reportsOf = (h) => h.calls.filter((call) => call.path === `/comments/${ID}/reports`);
@@ -1684,8 +1691,11 @@ describe("discussion worker boundary", () => {
       expect(h.voteClient.getRegisteredUser).not.toHaveBeenCalled();
     };
 
-    test("a signed-out report names neither an account nor the voter", async () => {
-      const h = harness();
+    test.each([
+      ["signed out", {}],
+      ["the sign-in has ended", savedAccount({ patreonAuthenticated: false })],
+    ])("a report names neither an account nor the voter when %s", async (_, saved) => {
+      const h = harness({ sync: storageArea(saved) });
       expect((await h.send("report", REPORT)).ok).toBe(true);
       expect(h.calls).toHaveLength(1);
       expectAnonymousReport(h);
@@ -1743,15 +1753,42 @@ describe("discussion worker boundary", () => {
       await settle();
     });
 
-    test("a report goes out without the account when the sign-in has ended", async () => {
-      const sync = storageArea({
-        patreonAuthenticated: false,
-        patreonSessionToken: "account-token",
-        patreonUser: { membershipTier: "commenter", hasActiveMembership: true },
+    test.each([
+      ["the saved sign-in cannot be read", (h) => h.sync.get.mockImplementation(() => Promise.reject(new Error()))],
+      ["account access is gone", (h, revoke) => revoke()],
+    ])("a report leaves out the account known from before when %s", async (_, interrupt) => {
+      let accountAllowed = true;
+      const h = harness({
+        authenticated: true,
+        featureConsent: async (feature) => feature !== "account" || accountAllowed,
       });
-      const h = harness({ sync });
+      expect((await h.send("session")).data.authenticated).toBe(true);
+      await flush();
+      interrupt(h, () => {
+        accountAllowed = false;
+      });
       expect((await h.send("report", REPORT)).ok).toBe(true);
-      expect(h.calls).toHaveLength(1);
+      expectAnonymousReport(h);
+      h.client.stop();
+    });
+
+    test.each([
+      ["signed in", true],
+      ["signed out", false],
+    ])("a report started %s ignores an account saved during the access check", async (_, authenticated) => {
+      const access = deferred();
+      let checks = 0;
+      const h = harness({
+        authenticated,
+        featureConsent: (feature) => (feature === "counts" && checks++ === 0 ? access.promise : Promise.resolve(true)),
+      });
+      const pending = h.send("report", REPORT);
+      await flush();
+      const oldValue = h.sync.data.patreonSessionToken;
+      Object.assign(h.sync.data, savedAccount({ patreonSessionToken: "next-token" }));
+      h.client.onStorageChanged({ patreonSessionToken: { oldValue, newValue: "next-token" } }, "sync");
+      access.resolve(true);
+      expect((await pending).ok).toBe(true);
       expectAnonymousReport(h);
       h.client.stop();
     });
@@ -2101,12 +2138,6 @@ describe("discussion worker boundary", () => {
 
   describe("an ended sign-in", () => {
     const ENDED_SESSION = { ...ANONYMOUS_SESSION, signInEnded: true };
-    const savedAccount = (overrides = {}) => ({
-      patreonAuthenticated: true,
-      patreonSessionToken: "account-token",
-      patreonUser: { membershipTier: "commenter", hasActiveMembership: true },
-      ...overrides,
-    });
     const rejectAccount = (path, options) =>
       options.headers.Authorization
         ? { ok: false, status: 401, json: async () => ({ code: "authentication_required" }) }

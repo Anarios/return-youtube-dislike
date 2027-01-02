@@ -110,6 +110,7 @@ test.each([
   [{ code: "membership_inactive" }, "tierRequired"],
   [{ code: "video_not_eligible" }, "unavailable"],
   [{ code: "comment_not_found" }, "commentUnavailable"],
+  [{ code: "comment_unavailable", status: 403 }, "commentUnavailable"],
   [{ code: "nickname_taken" }, "nicknameTaken"],
   [{ code: "conflict", status: 403 }, "conflict"],
   [{ status: 401 }, "signInRequired"],

@@ -320,6 +320,132 @@ test("a signed-out reader can report a comment that has not been removed", async
   expect(root.querySelector(".ryd-discussion-inline-editor").textContent).toBe(english.discussion_reportDone.message);
 });
 
+describe("a comment report while the account state changes", () => {
+  const signedOut = { authenticated: false, canPost: false, isModerator: false, profile: null };
+  const unknown = { ...signedOut, pending: true };
+  const ended = { ...signedOut, signInEnded: true };
+  const row = (root, id = ROOT) => root.querySelector(`[data-comment-id='${id}']`);
+  const editor = (root, id) => row(root, id).querySelector(":scope > .ryd-discussion-inline-editor");
+  const openReport = (root, details, id) => {
+    row(root, id).querySelector(":scope > .ryd-discussion-comment-actions [data-action='report']").click();
+    const form = editor(root, id).querySelector("form");
+    form.querySelector("select").value = "abuse";
+    form.querySelector("textarea").value = details;
+    return form;
+  };
+  const sendReport = (form) => {
+    let settle;
+    request.mockImplementationOnce(
+      () =>
+        new Promise((resolve, reject) => {
+          settle = { resolve, reject };
+        }),
+    );
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    return settle;
+  };
+
+  test.each([
+    ["signed out", signedOut],
+    ["ended", ended],
+    ["signed in", otherSession],
+  ])("keeps the unfinished form and its focus when the sign-in turns out %s", async (_, next) => {
+    const root = await mount({ session: unknown });
+    const form = openReport(root, "Half an explanation");
+    form.querySelector("textarea").focus();
+    panel.setSession(next);
+    expect(document.activeElement).toBe(form.querySelector("textarea"));
+    await flush();
+    expect(editor(root).querySelector("form")).toBe(form);
+    expect(form.querySelector("select").value).toBe("abuse");
+    expect(form.querySelector("textarea").value).toBe("Half an explanation");
+    expect(document.activeElement).toBe(form.querySelector("textarea"));
+  });
+
+  test.each([
+    ["signed out", signedOut],
+    ["ended", ended],
+    ["signed in", otherSession],
+  ])("shows the result of a report on its way when the sign-in turns out %s", async (_, next) => {
+    const root = await mount({ session: unknown });
+    const form = openReport(root, "Insulting");
+    const refused = sendReport(form);
+    panel.setSession(next);
+    refused.reject({ code: "rate_limited", status: 429 });
+    await flush();
+    expect(editor(root).textContent).toContain(discussionText("rateLimited"));
+    expect(form.querySelector("textarea").value).toBe("Insulting");
+
+    const accepted = sendReport(form);
+    panel.setSession(unknown);
+    panel.setSession(next);
+    accepted.resolve({ id: REPLY });
+    await flush();
+    expect(editor(root).textContent).toBe(discussionText("reportDone"));
+  });
+
+  test.each([
+    ["signed out", signedOut],
+    ["signed in", otherSession],
+  ])("keeps a report about a reply when the sign-in turns out %s", async (_, next) => {
+    const root = await mount({ session: unknown }, [comment({ replyCount: 1 })]);
+    request.mockResolvedValueOnce({ items: [comment({ id: REPLY, parentId: ROOT, text: "A reply" })] });
+    root.querySelector("[data-action='load-replies']").click();
+    await flush();
+    const form = openReport(root, "About the reply", REPLY);
+    panel.setSession(next);
+    await flush();
+    expect(editor(root, REPLY).querySelector("form")).toBe(form);
+  });
+
+  test("keeps a report about a comment that the reloaded first page no longer holds", async () => {
+    const root = await mount({ session: unknown });
+    const form = openReport(root, "From a later page");
+    request.mockImplementation(async () => ({ items: [comment({ id: REPLY })], nextCursor: null }));
+    panel.setSession(otherSession);
+    await flush();
+    expect(editor(root).querySelector("form")).toBe(form);
+  });
+
+  test("gives the signed-in owner the edit controls while another comment's report stays open", async () => {
+    const root = await mount({ session: unknown }, [
+      comment({ author: { id: REPLY, nickname: "Somebody" } }),
+      comment({ id: REPLY }),
+    ]);
+    const form = openReport(root, "Insulting");
+    panel.setSession(session);
+    await flush();
+    expect(row(root, REPLY).querySelector("[data-action='edit']")).not.toBeNull();
+    expect(editor(root).querySelector("form")).toBe(form);
+  });
+
+  test("drops one account's unfinished report when that account leaves", async () => {
+    const root = await mount({ session: otherSession });
+    openReport(root, "Written by the first account");
+    panel.setSession({ ...session, profile: { id: REPLY, nickname: "Third" } });
+    await flush();
+    expect(editor(root).childElementCount).toBe(0);
+  });
+
+  test("removes a reply notice that the finished check made outdated", async () => {
+    const root = await mount({ session: unknown });
+    root.querySelector("[data-action='reply']").click();
+    expect(editor(root).childElementCount).toBeGreaterThan(0);
+    panel.setSession(ended);
+    expect(editor(root).childElementCount).toBe(0);
+  });
+
+  test("an older report that finishes leaves a form opened after it alone", async () => {
+    const root = await mount({ session: unknown });
+    const older = sendReport(openReport(root, "First report"));
+    const form = openReport(root, "Second report");
+    older.resolve({ id: REPLY });
+    await flush();
+    expect(editor(root).querySelector("form")).toBe(form);
+    expect(form.querySelector("textarea").value).toBe("Second report");
+  });
+});
+
 test("a nickname request finishing after logout cannot restore the previous account composer", async () => {
   const root = await mount({ session: { ...session, profile: null } });
   let resolve;

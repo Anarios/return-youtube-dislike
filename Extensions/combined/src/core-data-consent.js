@@ -184,10 +184,7 @@ function requestFeature(input, options = {}) {
       method === "GET" &&
       (/^\/videos\/[^/]+\/comments$/.test(resource) || /^\/comments\/[^/]+(?:\/replies)?$/.test(resource));
     const isReport = method === "POST" && /^\/comments\/[^/]+\/reports$/.test(resource);
-    if (isCommentRead || isReport) {
-      const headers = new Headers(options.headers ?? input?.headers);
-      return headers.has("Authorization") ? "account" : "counts";
-    }
+    if (isCommentRead || isReport) return "counts";
     return "account";
   }
   if (method === "GET" && ["/votes", "/configs/selectors"].includes(path)) return "counts";

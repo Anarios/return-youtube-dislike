@@ -970,19 +970,6 @@ export function createDiscussionBackground({
     return work;
   }
 
-  async function report({ id, reason }, scope, assertBrowsing) {
-    const queuedEpoch = accountEpoch;
-    if (await hasFeatureConsent("account")) await refreshSession().catch(() => {});
-    assertBrowsing();
-    const hasAccount = session.authenticated && queuedEpoch === accountEpoch;
-    return request(`/comments/${id}/reports`, {
-      method: "POST",
-      body: { reason },
-      scope,
-      ...(hasAccount ? {} : { auth: "", accountBound: false, feature: "counts" }),
-    });
-  }
-
   async function execute(operation, payload, scope) {
     const queuedEpoch = accountEpoch;
     const browsingEpoch = permissionEpochs.counts;
@@ -997,21 +984,33 @@ export function createDiscussionBackground({
     }
     const { id, cursor } = payload;
     const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
-    const publicRead = (path) => request(path, { auth: "", accountBound: false, feature: "counts", scope });
-    if (operation === "capabilities") return publicRead("/capabilities");
+    const send = (path, options = {}) => request(path, { ...options, scope });
+    const sendPublic = (path, options = {}) =>
+      send(path, { ...options, auth: "", accountBound: false, feature: "counts" });
+    if (operation === "capabilities") return sendPublic("/capabilities");
     if (operation === "comments")
       return withLocalReactions(
-        await publicRead(
+        await sendPublic(
           `/videos/${payload.videoId}/comments?sort=${payload.sort || "top"}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
         ),
         false,
         scope,
       );
     if (operation === "replies")
-      return withLocalReactions(await publicRead(`/comments/${payload.rootId}/replies${query}`), false, scope);
-    if (operation === "comment") return withLocalReactions(await publicRead(`/comments/${id}`), true, scope);
+      return withLocalReactions(await sendPublic(`/comments/${payload.rootId}/replies${query}`), false, scope);
+    if (operation === "comment") return withLocalReactions(await sendPublic(`/comments/${id}`), true, scope);
     if (operation === "react") return react(payload, generation, scope);
-    if (operation === "report") return report(payload, scope, assertBrowsing);
+    if (operation === "report") {
+      const hasAccount =
+        (await hasFeatureConsent("account")) &&
+        (await refreshSession().then(
+          () => session.authenticated,
+          () => false,
+        ));
+      assertBrowsing();
+      const sendReport = hasAccount && queuedEpoch === accountEpoch ? send : sendPublic;
+      return sendReport(`/comments/${id}/reports`, { method: "POST", body: { reason: payload.reason } });
+    }
     if (operation !== "session" && !(await hasFeatureConsent("account")))
       throw new DiscussionError("account_consent_required");
     await refreshSession();
@@ -1019,7 +1018,6 @@ export function createDiscussionBackground({
     if (queuedEpoch !== accountEpoch) throw new DiscussionError("session_changed");
     assertScope(scope);
     const expected = generation;
-    const send = (path, options = {}) => request(path, { ...options, scope });
     switch (operation) {
       case "session":
         if (token && !session.authenticated) throw new DiscussionError("session_unavailable");
