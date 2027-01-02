@@ -744,7 +744,7 @@
     "message": "Sign in to use account features, including your profile, notifications and Premium analytics."
   },
   "consent_next_step": {
-    "message": "Select Allow in Firefox to review the permissions. You can decline."
+    "message": "Select Allow in Firefox to turn these permissions on, or Not now to decline. Firefox may ask you to confirm."
   },
   "consent_allow": {
     "message": "Allow in Firefox"
@@ -774,7 +774,7 @@
     "message": "Browsing activity"
   },
   "consent_browsing_body": {
-    "message": "Only the ID of the YouTube video you open, to load its dislikes and RYD comments. Never your browsing history or other websites."
+    "message": "The ID of the YouTube video you open, to load its dislikes and RYD comments. If you report a comment, also that comment's ID, your reason and any details you type. Never your browsing history or other websites."
   },
   "consent_content_label": {
     "message": "Website content"
@@ -786,7 +786,7 @@
     "message": "Website activity"
   },
   "consent_activity_body": {
-    "message": "Your likes, dislikes and RYD comment reactions on YouTube, so they count. Sent with a random ID that isn't linked to your Google or YouTube account."
+    "message": "Your likes, dislikes and RYD comment reactions on YouTube, so they count. Each is sent with the time in the video when you clicked, your RYD version, and a random ID that isn't linked to your Google or YouTube account."
   },
   "consent_identity_label": {
     "message": "Personally identifying information"
@@ -801,7 +801,7 @@
     "message": "The authorization and session data needed to sign in and use account features."
   },
   "consent_scope": {
-    "message": "RYD collects nothing outside youtube.com and does not access your YouTube account. It receives no name or email unless you sign in."
+    "message": "RYD collects nothing outside youtube.com and does not access your YouTube account. It receives no name or email unless you sign in or type one into a report."
   },
   "consent_settings": {
     "message": "You can change these permissions at any time in Firefox’s add-on settings (about:addons)."
@@ -814,6 +814,9 @@
   },
   "popup_signin_next_click": {
     "message": "One more click is needed: select your sign-in button below to review Firefox’s account permissions and continue."
+  },
+  "popup_signin_permissions_enabled": {
+    "message": "Permissions are enabled. Select the sign-in button again to continue."
   },
   "changelog_firefox_intro_title": {
     "message": "Firefox’s new privacy rules"

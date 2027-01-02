@@ -918,7 +918,7 @@
     "message": "Meld je aan voor accountfuncties, zoals je profiel, meldingen en Premium-analyses."
   },
   "consent_next_step": {
-    "message": "Selecteer Toestaan in Firefox om de machtigingen te bekijken. Je kunt weigeren."
+    "message": "Kies “Toestaan in Firefox” om deze machtigingen in te schakelen, of “Niet nu” om te weigeren. Firefox kan je om bevestiging vragen."
   },
   "consent_allow": {
     "message": "Toestaan in Firefox"
@@ -948,7 +948,7 @@
     "message": "Browseactiviteit"
   },
   "consent_browsing_body": {
-    "message": "Alleen de ID van de YouTube-video die je opent, om de bijbehorende dislikes en RYD-reacties te laden. Nooit je browsegeschiedenis of andere websites."
+    "message": "De ID van de YouTube-video die je opent, om de bijbehorende dislikes en RYD-reacties te laden. Als je een reactie meldt, ook de ID van die reactie, je reden en de informatie die je typt. Nooit je browsegeschiedenis of andere websites."
   },
   "consent_content_label": {
     "message": "Website-inhoud"
@@ -960,7 +960,7 @@
     "message": "Websiteactiviteit"
   },
   "consent_activity_body": {
-    "message": "Je likes, dislikes en waarderingen van RYD-reacties op YouTube, zodat ze meetellen. Verstuurd met een willekeurige ID die niet gekoppeld is aan je Google- of YouTube-account."
+    "message": "Je likes, dislikes en waarderingen van RYD-reacties op YouTube, zodat ze meetellen. Verstuurd met het tijdstip in de video waarop je klikte, je RYD-versie en een willekeurige ID die niet gekoppeld is aan je Google- of YouTube-account."
   },
   "consent_identity_label": {
     "message": "Persoonlijk identificeerbare informatie"
@@ -975,7 +975,7 @@
     "message": "De autorisatie- en sessiegegevens die nodig zijn om je aan te melden en accountfuncties te gebruiken."
   },
   "consent_scope": {
-    "message": "RYD verzamelt niets buiten youtube.com en heeft geen toegang tot je YouTube-account. Het ontvangt geen naam of e-mailadres tenzij je je aanmeldt."
+    "message": "RYD verzamelt niets buiten youtube.com en heeft geen toegang tot je YouTube-account. Het ontvangt geen naam of e-mailadres tenzij je je aanmeldt of die zelf in een melding typt."
   },
   "consent_settings": {
     "message": "Je kunt deze machtigingen op elk moment wijzigen in de instellingen voor add-ons van Firefox (about:addons)."
@@ -988,6 +988,9 @@
   },
   "popup_signin_next_click": {
     "message": "Nog één klik nodig: kies hieronder je aanmeldknop om de accountmachtigingen van Firefox te bekijken en door te gaan."
+  },
+  "popup_signin_permissions_enabled": {
+    "message": "De machtigingen zijn ingeschakeld. Kies de aanmeldknop opnieuw om door te gaan."
   },
   "changelog_firefox_intro_title": {
     "message": "De nieuwe privacyregels van Firefox"

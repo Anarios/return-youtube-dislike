@@ -465,7 +465,11 @@ button {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 16px;
+  position: sticky;
+  bottom: 0;
+  margin-top: 8px;
+  padding: 8px 0;
+  background: var(--ryd-bg);
 }
 
 .ryd-counts-consent-actions .m3-btn {

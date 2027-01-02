@@ -918,7 +918,7 @@
     "message": "Inicia sesión para usar las funciones de la cuenta, como tu perfil, las notificaciones y las estadísticas Premium."
   },
   "consent_next_step": {
-    "message": "Selecciona Permitir en Firefox para revisar los permisos. Puedes rechazarlos."
+    "message": "Selecciona «Permitir en Firefox» para activar estos permisos o «Ahora no» para rechazarlos. Es posible que Firefox te pida confirmación."
   },
   "consent_allow": {
     "message": "Permitir en Firefox"
@@ -948,7 +948,7 @@
     "message": "Actividad de navegación"
   },
   "consent_browsing_body": {
-    "message": "Solo el ID del vídeo de YouTube que abres, para cargar sus No me gusta y comentarios de RYD. Nunca tu historial de navegación ni otros sitios web."
+    "message": "El ID del vídeo de YouTube que abres, para cargar sus No me gusta y comentarios de RYD. Si denuncias un comentario, también el ID de ese comentario, el motivo y los detalles que escribas. Nunca tu historial de navegación ni otros sitios web."
   },
   "consent_content_label": {
     "message": "Contenido de sitios web"
@@ -960,7 +960,7 @@
     "message": "Actividad en sitios web"
   },
   "consent_activity_body": {
-    "message": "Tus Me gusta, No me gusta y reacciones a comentarios de RYD en YouTube, para que cuenten. Se envían con un ID aleatorio que no está vinculado a tu cuenta de Google o YouTube."
+    "message": "Tus Me gusta, No me gusta y reacciones a comentarios de RYD en YouTube, para que cuenten. Se envían con el momento del video en el que hiciste clic, tu versión de RYD y un ID aleatorio que no está vinculado a tu cuenta de Google o YouTube."
   },
   "consent_identity_label": {
     "message": "Información de identificación personal"
@@ -975,7 +975,7 @@
     "message": "Los datos de autorización y de sesión necesarios para iniciar sesión y usar las funciones de la cuenta."
   },
   "consent_scope": {
-    "message": "RYD no recopila nada fuera de youtube.com ni accede a tu cuenta de YouTube. No recibe tu nombre ni tu correo si no inicias sesión."
+    "message": "RYD no recopila nada fuera de youtube.com ni accede a tu cuenta de YouTube. No recibe tu nombre ni tu correo salvo que inicies sesión o los escribas en una denuncia."
   },
   "consent_settings": {
     "message": "Puedes cambiar estos permisos en cualquier momento en los ajustes de complementos de Firefox (about:addons)."
@@ -988,6 +988,9 @@
   },
   "popup_signin_next_click": {
     "message": "Hace falta otro clic: selecciona abajo tu botón de inicio de sesión para revisar los permisos de cuenta de Firefox y continuar."
+  },
+  "popup_signin_permissions_enabled": {
+    "message": "Los permisos están activados. Vuelve a seleccionar el botón de inicio de sesión para continuar."
   },
   "changelog_firefox_intro_title": {
     "message": "Las nuevas reglas de privacidad de Firefox"

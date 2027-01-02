@@ -918,7 +918,7 @@
     "message": "Jelentkezz be a fiókfunkciók, köztük a profilod, az értesítések és a Premium elemzések használatához."
   },
   "consent_next_step": {
-    "message": "Az engedélyek áttekintéséhez válaszd az Engedélyezés lehetőséget a Firefoxban. El is utasíthatod őket."
+    "message": "Az engedélyek bekapcsolásához válaszd az „Engedélyezés a Firefoxban”, az elutasításhoz a „Most nem” lehetőséget. A Firefox megerősítést kérhet."
   },
   "consent_allow": {
     "message": "Engedélyezés a Firefoxban"
@@ -948,7 +948,7 @@
     "message": "Böngészési tevékenység"
   },
   "consent_browsing_body": {
-    "message": "Csak a megnyitott YouTube-videó azonosítója, a hozzá tartozó nemtetszések és RYD-hozzászólások betöltéséhez. Soha a böngészési előzményeid vagy más webhelyek."
+    "message": "A megnyitott YouTube-videó azonosítója, a hozzá tartozó nemtetszések és RYD-hozzászólások betöltéséhez. Ha jelentesz egy hozzászólást, annak azonosítója, az indok és a beírt részletek is. Soha a böngészési előzményeid vagy más webhelyek."
   },
   "consent_content_label": {
     "message": "Webhelytartalom"
@@ -960,7 +960,7 @@
     "message": "Webhelytevékenység"
   },
   "consent_activity_body": {
-    "message": "A tetszéseid, nemtetszéseid és az RYD-hozzászólásokra adott reakcióid a YouTube-on, hogy beszámítsanak. Véletlenszerű azonosítóval küldjük őket, amely nem kapcsolódik a Google- vagy YouTube-fiókodhoz."
+    "message": "A tetszéseid, nemtetszéseid és az RYD-hozzászólásokra adott reakcióid a YouTube-on, hogy beszámítsanak. Elküldjük velük, hogy a videó melyik pontján kattintottál, az RYD-verziódat és egy véletlenszerű azonosítót, amely nem kapcsolódik a Google- vagy YouTube-fiókodhoz."
   },
   "consent_identity_label": {
     "message": "Személyazonosításra alkalmas adatok"
@@ -975,7 +975,7 @@
     "message": "A bejelentkezéshez és a fiókfunkciók használatához szükséges engedélyezési és munkamenetadatok."
   },
   "consent_scope": {
-    "message": "Az RYD a youtube.com oldalon kívül semmit nem gyűjt, és nem fér hozzá a YouTube-fiókodhoz. Bejelentkezés nélkül nevet és e-mail-címet sem kap."
+    "message": "Az RYD a youtube.com oldalon kívül semmit nem gyűjt, és nem fér hozzá a YouTube-fiókodhoz. Bejelentkezés nélkül nevet és e-mail-címet sem kap, hacsak te nem írod be egy jelentésbe."
   },
   "consent_settings": {
     "message": "Ezeket az engedélyeket bármikor módosíthatod a Firefox kiegészítőbeállításaiban (about:addons)."
@@ -988,6 +988,9 @@
   },
   "popup_signin_next_click": {
     "message": "Még egy kattintás szükséges: alább válaszd ki a bejelentkezési gombot a Firefox fiókengedélyeinek áttekintéséhez és a folytatáshoz."
+  },
+  "popup_signin_permissions_enabled": {
+    "message": "Az engedélyek megadva. A folytatáshoz válaszd ki újra a bejelentkezési gombot."
   },
   "changelog_firefox_intro_title": {
     "message": "A Firefox új adatvédelmi szabályai"

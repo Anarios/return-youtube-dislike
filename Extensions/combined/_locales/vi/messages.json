@@ -918,7 +918,7 @@
     "message": "Đăng nhập để dùng các tính năng tài khoản, gồm hồ sơ, thông báo và phân tích Premium."
   },
   "consent_next_step": {
-    "message": "Chọn Cho phép trong Firefox để xem xét các quyền. Bạn có thể từ chối."
+    "message": "Chọn “Cho phép trong Firefox” để bật các quyền này hoặc “Để sau” để từ chối. Firefox có thể yêu cầu bạn xác nhận."
   },
   "consent_allow": {
     "message": "Cho phép trong Firefox"
@@ -948,7 +948,7 @@
     "message": "Hoạt động duyệt web"
   },
   "consent_browsing_body": {
-    "message": "Chỉ ID của video YouTube bạn mở, để tải lượt không thích và bình luận RYD của video đó. Không bao giờ là lịch sử duyệt web của bạn hay các trang web khác."
+    "message": "ID của video YouTube bạn mở, để tải lượt không thích và bình luận RYD của video đó. Nếu bạn báo cáo một bình luận, gồm cả ID của bình luận đó, lý do và mọi thông tin bạn nhập. Không bao giờ là lịch sử duyệt web của bạn hay các trang web khác."
   },
   "consent_content_label": {
     "message": "Nội dung trang web"
@@ -960,7 +960,7 @@
     "message": "Hoạt động trên trang web"
   },
   "consent_activity_body": {
-    "message": "Lượt thích, không thích và phản ứng với bình luận RYD của bạn trên YouTube, để chúng được tính. Được gửi kèm một ID ngẫu nhiên không liên kết với tài khoản Google hoặc YouTube của bạn."
+    "message": "Lượt thích, không thích và phản ứng với bình luận RYD của bạn trên YouTube, để chúng được tính. Được gửi kèm thời điểm trong video khi bạn nhấp, phiên bản RYD của bạn và một ID ngẫu nhiên không liên kết với tài khoản Google hoặc YouTube của bạn."
   },
   "consent_identity_label": {
     "message": "Thông tin nhận dạng cá nhân"
@@ -975,7 +975,7 @@
     "message": "Dữ liệu ủy quyền và phiên cần để đăng nhập và sử dụng các tính năng tài khoản."
   },
   "consent_scope": {
-    "message": "RYD không thu thập gì ngoài youtube.com và không truy cập tài khoản YouTube của bạn. RYD không nhận tên hay email trừ khi bạn đăng nhập."
+    "message": "RYD không thu thập gì ngoài youtube.com và không truy cập tài khoản YouTube của bạn. RYD không nhận tên hay email trừ khi bạn đăng nhập hoặc tự nhập vào báo cáo."
   },
   "consent_settings": {
     "message": "Bạn có thể thay đổi các quyền này bất cứ lúc nào trong phần cài đặt tiện ích của Firefox (about:addons)."
@@ -988,6 +988,9 @@
   },
   "popup_signin_next_click": {
     "message": "Cần thêm một lần nhấp: chọn nút đăng nhập bên dưới để xem quyền tài khoản của Firefox và tiếp tục."
+  },
+  "popup_signin_permissions_enabled": {
+    "message": "Đã bật các quyền. Hãy chọn lại nút đăng nhập để tiếp tục."
   },
   "changelog_firefox_intro_title": {
     "message": "Quy tắc quyền riêng tư mới của Firefox"

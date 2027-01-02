@@ -1,4 +1,5 @@
 import {
+  createBackoff,
   createInitializationCycleRunner,
   createPendingNavigationTracker,
   pendingIncompleteShortsControlsCanInitialize,
@@ -191,4 +192,13 @@ describe("reaction-control initialization readiness", () => {
   ])("rejects %s", (_label, options) => {
     expect(reactionControlsCanInitialize(options)).toBe(false);
   });
+});
+
+test("backs off after the free attempts, up to the limit, until reset", () => {
+  const backoff = createBackoff({ freeAttempts: 2, initialDelayMs: 100, maxDelayMs: 500 });
+  const delays = (count) => Array.from({ length: count }, () => backoff.nextDelay());
+
+  expect(delays(6)).toEqual([100, 100, 200, 400, 500, 500]);
+  backoff.reset();
+  expect(delays(3)).toEqual([100, 100, 200]);
 });

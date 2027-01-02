@@ -67,6 +67,7 @@ async function runHermeticDiscussionSmoke({
   const screenshots = [];
   const errors = [];
   const created = [];
+  const sentReports = [];
   const profilesToRestore = new Set();
   const commentsToRestore = new Set();
   const record = (name, detail = {}) => {
@@ -140,7 +141,12 @@ async function runHermeticDiscussionSmoke({
         }
       };
     });
-    await context.route(`${ORIGIN}/**`, (route) => route.continue());
+    await context.route(`${ORIGIN}/**`, async (route) => {
+      const sent = route.request();
+      if (sent.method() === "POST" && sent.url().endsWith("/reports"))
+        sentReports.push({ headers: await sent.allHeaders(), body: sent.postDataJSON() });
+      return route.continue();
+    });
     await context.route("https://www.youtube.com/**", (route) => {
       const url = new URL(route.request().url());
       if (
@@ -325,6 +331,53 @@ async function runHermeticDiscussionSmoke({
         });
     }
 
+    async function rejectSavedSignIn() {
+      const rejected = context.waitForEvent("response", {
+        predicate: (response) => response.url() === `${ORIGIN}/api/discussion/me` && response.status() === 401,
+        timeout: TIMEOUT_MS,
+      });
+      await worker.evaluate(
+        (sessionToken) => chrome.storage.local.set({ rydDiscussionTestAuth: { sessionToken } }),
+        `expired-${crypto.randomUUID()}`,
+      );
+      await rejected;
+      await poll(
+        () => operation("session"),
+        (value) => value.ok && !value.data.authenticated,
+        "Rejected sign-in did not end",
+      );
+    }
+
+    async function anonymousReport(comment, label, catalog) {
+      const details = `Anonymous report ${label}`;
+      const editor = row(comment.id).locator(":scope > .ryd-discussion-inline-editor");
+      sentReports.length = 0;
+      await row(comment.id).locator(':scope > .ryd-discussion-comment-actions [data-action="report"]').click();
+      await editor.locator("select").selectOption("abuse");
+      await editor.locator("textarea").fill(details);
+      await rejectSavedSignIn();
+      await expect(editor.locator("textarea")).toHaveValue(details);
+      await editor.locator('[data-action="send-report"]').click();
+      await expect(editor).toHaveText(catalog.discussion_reportDone.message);
+      await screenshot(`${label}-anonymous-report`);
+      assert.equal(sentReports.length, 1);
+      assert.equal(sentReports[0].headers.authorization, undefined);
+      assert.equal(sentReports[0].headers.cookie, undefined);
+      assert.deepEqual(sentReports[0].body, { reason: `abuse: ${details}` });
+      const queue = await request("/moderation/reports", { account: "moderator" });
+      const reports = queue.items.filter((item) => item.comment.id === comment.id);
+      assert.deepEqual(
+        reports.map((item) => item.reason),
+        [`abuse: ${details}`],
+      );
+      await request(`/moderation/reports/${reports[0].id}/dismiss`, {
+        account: "moderator",
+        method: "POST",
+        body: {},
+      });
+      record(`${label}-anonymous-report`);
+    }
+
     async function moderation(comment, label) {
       await ensureProfile("other");
       await ensureProfile("moderator");
@@ -333,6 +386,7 @@ async function runHermeticDiscussionSmoke({
       await row(comment.id)
         .locator(":scope > .ryd-discussion-inline-editor textarea")
         .fill(`Artifact moderation ${label}`);
+      sentReports.length = 0;
       await row(comment.id).locator(':scope > .ryd-discussion-inline-editor [data-action="send-report"]').click();
       const reports = await poll(
         () => request("/moderation/reports", { account: "moderator" }),
@@ -340,6 +394,10 @@ async function runHermeticDiscussionSmoke({
         "Report absent from moderator queue",
       );
       const reportId = reports.items.find((item) => item.comment.id === comment.id).id;
+      assert.deepEqual(
+        sentReports.map((sent) => [sent.headers.authorization, Object.keys(sent.body)]),
+        [[`Bearer ${accounts.other.sessionToken}`, ["reason"]]],
+      );
       await setAccount("moderator");
       await root().locator('[data-action="moderation"]').click();
       const report = () => root().locator(`[data-report-id="${reportId}"]`);
@@ -580,6 +638,7 @@ async function runHermeticDiscussionSmoke({
           );
         }
         record(`${label}-anonymous-like-dislike-remove`);
+        await anonymousReport(comment, label, catalog);
 
         await setAccount("commenter");
         await expect(composer().locator("textarea")).toHaveCount(1);

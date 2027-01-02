@@ -918,7 +918,7 @@
     "message": "로그인하면 프로필, 알림, Premium 분석 등 계정 기능을 사용할 수 있습니다."
   },
   "consent_next_step": {
-    "message": "Firefox에서 허용을 선택하여 권한을 검토하세요. 거부할 수 있습니다."
+    "message": "이 권한을 활성화하려면 “Firefox에서 허용”을, 거부하려면 “나중에”를 선택하세요. Firefox에서 확인을 요청할 수 있습니다."
   },
   "consent_allow": {
     "message": "Firefox에서 허용"
@@ -948,7 +948,7 @@
     "message": "탐색 활동"
   },
   "consent_browsing_body": {
-    "message": "내가 여는 YouTube 동영상의 ID만 해당 동영상의 싫어요 수와 RYD 댓글을 불러오는 데 사용합니다. 방문 기록이나 다른 웹사이트는 절대 포함하지 않습니다."
+    "message": "내가 여는 YouTube 동영상의 ID를 해당 동영상의 싫어요 수와 RYD 댓글을 불러오는 데 사용합니다. 댓글을 신고하면 해당 댓글의 ID, 사유, 입력한 추가 정보도 전송합니다. 방문 기록이나 다른 웹사이트는 절대 포함하지 않습니다."
   },
   "consent_content_label": {
     "message": "웹사이트 콘텐츠"
@@ -960,7 +960,7 @@
     "message": "웹사이트 활동"
   },
   "consent_activity_body": {
-    "message": "YouTube에서 남긴 내 좋아요, 싫어요, RYD 댓글 반응으로, 집계에 반영하기 위한 것입니다. Google 또는 YouTube 계정과 연결되지 않은 무작위 ID와 함께 전송됩니다."
+    "message": "YouTube에서 남긴 내 좋아요, 싫어요, RYD 댓글 반응으로, 집계에 반영하기 위한 것입니다. 클릭한 시점의 동영상 재생 위치, RYD 버전, 그리고 Google 또는 YouTube 계정과 연결되지 않은 무작위 ID와 함께 전송됩니다."
   },
   "consent_identity_label": {
     "message": "개인 식별 정보"
@@ -975,7 +975,7 @@
     "message": "로그인하고 계정 기능을 사용하는 데 필요한 인증 및 세션 데이터입니다."
   },
   "consent_scope": {
-    "message": "RYD는 youtube.com 외부에서 아무것도 수집하지 않으며 YouTube 계정에 접근하지 않습니다. 로그인하지 않으면 이름이나 이메일을 받지 않습니다."
+    "message": "RYD는 youtube.com 외부에서 아무것도 수집하지 않으며 YouTube 계정에 접근하지 않습니다. 로그인하거나 신고에 직접 입력하지 않으면 이름이나 이메일을 받지 않습니다."
   },
   "consent_settings": {
     "message": "이 권한은 Firefox 부가 기능 설정(about:addons)에서 언제든지 변경할 수 있습니다."
@@ -988,6 +988,9 @@
   },
   "popup_signin_next_click": {
     "message": "한 번 더 클릭해야 합니다. 아래의 로그인 버튼을 선택하여 Firefox 계정 권한을 확인하고 계속하세요."
+  },
+  "popup_signin_permissions_enabled": {
+    "message": "권한이 활성화되었습니다. 계속하려면 로그인 버튼을 다시 선택하세요."
   },
   "changelog_firefox_intro_title": {
     "message": "Firefox의 새로운 개인정보 보호 규칙"

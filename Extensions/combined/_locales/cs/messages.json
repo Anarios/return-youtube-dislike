@@ -918,7 +918,7 @@
     "message": "Přihlaste se k funkcím účtu, včetně profilu, oznámení a analýz Premium."
   },
   "consent_next_step": {
-    "message": "Výběrem Povolit ve Firefoxu zobrazíte oprávnění. Můžete je odmítnout."
+    "message": "Zvolte „Povolit ve Firefoxu“, chcete-li tato oprávnění zapnout, nebo „Teď ne“, chcete-li je odmítnout. Firefox vás může požádat o potvrzení."
   },
   "consent_allow": {
     "message": "Povolit ve Firefoxu"
@@ -948,7 +948,7 @@
     "message": "Aktivita prohlížení"
   },
   "consent_browsing_body": {
-    "message": "Pouze ID videa na YouTube, které otevřete, k načtení jeho počtů nelíbí se a komentářů RYD. Nikdy vaše historie prohlížení ani jiné webové stránky."
+    "message": "ID videa na YouTube, které otevřete, k načtení jeho počtů nelíbí se a komentářů RYD. Pokud nahlásíte komentář, také ID tohoto komentáře, důvod a podrobnosti, které napíšete. Nikdy vaše historie prohlížení ani jiné webové stránky."
   },
   "consent_content_label": {
     "message": "Obsah webových stránek"
@@ -960,7 +960,7 @@
     "message": "Aktivita na webových stránkách"
   },
   "consent_activity_body": {
-    "message": "Vaše líbí se, nelíbí se a reakce na komentáře RYD na YouTube, aby se počítaly. Odesílají se s náhodným ID, které není propojeno s vaším účtem Google ani YouTube."
+    "message": "Vaše líbí se, nelíbí se a reakce na komentáře RYD na YouTube, aby se počítaly. Odesílají se s časem ve videu v okamžiku kliknutí, vaší verzí RYD a náhodným ID, které není propojeno s vaším účtem Google ani YouTube."
   },
   "consent_identity_label": {
     "message": "Osobní identifikační údaje"
@@ -975,7 +975,7 @@
     "message": "Autorizační údaje a údaje relace potřebné k přihlášení a používání funkcí účtu."
   },
   "consent_scope": {
-    "message": "RYD nic neshromažďuje mimo youtube.com a nemá přístup k vašemu účtu YouTube. Bez přihlášení neobdrží jméno ani e-mail."
+    "message": "RYD nic neshromažďuje mimo youtube.com a nemá přístup k vašemu účtu YouTube. Bez přihlášení neobdrží jméno ani e-mail, pokud je sami nenapíšete do nahlášení."
   },
   "consent_settings": {
     "message": "Tato oprávnění můžete kdykoli změnit v nastavení doplňků Firefoxu (about:addons)."
@@ -988,6 +988,9 @@
   },
   "popup_signin_next_click": {
     "message": "Je potřeba ještě jedno kliknutí: níže zvolte přihlašovací tlačítko, zkontrolujte oprávnění účtu ve Firefoxu a pokračujte."
+  },
+  "popup_signin_permissions_enabled": {
+    "message": "Oprávnění jsou povolena. Pokračujte dalším kliknutím na přihlašovací tlačítko."
   },
   "changelog_firefox_intro_title": {
     "message": "Nová pravidla soukromí ve Firefoxu"

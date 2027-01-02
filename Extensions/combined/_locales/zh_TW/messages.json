@@ -918,7 +918,7 @@
     "message": "登入以使用個人檔案、通知和 Premium 分析等帳號功能。"
   },
   "consent_next_step": {
-    "message": "在 Firefox 中選取「允許」以檢視權限。您可以拒絕。"
+    "message": "選取「在 Firefox 中允許」以啟用這些權限，或選取「暫時不要」以拒絕。Firefox 可能會要求您確認。"
   },
   "consent_allow": {
     "message": "在 Firefox 中允許"
@@ -948,7 +948,7 @@
     "message": "瀏覽活動"
   },
   "consent_browsing_body": {
-    "message": "僅限您開啟的 YouTube 影片 ID，用於載入該影片的不喜歡數和 RYD 留言。絕不包括您的瀏覽紀錄或其他網站。"
+    "message": "您開啟的 YouTube 影片 ID，用於載入該影片的不喜歡數和 RYD 留言。如果您檢舉留言，還包括該留言的 ID、原因以及您填寫的詳情。絕不包括您的瀏覽紀錄或其他網站。"
   },
   "consent_content_label": {
     "message": "網站內容"
@@ -960,7 +960,7 @@
     "message": "網站活動"
   },
   "consent_activity_body": {
-    "message": "您在 YouTube 上的喜歡、不喜歡和 RYD 留言反應，以便計入。連同一個未與您的 Google 或 YouTube 帳號連結的隨機 ID 一起傳送。"
+    "message": "您在 YouTube 上的喜歡、不喜歡和 RYD 留言反應，以便計入。連同您點擊時的影片播放時間、您的 RYD 版本，以及一個未與您的 Google 或 YouTube 帳號連結的隨機 ID 一起傳送。"
   },
   "consent_identity_label": {
     "message": "個人識別資訊"
@@ -975,7 +975,7 @@
     "message": "登入及使用帳號功能所需的授權與工作階段資料。"
   },
   "consent_scope": {
-    "message": "RYD 不收集 youtube.com 以外的任何內容，也不會存取您的 YouTube 帳號。除非您登入，否則不會收到您的姓名或電子郵件。"
+    "message": "RYD 不收集 youtube.com 以外的任何內容，也不會存取您的 YouTube 帳號。除非您登入或在檢舉中自行填寫，否則不會收到您的姓名或電子郵件。"
   },
   "consent_settings": {
     "message": "您可以隨時在 Firefox 的附加元件設定（about:addons）中變更這些權限。"
@@ -988,6 +988,9 @@
   },
   "popup_signin_next_click": {
     "message": "還需要點擊一次：請選擇下方的登入按鈕，檢視 Firefox 的帳號權限並繼續。"
+  },
+  "popup_signin_permissions_enabled": {
+    "message": "權限已啟用。請再次選擇登入按鈕以繼續。"
   },
   "changelog_firefox_intro_title": {
     "message": "Firefox 的新隱私規則"

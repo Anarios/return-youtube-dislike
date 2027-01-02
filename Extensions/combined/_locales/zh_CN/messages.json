@@ -918,7 +918,7 @@
     "message": "登录以使用个人资料、通知和 Premium 分析等账户功能。"
   },
   "consent_next_step": {
-    "message": "在 Firefox 中选择“允许”以查看权限。您可以拒绝。"
+    "message": "选择“在 Firefox 中允许”以启用这些权限，或选择“暂不”以拒绝。Firefox 可能会要求您确认。"
   },
   "consent_allow": {
     "message": "在 Firefox 中允许"
@@ -948,7 +948,7 @@
     "message": "浏览活动"
   },
   "consent_browsing_body": {
-    "message": "仅限您打开的 YouTube 视频的 ID，用于加载该视频的不喜欢数和 RYD 评论。绝不包括您的浏览历史或其他网站。"
+    "message": "您打开的 YouTube 视频的 ID，用于加载该视频的不喜欢数和 RYD 评论。如果您举报评论，还包括该评论的 ID、原因以及您填写的详情。绝不包括您的浏览历史或其他网站。"
   },
   "consent_content_label": {
     "message": "网站内容"
@@ -960,7 +960,7 @@
     "message": "网站活动"
   },
   "consent_activity_body": {
-    "message": "您在 YouTube 上的喜欢、不喜欢和 RYD 评论回应，以便计入。连同一个未与您的 Google 或 YouTube 账户关联的随机 ID 一起发送。"
+    "message": "您在 YouTube 上的喜欢、不喜欢和 RYD 评论回应，以便计入。连同您点击时的视频播放时间、您的 RYD 版本，以及一个未与您的 Google 或 YouTube 账户关联的随机 ID 一起发送。"
   },
   "consent_identity_label": {
     "message": "个人身份信息"
@@ -975,7 +975,7 @@
     "message": "登录和使用账户功能所需的授权及会话数据。"
   },
   "consent_scope": {
-    "message": "RYD 不收集 youtube.com 以外的任何内容，也不会访问您的 YouTube 账户。除非您登录，否则不会收到您的姓名或电子邮件。"
+    "message": "RYD 不收集 youtube.com 以外的任何内容，也不会访问您的 YouTube 账户。除非您登录或在举报中自行填写，否则不会收到您的姓名或电子邮件。"
   },
   "consent_settings": {
     "message": "您可以随时在 Firefox 的附加组件设置（about:addons）中更改这些权限。"
@@ -988,6 +988,9 @@
   },
   "popup_signin_next_click": {
     "message": "还需点击一次：请选择下方的登录按钮，查看 Firefox 的账户权限并继续。"
+  },
+  "popup_signin_permissions_enabled": {
+    "message": "权限已启用。请再次选择登录按钮以继续。"
   },
   "changelog_firefox_intro_title": {
     "message": "Firefox 的新隐私规则"

@@ -4,6 +4,7 @@ const path = require("node:path");
 jest.mock("./src/discussion/popup", () => ({ initDiscussionPopup: jest.fn() }));
 jest.mock("./src/core-data-consent", () => ({
   ...jest.requireActual("./src/core-data-consent"),
+  expectsNativeDataPrompt: jest.fn(),
   hasFeaturePermission: jest.fn(),
   onDataPermissionsChanged: jest.fn(),
 }));
@@ -13,7 +14,7 @@ describe("popup vote submission setting per browser", () => {
   let granted;
   let listeners;
   let control;
-  async function open({ categories = [], firefox = true, toolbar = false } = {}) {
+  async function open({ categories = [], firefox = true, toolbar = false, nativePrompt = true } = {}) {
     jest.resetModules();
     document.documentElement.innerHTML = fs.readFileSync(path.join(__dirname, "popup.html"), "utf8");
     const messages = require("./_locales/en/messages.json");
@@ -52,6 +53,7 @@ describe("popup vote submission setting per browser", () => {
     permissions.hasFeaturePermission.mockImplementation(async (feature) =>
       permissions.FEATURE_DATA_PERMISSIONS[feature].every((category) => granted.has(category)),
     );
+    permissions.expectsNativeDataPrompt.mockReturnValue(nativePrompt);
     permissions.onDataPermissionsChanged.mockImplementation((listener) => {
       listeners.push(listener);
       return () => {};
@@ -105,10 +107,17 @@ describe("popup vote submission setting per browser", () => {
     expect(chrome.storage.sync.set).toHaveBeenCalledWith({ disableVoteSubmission: true });
     expect(chrome.permissions.remove).not.toHaveBeenCalled();
   });
-  test("explains the second sign-in click on the handoff page", async () => {
+  test.each([
+    ["native prompt, not granted", true, false, "popup_signin_next_click"],
+    ["native prompt, granted", true, true, "popup_signin_next_click"],
+    ["no native prompt, not granted", false, false, "popup_signin_next_click"],
+    ["no native prompt, granted", false, true, "popup_signin_permissions_enabled"],
+  ])("explains the second sign-in click on the handoff page: %s", async (_, nativePrompt, allowed, key) => {
     window.history.replaceState(null, "", "/#github-login-btn");
-    await open();
-    expect(document.getElementById("signin-next-click").hidden).toBe(false);
+    await open({ categories: allowed ? ["authenticationInfo", "personallyIdentifyingInfo"] : [], nativePrompt });
+    const hint = document.getElementById("signin-next-click");
+    expect(hint.hidden).toBe(false);
+    expect(hint.textContent).toBe(require("./_locales/en/messages.json")[key].message);
     expect(document.activeElement.id).toBe("github-login-btn");
   });
 });

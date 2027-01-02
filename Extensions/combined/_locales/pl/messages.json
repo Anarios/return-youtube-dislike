@@ -918,7 +918,7 @@
     "message": "Zaloguj się, aby korzystać z funkcji konta, w tym profilu, powiadomień i analiz Premium."
   },
   "consent_next_step": {
-    "message": "Wybierz Zezwól w Firefoksie, aby przejrzeć uprawnienia. Możesz odmówić."
+    "message": "Wybierz „Zezwól w Firefoksie”, aby włączyć te uprawnienia, lub „Nie teraz”, aby odmówić. Firefox może poprosić o potwierdzenie."
   },
   "consent_allow": {
     "message": "Zezwól w Firefoksie"
@@ -948,7 +948,7 @@
     "message": "Aktywność przeglądania"
   },
   "consent_browsing_body": {
-    "message": "Tylko identyfikator filmu YouTube, który otwierasz, aby wczytać jego oceny negatywne i komentarze RYD. Nigdy Twoja historia przeglądania ani inne witryny."
+    "message": "Identyfikator filmu YouTube, który otwierasz, aby wczytać jego oceny negatywne i komentarze RYD. Jeśli zgłosisz komentarz, także identyfikator tego komentarza, powód i wpisane informacje. Nigdy Twoja historia przeglądania ani inne witryny."
   },
   "consent_content_label": {
     "message": "Treść witryn"
@@ -960,7 +960,7 @@
     "message": "Aktywność w witrynach"
   },
   "consent_activity_body": {
-    "message": "Twoje polubienia, oceny negatywne i reakcje na komentarze RYD na YouTube, aby były liczone. Wysyłane z losowym identyfikatorem, który nie jest powiązany z Twoim kontem Google ani YouTube."
+    "message": "Twoje polubienia, oceny negatywne i reakcje na komentarze RYD na YouTube, aby były liczone. Wysyłane wraz z pozycją odtwarzania filmu w chwili kliknięcia, Twoją wersją RYD i losowym identyfikatorem, który nie jest powiązany z Twoim kontem Google ani YouTube."
   },
   "consent_identity_label": {
     "message": "Dane umożliwiające identyfikację osoby"
@@ -975,7 +975,7 @@
     "message": "Dane autoryzacji i sesji niezbędne do logowania i korzystania z funkcji konta."
   },
   "consent_scope": {
-    "message": "RYD nie zbiera niczego poza youtube.com i nie uzyskuje dostępu do Twojego konta YouTube. Nie otrzymuje nazwy ani e-maila, dopóki się nie zalogujesz."
+    "message": "RYD nie zbiera niczego poza youtube.com i nie uzyskuje dostępu do Twojego konta YouTube. Nie otrzymuje nazwy ani e-maila, dopóki się nie zalogujesz lub nie wpiszesz ich w zgłoszeniu."
   },
   "consent_settings": {
     "message": "Te uprawnienia możesz w każdej chwili zmienić w ustawieniach dodatków przeglądarki Firefox (about:addons)."
@@ -988,6 +988,9 @@
   },
   "popup_signin_next_click": {
     "message": "Potrzebne jest jeszcze jedno kliknięcie: wybierz poniżej przycisk logowania, aby sprawdzić uprawnienia konta w Firefoksie i kontynuować."
+  },
+  "popup_signin_permissions_enabled": {
+    "message": "Uprawnienia są włączone. Aby kontynuować, wybierz ponownie przycisk logowania."
   },
   "changelog_firefox_intro_title": {
     "message": "Nowe zasady prywatności w Firefoksie"

@@ -218,7 +218,7 @@ export function createDiscussionPanel({
     if (reload && tab === "discussion" && previousTab === "moderation") load();
   }
 
-  function renderSession() {
+  function renderSession(keepRows = false) {
     inboxButton.hidden = !session.authenticated;
     moderationButton.hidden = !session.isModerator;
     discussionButton.hidden = !session.authenticated;
@@ -227,7 +227,7 @@ export function createDiscussionPanel({
     composer.replaceChildren();
     composer.hidden = Boolean(session.pending);
     if (session.pending) {
-      renderComments();
+      renderComments(keepRows);
       return;
     }
     if (!canWrite()) {
@@ -245,7 +245,7 @@ export function createDiscussionPanel({
       );
       composer.append(account, commentForm());
     }
-    renderComments();
+    renderComments(keepRows);
   }
 
   function canWrite() {
@@ -1025,11 +1025,9 @@ export function createDiscussionPanel({
         remove.dataset.action = "delete";
         actions.append(remove);
       }
-      if (session.authenticated) {
-        const report = button(t("report"), () => showReport(comment, controls));
-        report.dataset.action = "report";
-        actions.append(report);
-      }
+      const report = button(t("report"), () => showReport(comment, controls));
+      report.dataset.action = "report";
+      actions.append(report);
     }
     if (!comment.parentId) {
       rootReplyHandlers.set(comment.id, thread);
@@ -1039,6 +1037,7 @@ export function createDiscussionPanel({
   }
 
   function showReport(comment, host) {
+    const { reportKey } = session;
     const form = element("form", "ryd-discussion-form");
     const label = element("label", "ryd-discussion-label", t("reportReason"));
     const reason = element("select", "ryd-discussion-select");
@@ -1057,32 +1056,37 @@ export function createDiscussionPanel({
     details.maxLength = 400;
     details.rows = 2;
     detailsLabel.append(details);
+    const view = element("div", "ryd-discussion-report-editor");
     const message = statusNode();
     const submit = button(t("reportSend"), null, "ryd-discussion-button ryd-discussion-primary");
     submit.type = "submit";
     submit.dataset.action = "send-report";
+    const cancel = button(t("cancel"), () => view.remove());
     const actions = element("div", "ryd-discussion-form-actions");
-    actions.append(
-      button(t("cancel"), () => host.replaceChildren()),
-      submit,
-    );
+    actions.append(cancel, submit);
+    const setSending = (sending) => {
+      cancel.disabled = sending;
+      submit.disabled = sending;
+    };
     form.append(element("h4", "ryd-discussion-subtitle", t("reportTitle")), label, detailsLabel, message, actions);
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (submit.disabled) return;
-      submit.disabled = true;
+      setSending(true);
       try {
         await request("report", {
           id: comment.id,
           reason: `${reason.value}${details.value.trim() ? `: ${details.value.trim()}` : ""}`,
+          reportKey,
         });
-        if (current()) host.replaceChildren(element("p", "ryd-discussion-status", t("reportDone")));
+        if (current()) view.replaceChildren(element("p", "ryd-discussion-status", t("reportDone")));
       } catch (error) {
-        message.textContent = discussionError(error);
-        submit.disabled = false;
+        message.textContent = error?.code === "comment_unavailable" ? t("commentUnavailable") : discussionError(error);
+        setSending(false);
       }
     });
-    host.replaceChildren(form);
+    view.append(form);
+    host.replaceChildren(view);
   }
 
   function renderComments(preserve = false) {
@@ -1340,9 +1344,15 @@ export function createDiscussionPanel({
       }
       accountGeneration++;
       moderationSequence++;
+      const staysSignedOut = !session.authenticated && !next?.authenticated;
       session = next || SIGNED_OUT;
       inbox.setSession(session);
-      renderSession();
+      if (staysSignedOut)
+        for (const notice of list.querySelectorAll(
+          ".ryd-discussion-inline-editor > :not(.ryd-discussion-report-editor)",
+        ))
+          notice.remove();
+      renderSession(staysSignedOut);
       if (previousIdentity !== nextIdentity) load();
     },
     setInbox(value) {
