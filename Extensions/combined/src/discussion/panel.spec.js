@@ -311,6 +311,7 @@ test("a signed-out reader can report a comment that has not been removed", async
   expect(root.querySelectorAll("[data-action='report']")).toHaveLength(1);
   root.querySelector("[data-action='report']").click();
   const form = root.querySelector(".ryd-discussion-inline-editor form");
+  expect(form.closest(".ryd-discussion-report")).toBeNull();
   form.querySelector("select").value = "abuse";
   form.querySelector("textarea").value = " Insulting ";
   request.mockResolvedValueOnce({ id: REPLY });

@@ -1057,7 +1057,7 @@ export function createDiscussionPanel({
     details.maxLength = 400;
     details.rows = 2;
     detailsLabel.append(details);
-    const view = element("div", "ryd-discussion-report");
+    const view = element("div", "ryd-discussion-report-editor");
     const message = statusNode();
     const submit = button(t("reportSend"), null, "ryd-discussion-button ryd-discussion-primary");
     submit.type = "submit";
@@ -1089,7 +1089,7 @@ export function createDiscussionPanel({
   }
 
   function openReports() {
-    return [...list.querySelectorAll(".ryd-discussion-report")].map((view) => ({
+    return [...list.querySelectorAll(".ryd-discussion-report-editor")].map((view) => ({
       view,
       comment: reportedComments.get(view),
     }));
@@ -1371,7 +1371,9 @@ export function createDiscussionPanel({
       inbox.setSession(session);
       const staysAnonymous = previousIdentity === ANONYMOUS_IDENTITY && nextIdentity === ANONYMOUS_IDENTITY;
       if (staysAnonymous)
-        for (const notice of list.querySelectorAll(".ryd-discussion-inline-editor > :not(.ryd-discussion-report)"))
+        for (const notice of list.querySelectorAll(
+          ".ryd-discussion-inline-editor > :not(.ryd-discussion-report-editor)",
+        ))
           notice.remove();
       renderSession(staysAnonymous);
       if (previousIdentity !== nextIdentity) load();
